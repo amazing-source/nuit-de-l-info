@@ -1,0 +1,203 @@
+import { lazy, Suspense, useEffect } from 'react'
+import ErrorBoundary from '../../components/ErrorBoundary'
+import { isTouch, useQuality } from '../../lib/quality'
+import { STOPS, type Stop } from './data/stops'
+import { useVisit } from './state'
+import { useVisiteGuidee } from './tour'
+import { allerA, avancer, gallery, regard } from './trajet'
+import Barre from './ui/Barre'
+import Cartel from './ui/Cartel'
+import Plan from './ui/Plan'
+import Present from './ui/Present'
+import Seuil from './ui/Seuil'
+import Sortie from './ui/Sortie'
+
+// Toute la 3D (three.js, la voie, les pièces) est dans un chunk séparé, chargé après le texte.
+const Galerie3D = lazy(() => import('./scene/Galerie3D'))
+
+// /?texte : tout le musée sur une seule page à lire, sans 3D et sans chrono.
+const versionTexte = new URLSearchParams(window.location.search).has('texte')
+
+// Le musée se visite à bord d'une embarcation sur rails (Trajet). Tout son contenu existe aussi
+// en version texte : le même HTML, les mêmes cartels, sans rien avoir à piloter.
+export default function Musee() {
+  return versionTexte ? <VersionTexte /> : <Trajet />
+}
+
+// La section HTML d'une station : c'est elle qui porte le contenu, la scène 3D ne fait que l'accompagner.
+function Etape({ stop, index }: { stop: Stop; index: number }) {
+  if (stop.kind === 'piece') {
+    const numero = STOPS.slice(0, index + 1).filter((s) => s.kind === 'piece').length
+    return <Cartel stop={stop} index={index} numero={numero} />
+  }
+  if (stop.kind === 'seuil') return <Seuil />
+  if (stop.kind === 'present') return <Present />
+  return <Sortie />
+}
+
+// L'horloge des souvenirs. Elle vit dans la page, pas dans la scène 3D : le musée marche aussi sans WebGL.
+function useHorloge() {
+  useEffect(() => {
+    let dernier = performance.now()
+    const id = window.setInterval(() => {
+      const maintenant = performance.now()
+      // Plafonné : un onglet laissé en arrière-plan ne fait pas tout disparaître au retour.
+      const dt = Math.min((maintenant - dernier) / 1000, 0.5)
+      dernier = maintenant
+      useVisit.getState().tick(dt)
+    }, 200)
+    return () => window.clearInterval(id)
+  }, [])
+}
+
+function Trajet() {
+  const tier = useQuality((s) => s.tier)
+  const active = useVisit((s) => s.active)
+  const enRoute = useVisit((s) => s.enRoute)
+  const message = useVisit((s) => s.message)
+  useVisiteGuidee()
+  useHorloge()
+
+  // Le CSS s'adapte au niveau de qualité (le grain disparaît en mode sobre), et la page ne défile pas pendant le trajet.
+  useEffect(() => {
+    document.documentElement.dataset.tier = tier
+  }, [tier])
+  useEffect(() => {
+    document.documentElement.classList.add('trajet')
+    return () => document.documentElement.classList.remove('trajet')
+  }, [])
+
+  // L'embarcation avance ici, image par image. La scène 3D lit sa position ; l'interface suit la station atteinte.
+  useEffect(() => {
+    let frame = 0
+    let dernier = performance.now()
+    const boucle = (maintenant: number) => {
+      const dt = Math.min((maintenant - dernier) / 1000, 0.05)
+      dernier = maintenant
+      const roule = avancer(dt)
+      const visit = useVisit.getState()
+      const station = Math.round(gallery.focus)
+      if (station !== visit.active) visit.setActive(station)
+      if (roule !== visit.enRoute) visit.setEnRoute(roule)
+      frame = requestAnimationFrame(boucle)
+    }
+    frame = requestAnimationFrame(boucle)
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
+  // Clavier : flèches pour passer d'une station à l'autre. Souris ou doigt : tourner la tête.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      // Pas quand on écrit dans un champ ou qu'une boîte de dialogue est ouverte.
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, dialog')) return
+      const sens =
+        event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'PageDown'
+          ? 1
+          : event.key === 'ArrowLeft' || event.key === 'ArrowDown' || event.key === 'PageUp'
+            ? -1
+            : 0
+      if (!sens) return
+      event.preventDefault()
+      const visit = useVisit.getState()
+      // Le visiteur reprend la main : la visite guidée s'arrête.
+      if (visit.visite.enCours) visit.arreterVisite()
+      allerA(Math.round(gallery.focus) + sens)
+    }
+    let doigt: { x: number; y: number } | null = null
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') {
+        regard.x = (event.clientX / window.innerWidth) * 2 - 1
+        regard.y = (event.clientY / window.innerHeight) * 2 - 1
+      } else if (doigt) {
+        // Au doigt : on fait glisser pour tourner la tête, et elle reste où on l'a laissée.
+        regard.x = Math.max(-1, Math.min(1, regard.x - ((event.clientX - doigt.x) / window.innerWidth) * 2.4))
+        regard.y = Math.max(-1, Math.min(1, regard.y - ((event.clientY - doigt.y) / window.innerHeight) * 2.4))
+        doigt = { x: event.clientX, y: event.clientY }
+      }
+    }
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') doigt = { x: event.clientX, y: event.clientY }
+    }
+    const onUp = () => {
+      doigt = null
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerdown', onDown, { passive: true })
+    window.addEventListener('pointerup', onUp, { passive: true })
+    window.addEventListener('pointercancel', onUp, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+  }, [])
+
+  const poster = <div className="poster absolute inset-0" />
+
+  return (
+    <>
+      <div aria-hidden className="fixed inset-0 z-0 print:hidden">
+        <ErrorBoundary fallback={poster}>
+          <Suspense fallback={poster}>
+            <Galerie3D />
+          </Suspense>
+        </ErrorBoundary>
+      </div>
+      <div aria-hidden className="grain print:hidden" />
+
+      <Barre />
+
+      <main className="relative z-10">
+        {/* Une station à la fois. Pendant le trajet, le cartel s'efface pour laisser voir la voie. */}
+        <div key={active} className={`etape ${enRoute ? 'en-route' : ''}`}>
+          <Etape stop={STOPS[active]} index={active} />
+        </div>
+      </main>
+
+      <p aria-hidden className="aide-conduite etiquette print:hidden">
+        {isTouch ? 'Glissez pour regarder autour de vous' : 'Flèches ← → pour changer de station · souris pour regarder'}
+      </p>
+
+      <Plan />
+      <p aria-live="polite" className="sr-only">
+        {message}
+      </p>
+    </>
+  )
+}
+
+function VersionTexte() {
+  const message = useVisit((s) => s.message)
+  // Version texte : on lit à son rythme, rien ne s'efface.
+  useEffect(() => {
+    if (!useVisit.getState().sansChrono) useVisit.getState().toggleSansChrono()
+  }, [])
+
+  return (
+    <div className="version-texte">
+      <div aria-hidden className="poster fixed inset-0 -z-10 print:hidden" />
+      <header className="relative z-10 flex items-center justify-between gap-4 px-5 py-4 wide:px-14 wide:py-6 print:hidden">
+        <p className="etiquette text-paper/80">Souvenirs du futur · version texte</p>
+        <a href="." className="bouton-barre inline-flex items-center">
+          Visite à bord
+        </a>
+      </header>
+      <main className="relative z-10">
+        <h1 className="px-5 font-display text-5xl font-light wide:px-14 wide:text-7xl print:hidden">
+          Souvenirs <em className="italic">du futur</em>
+        </h1>
+        <p className="mt-3 px-5 font-display text-xl text-paper/80 italic wide:px-14 print:hidden">
+          Le musée des réussites de l'Humanité, 2006 → 2046
+        </p>
+        {STOPS.map((stop, index) => (stop.kind === 'seuil' ? null : <Etape key={stop.key} stop={stop} index={index} />))}
+      </main>
+      <p aria-live="polite" className="sr-only">
+        {message}
+      </p>
+    </div>
+  )
+}
