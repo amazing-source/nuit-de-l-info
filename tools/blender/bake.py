@@ -140,13 +140,16 @@ def swap_to_unlit(ob, img):
 
 def main():
     args = parse_args()
+    # Les chemins sont vérifiés avant tout travail : inutile de cuire pendant des minutes pour refuser à la fin.
+    out = inside_project(args.out, (".glb",))
+    src = inside_project(args.src, (".glb", ".gltf")) if args.src else None
     start = time.perf_counter()
     scene = bpy.context.scene
 
     if args.src:
         for ob in list(bpy.data.objects):
             bpy.data.objects.remove(ob, do_unlink=True)
-        bpy.ops.import_scene.gltf(filepath=inside_project(args.src, (".glb", ".gltf")))
+        bpy.ops.import_scene.gltf(filepath=src)
 
     meshes = [o for o in scene.objects if o.type == "MESH" and o.visible_get()]
     if not meshes:
@@ -182,7 +185,6 @@ def main():
     for ob in meshes:
         swap_to_unlit(ob, images[ob.name])
 
-    out = inside_project(args.out, (".glb",))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     select_only(meshes)
     bpy.ops.export_scene.gltf(
