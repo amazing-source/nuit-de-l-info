@@ -11,11 +11,24 @@ export const THEMES: Record<Theme, string> = {
   insolite: 'Insolite',
 }
 
+// D'où vient une réussite : les cinq familles que cite le sujet de la Nuit de l'Info 2026
+// (« savants un peu fous, inventeurs aux concours Lépine, collectifs passionnés, équipes engagées, hasards heureux »).
+export type Famille = 'savants' | 'lepine' | 'collectif' | 'equipe' | 'hasard'
+
+export const FAMILLES: Record<Famille, string> = {
+  savants: 'Savants un peu fous',
+  lepine: 'Concours Lépine',
+  collectif: 'Collectif passionné',
+  equipe: 'Équipe engagée',
+  hasard: 'Hasard heureux',
+}
+
 // Une sculpture par pièce, définie dans ../scene/sculptures.tsx.
 export type SculptureKey =
   | 'graines'
   | 'helice'
   | 'ondes'
+  | 'plastique'
   | 'trouNoir'
   | 'ingenuity'
   | 'webb'
@@ -33,6 +46,7 @@ type Base = {
   year: number
   title: string
   theme: Theme
+  famille: Famille
   // Le cartel : deux phrases, lisibles en dix secondes.
   cartel: string
   story: string
@@ -54,6 +68,7 @@ export const PIECES: Piece[] = [
     kind: 'archive',
     year: 2008,
     theme: 'planete',
+    famille: 'equipe',
     sculpture: 'graines',
     title: 'La réserve mondiale de semences',
     cartel:
@@ -68,6 +83,7 @@ export const PIECES: Piece[] = [
     kind: 'archive',
     year: 2012,
     theme: 'vivant',
+    famille: 'savants',
     sculpture: 'helice',
     title: 'Les ciseaux du vivant',
     cartel:
@@ -82,6 +98,7 @@ export const PIECES: Piece[] = [
     kind: 'archive',
     year: 2015,
     theme: 'cosmos',
+    famille: 'savants',
     sculpture: 'ondes',
     title: "On entend enfin l'Univers",
     cartel:
@@ -92,10 +109,26 @@ export const PIECES: Piece[] = [
     source: { label: 'LIGO', url: 'https://www.ligo.caltech.edu/news/ligo20160211' },
   },
   {
+    id: 'plastique',
+    kind: 'archive',
+    year: 2016,
+    title: 'La bactérie qui mange le plastique',
+    theme: 'vivant',
+    famille: 'hasard',
+    cartel:
+      "En 2016, des chercheurs japonais isolent, près d'une usine de recyclage, une bactérie qui se nourrit du plastique des bouteilles. Deux ans plus tard, en l'étudiant, une autre équipe rend son enzyme plus efficace… par accident.",
+    story:
+      "Ideonella sakaiensis découpe le PET avec deux enzymes, là où une bouteille met des siècles à disparaître. En 2020, à Clermont-Ferrand et à Toulouse, une enzyme cousine décompose 90 % d'une bouteille en dix heures, et la matière obtenue sert à en refaire une neuve. Le hasard a ouvert la voie, les ingénieurs ont suivi.",
+    who: 'Institut de technologie de Kyoto et université Keio, puis Portsmouth, NREL, Carbios et Toulouse',
+    sculpture: 'plastique',
+    source: { label: 'Science, 2016', url: 'https://doi.org/10.1126/science.aad6359' },
+  },
+  {
     id: 'trou-noir',
     kind: 'archive',
     year: 2019,
     theme: 'cosmos',
+    famille: 'collectif',
     sculpture: 'trouNoir',
     title: "La première image d'un trou noir",
     cartel:
@@ -111,6 +144,7 @@ export const PIECES: Piece[] = [
     year: 2021,
     title: "Le premier vol sur une autre planète",
     theme: 'cosmos',
+    famille: 'savants',
     cartel:
       "Le 19 avril 2021, un hélicoptère de 1,8 kilo décolle du sol de Mars. Il tient 39 secondes en l'air, à 3 mètres : le premier vol motorisé hors de la Terre.",
     story:
@@ -128,6 +162,7 @@ export const PIECES: Piece[] = [
     year: 2022,
     title: "Le télescope qui regarde l'aube de l'Univers",
     theme: 'cosmos',
+    famille: 'equipe',
     cartel:
       "Le 12 juillet 2022, le télescope James Webb livre ses premières images : des galaxies telles qu'elles étaient il y a plus de 13 milliards d'années.",
     story:
@@ -144,6 +179,7 @@ export const PIECES: Piece[] = [
     kind: 'archive',
     year: 2022,
     theme: 'energie',
+    famille: 'savants',
     sculpture: 'fusion',
     title: "La fusion rend plus qu'elle ne reçoit",
     cartel:
@@ -161,6 +197,7 @@ export const PIECES: Piece[] = [
     kind: 'souvenir',
     year: 2029,
     theme: 'planete',
+    famille: 'collectif',
     sculpture: 'relief',
     title: 'Le dernier coin inconnu de la Terre',
     cartel:
@@ -181,6 +218,7 @@ export const PIECES: Piece[] = [
     kind: 'souvenir',
     year: 2033,
     theme: 'insolite',
+    famille: 'lepine',
     sculpture: 'grillePain',
     title: "Le grille-pain qu'on se transmet",
     cartel:
@@ -201,6 +239,7 @@ export const PIECES: Piece[] = [
     kind: 'souvenir',
     year: 2036,
     theme: 'energie',
+    famille: 'equipe',
     sculpture: 'eoliennes',
     title: "L'Europe éteint sa dernière centrale à charbon",
     cartel:
@@ -218,6 +257,7 @@ export const PIECES: Piece[] = [
     kind: 'souvenir',
     year: 2040,
     theme: 'planete',
+    famille: 'equipe',
     sculpture: 'ozone',
     title: 'Le ciel est réparé',
     cartel:
@@ -235,6 +275,7 @@ export const PIECES: Piece[] = [
     kind: 'souvenir',
     year: 2046,
     theme: 'vivant',
+    famille: 'collectif',
     sculpture: 'neurones',
     title: 'On ne perd plus la mémoire',
     cartel:

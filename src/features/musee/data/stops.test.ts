@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PIECES } from './pieces'
+import { FAMILLES, PIECES, type Famille } from './pieces'
 import { anchorId, ANNEES, anneeA, DEBUT, FIN, MAINTENANT, PRESENT, SORTIE, SOUVENIRS, stationDe, stopIndex, STOPS, typo } from './stops'
 
 describe('le parcours du musée', () => {
@@ -72,6 +72,14 @@ describe('les pièces', () => {
   it('ont chacune un identifiant et une sculpture à elles', () => {
     expect(new Set(PIECES.map((piece) => piece.id)).size).toBe(PIECES.length)
     expect(new Set(PIECES.map((piece) => piece.sculpture)).size).toBe(PIECES.length)
+  })
+
+  it('couvrent les cinq familles de réussites que cite le sujet', () => {
+    const familles = Object.keys(FAMILLES) as Famille[]
+    expect(familles).toHaveLength(5)
+    for (const famille of familles) {
+      expect(PIECES.filter((piece) => piece.famille === famille).length, FAMILLES[famille]).toBeGreaterThan(0)
+    }
   })
 
   it('ont toutes un titre, un cartel court et une histoire', () => {

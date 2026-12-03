@@ -404,6 +404,9 @@ function Neurones({ body, accent, live }: SculptureProps) {
   )
 }
 
+// 2016, la bactérie qui mange le plastique : une bouteille rongée, modelée dans Blender.
+const Plastique = ({ body }: SculptureProps) => <Maquette url="/models/plastique.glb" rotation={[0.1, 0, 0.12]} body={body} />
+
 // 2021 et 2022 : de vraies maquettes, publiées par la NASA (github.com/nasa/NASA-3D-Resources).
 const Ingenuity = () => <Maquette url="/models/ingenuity.glb" />
 // Penché vers le visiteur : on voit le miroir doré au-dessus du pare-soleil.
@@ -413,6 +416,7 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   graines: Graines,
   helice: Helice,
   ondes: Ondes,
+  plastique: Plastique,
   trouNoir: TrouNoir,
   ingenuity: Ingenuity,
   webb: Webb,
@@ -430,6 +434,7 @@ export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   graines: { spin: false, lourd: true },
   helice: { spin: true, lourd: true },
   ondes: { spin: false },
+  plastique: { spin: true, lourd: true },
   trouNoir: { spin: false },
   ingenuity: { spin: true, lourd: true },
   webb: { spin: true, lourd: true },

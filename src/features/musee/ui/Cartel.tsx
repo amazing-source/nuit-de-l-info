@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { m } from 'motion/react'
-import { THEMES } from '../data/pieces'
+import { FAMILLES, THEMES } from '../data/pieces'
 import { compterAncrage, rang } from '../collectif'
 import { anchorId, STOPS, typo, type Stop } from '../data/stops'
 import { allerA } from '../trajet'
@@ -77,6 +77,8 @@ export default function Cartel({ stop, index, numero }: { stop: Extract<Stop, { 
           </span>
           <span aria-hidden>·</span>
           <span>{THEMES[piece.theme]}</span>
+          <span aria-hidden>·</span>
+          <span>{FAMILLES[piece.famille]}</span>
         </m.p>
 
         <m.h3 variants={ligne} id={`titre-${piece.id}`} className="mt-3">
