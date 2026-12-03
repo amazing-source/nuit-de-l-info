@@ -20,14 +20,16 @@ const PAPER_C = new Color(PAPER)
 const SIGNAL_C = new Color(SIGNAL)
 
 // La couleur d'un portique : orange pour le présent et pour un souvenir ancré, éteint pour un souvenir effacé.
-function couleurDe(portique: Portique, etat: Etat | undefined, sortie: Color) {
+export function couleurDe(portique: Portique, etat: Etat | undefined, sortie: Color) {
   if (portique.annee === MAINTENANT || etat === 'ancre') return sortie.copy(SIGNAL_C).multiplyScalar(0.95)
   if (etat === 'efface') return sortie.copy(PAPER_C).multiplyScalar(0.05)
   // Chaque portique prend la couleur de son époque, adoucie de blanc.
   return sortie.set(epoqueDe(portique.annee).accent).lerp(PAPER_C, 0.3).multiplyScalar(portique.eclat * 1.15)
 }
 
-export default function Portiques() {
+// `barres` : dessiner les barres lumineuses. Faux quand les portiques modelés (scene/Mobilier.tsx) ont pris leur place :
+// il ne reste alors ici que les années.
+export default function Portiques({ barres: avecBarres = true }: { barres?: boolean }) {
   const tier = useQuality((s) => s.tier)
   const etat = useVisit((s) => s.etat)
   const invalidate = useThree((s) => s.invalidate)
@@ -73,26 +75,27 @@ export default function Portiques() {
   // Les couleurs suivent l'état des souvenirs.
   useLayoutEffect(() => {
     const mesh = ref.current
-    if (!mesh) return
     const etatDe = (annee: number) => {
       const piece = SOUVENIRS.find((souvenir) => souvenir.year === annee)
       return piece ? etat[piece.id] : undefined
     }
     const couleur = new Color()
-    barres.forEach(({ portique }, i) => mesh.setColorAt(i, couleurDe(portiques[portique], etatDe(portiques[portique].annee), couleur)))
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    if (mesh) {
+      barres.forEach(({ portique }, i) => mesh.setColorAt(i, couleurDe(portiques[portique], etatDe(portiques[portique].annee), couleur)))
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    }
     panneaux.forEach(({ portique, matiere }) => couleurDe(portiques[portique], etatDe(portiques[portique].annee), matiere.color))
     invalidate()
-  }, [barres, panneaux, portiques, etat, invalidate])
+  }, [barres, panneaux, portiques, etat, invalidate, avecBarres])
 
   // À l'arrêt, les portiques s'estompent : la place est à la pièce et à son cartel.
   const force = useRef(1)
   useFrame((state, delta) => {
     const mesh = ref.current
     const cible = Math.abs(trajet.v) > 0.3 ? 1 : 0.35
-    if (!mesh || Math.abs(cible - force.current) < 0.005) return
+    if (Math.abs(cible - force.current) < 0.005) return
     force.current += (cible - force.current) * (1 - Math.exp(-Math.min(delta, 0.1) * 3))
-    ;(mesh.material as MeshBasicMaterial).opacity = force.current
+    if (mesh) (mesh.material as MeshBasicMaterial).opacity = force.current
     for (const { matiere } of panneaux) matiere.opacity = force.current
     state.invalidate()
   })
@@ -108,9 +111,11 @@ export default function Portiques() {
 
   return (
     <>
-      <instancedMesh ref={ref} args={[BARRE, undefined, barres.length]} frustumCulled={false}>
-        <meshBasicMaterial toneMapped={false} transparent />
-      </instancedMesh>
+      {avecBarres && (
+        <instancedMesh ref={ref} args={[BARRE, undefined, barres.length]} frustumCulled={false}>
+          <meshBasicMaterial toneMapped={false} transparent />
+        </instancedMesh>
+      )}
       {panneaux.map(({ portique, position, cap, largeur, matiere }) => (
         <mesh key={portique} geometry={PANNEAU} material={matiere} position={position} quaternion={cap} scale={[largeur, largeur * 0.375, 1]} />
       ))}

@@ -98,6 +98,33 @@ export function lotsDe(scene: Object3D, poses: Pose[]): Lot[] {
   return lots
 }
 
+// Dessine un modèle du fichier (une ou plusieurs matières) autant de fois qu'il y a de matrices : un appel de dessin
+// par matière. Pour ce qui ne bouge pas et dont la place est connue d'avance : rails, traverses, socles, portiques.
+export function instances(source: Object3D, matrices: Matrix4[]): InstancedMesh[] {
+  source.updateWorldMatrix(true, true)
+  const versLeModele = source.matrixWorld.clone().invert()
+  const dessins: InstancedMesh[] = []
+  source.traverse((objet) => {
+    const morceau = objet as Mesh
+    if (!morceau.isMesh) return
+    const local = versLeModele.clone().multiply(morceau.matrixWorld)
+    const dessin = new InstancedMesh(morceau.geometry, morceau.material, matrices.length)
+    matrices.forEach((matrice, i) => dessin.setMatrixAt(i, MATRICE.multiplyMatrices(matrice, local)))
+    dessin.instanceMatrix.needsUpdate = true
+    if (matrices.length > 0) dessin.computeBoundingSphere()
+    dessins.push(dessin)
+  })
+  return dessins
+}
+
+// Éclaire toutes les matières d'un fichier de modèles, une fois.
+export function eclairerTout(scene: Object3D) {
+  scene.traverse((objet) => {
+    const matiere = (objet as Mesh).material as MeshStandardMaterial | undefined
+    if (matiere?.isMeshStandardMaterial) eclairer(matiere)
+  })
+}
+
 // Une flaque de lumière sous chaque modèle posé : un disque à plat, juste au-dessus du sol, à la mesure du modèle.
 export function placerFlaques(flaques: InstancedMesh, auSol: Pose[]) {
   auSol.forEach((pose, i) => {

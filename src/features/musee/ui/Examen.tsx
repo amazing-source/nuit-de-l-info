@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
+import { isTouch } from '../../../lib/quality'
 import { STOPS, typo } from '../data/stops'
 import { sonFait } from '../sfx'
 import { useVisit } from '../state'
@@ -125,7 +126,7 @@ export default function Examen() {
           <span aria-hidden>← </span>Revenir à bord
         </button>
         <p aria-hidden className="etiquette text-paper/50">
-          Glissez pour tourner autour <span className="hidden wide:inline">· Échap pour revenir</span>
+          {isTouch ? 'Glissez pour tourner autour' : 'Bougez la souris pour tourner autour'} <span className="hidden wide:inline">· Échap pour revenir</span>
         </p>
       </footer>
     </section>

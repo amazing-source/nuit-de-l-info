@@ -1,6 +1,6 @@
-import { useMemo, type ComponentType } from 'react'
+import { useMemo, useRef, type ComponentType } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, Color, MeshBasicMaterial, ShaderMaterial, SphereGeometry } from 'three'
+import { AdditiveBlending, Color, MeshBasicMaterial, Quaternion, ShaderMaterial, SphereGeometry, type Group } from 'three'
 import type { SculptureKey } from '../data/pieces'
 import { SIGNAL, type SculptureProps } from './commun'
 import Maquette from './Maquette'
@@ -12,6 +12,7 @@ import Maquette from './Maquette'
 // L'exception est le trou noir : un jeu de lumière, dessiné par un shader.
 
 const SPHERE = new SphereGeometry(1, 18, 12)
+const ENVERS = new Quaternion()
 
 // 2008, la réserve mondiale de semences : l'entrée du Svalbard, modelée dans Blender.
 // Une maquette sur son socle de neige : on la penche vers le visiteur, et elle pivote sur elle-même.
@@ -68,12 +69,16 @@ function TrouNoir({ live, fade }: SculptureProps) {
     }),
     [],
   )
+  // L'anneau est une image plate : il fait toujours face à la caméra, même quand elle tourne autour de la pièce.
+  const face = useRef<Group>(null)
   useFrame((state) => {
     anneau.uniforms.uFade.value = fade.current
     if (live.current) anneau.uniforms.uTime.value = state.clock.elapsedTime
+    const groupe = face.current
+    if (groupe?.parent) groupe.quaternion.copy(groupe.parent.getWorldQuaternion(ENVERS).invert()).multiply(state.camera.quaternion)
   })
   return (
-    <group>
+    <group ref={face}>
       <mesh geometry={SPHERE} material={ombre} scale={0.3} />
       <mesh material={anneau}>
         <planeGeometry args={[2.2, 2.2]} />

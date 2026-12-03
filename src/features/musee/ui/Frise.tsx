@@ -82,6 +82,8 @@ export default function Frise({ className = '' }: { className?: string }) {
             title={nomComplet(stop)}
             data-genre={genre(stop)}
             data-etat={stop.kind === 'piece' ? etat[stop.piece.id] : undefined}
+            // Deux stations de la même année : on n'écrit l'année qu'une fois sous la frise.
+            data-doublon={index > 0 && etiquette(STOPS[index - 1]) === etiquette(stop) ? '' : undefined}
             className="frise-arret"
             style={{ left: `${(index / (STOPS.length - 1)) * 100}%` }}
           >

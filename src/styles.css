@@ -182,7 +182,7 @@ html.trajet body {
   position: relative;
   height: 2.6rem;
   min-width: 0;
-  max-width: 46rem;
+  max-width: 62rem;
   margin-inline: auto;
 }
 .frise::before {
@@ -198,7 +198,7 @@ html.trajet body {
   position: absolute;
   top: 0;
   display: flex;
-  width: 1.6rem;
+  width: 1.3rem;
   height: 2.6rem;
   transform: translateX(-50%);
   flex-direction: column;
@@ -207,8 +207,8 @@ html.trajet body {
   padding-top: 0.55rem;
 }
 .frise-point {
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border: 1.5px solid var(--color-paper);
   border-radius: 50%;
   background: var(--color-paper);
@@ -264,9 +264,23 @@ html.trajet body {
   box-shadow: 0 0 14px rgb(255 90 31 / 0.65);
   pointer-events: none;
 }
+/* Les années sous la frise : toutes sur un très grand écran ; sinon, seulement celle de la station
+   où l'on est et celle que l'on survole, pour que vingt-six stations tiennent sans se chevaucher. */
 @media (min-width: 768px) and (min-aspect-ratio: 6/5) {
+  .frise-arret[aria-current] .frise-annee,
+  .frise-arret:hover .frise-annee {
+    display: block;
+  }
+  .frise-arret:hover {
+    z-index: 1;
+  }
+}
+@media (min-width: 1700px) and (min-aspect-ratio: 6/5) {
   .frise-annee {
     display: block;
+  }
+  .frise-arret[data-doublon]:not([aria-current], :hover) .frise-annee {
+    visibility: hidden;
   }
 }
 
@@ -607,6 +621,7 @@ body:has(.examen) .aide-conduite {
   padding: 0 1.25rem 0.4rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   list-style: none;
   pointer-events: auto;
 }

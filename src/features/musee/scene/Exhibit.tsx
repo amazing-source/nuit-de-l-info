@@ -83,11 +83,14 @@ export default function Exhibit({
   index,
   position,
   rotationY,
+  socle = true,
 }: {
   stop: Extract<Stop, { kind: 'piece' }>
   index: number
   position: Vector3
   rotationY: number
+  // Faux quand le socle modelé (scene/Mobilier.tsx) a pris la place du cylindre.
+  socle?: boolean
 }) {
   const piece = stop.piece
   const souvenir = piece.kind === 'souvenir'
@@ -98,6 +101,7 @@ export default function Exhibit({
   const flotte = useRef<Group>(null)
   const live = useRef(false)
   const fade = useRef(1)
+  const loupe = useRef(0)
   const anim = useRef<Anim>({ n: 1, pop: 0, gone: 1, etat: souvenir ? 'fragile' : 'archive' })
 
   const m = useMemo(
@@ -168,6 +172,10 @@ export default function Exhibit({
     // La netteté remonte vite (ancrage) et descend doucement (oubli).
     a.n += (cible - a.n) * (1 - Math.exp(-dt * (cible > a.n ? 10 : 2.5)))
     a.pop *= Math.exp(-dt * 3.2)
+    // Quand on examine cette pièce, la vitrine s'efface et la pièce grossit un peu : on la regarde à la loupe.
+    const visite = useVisit.getState()
+    const loupeCible = visite.examen && visite.active === index ? 1 : 0
+    loupe.current += (loupeCible - loupe.current) * (1 - Math.exp(-dt * 4))
 
     if (souvenir) m.body.opacity = m.accent.opacity = MathUtils.clamp(0.02 + 0.98 * Math.pow(a.n, 0.8), 0, 1)
     m.accent.emissiveIntensity = 1.1 + a.pop * 5
@@ -179,7 +187,7 @@ export default function Exhibit({
     else teinte.copy(TERNE_C).lerp(PAPER_C, a.n)
     m.verre.uniforms.uColor.value.lerp(teinte, k)
     const force = etat === 'efface' ? 0.2 : etat === 'ancre' ? 1 : 0.35 + 0.4 * a.n
-    m.verre.uniforms.uForce.value += (force + a.pop * 1.2 - m.verre.uniforms.uForce.value) * k
+    m.verre.uniforms.uForce.value += (force * (1 - 0.8 * loupe.current) + a.pop * 1.2 - m.verre.uniforms.uForce.value) * k
 
     // Anneau et halo au sol suivent le même code couleur.
     teinte.copy(etat === 'ancre' ? SIGNAL_C : PAPER_C).multiplyScalar(etat === 'efface' ? 0.12 : 1)
@@ -190,7 +198,7 @@ export default function Exhibit({
     m.halo.color.lerp(teinte, k)
     m.halo.opacity = (etat === 'ancre' ? 0.3 : 0.2) + a.pop * 0.4
     m.faisceau.color.lerp(teinte, k)
-    m.faisceau.opacity = (etat === 'efface' ? 0.02 : 0.09) + a.pop * 0.25
+    m.faisceau.opacity = (etat === 'efface' ? 0.02 : 0.09) + a.pop * 0.25 + loupe.current * 0.05
 
     const float = flotte.current
     if (float) {
@@ -198,16 +206,16 @@ export default function Exhibit({
         float.position.y = SCULPT_Y + Math.sin(state.clock.elapsedTime * 0.8 + index) * 0.03
         if (spin) float.rotation.y += dt * 0.28
       }
-      float.scale.setScalar(0.62 * (1 + a.pop * 0.16))
+      float.scale.setScalar(0.62 * (1 + a.pop * 0.16 + loupe.current * 0.08))
     }
     // En rendu à la demande, on redessine tant que l'animation n'est pas finie.
-    if (Math.abs(cible - a.n) > 0.002 || a.pop > 0.01) invalidate()
+    if (Math.abs(cible - a.n) > 0.002 || a.pop > 0.01 || Math.abs(loupeCible - loupe.current) > 0.002) invalidate()
   })
 
   return (
     // Tournée vers la station : la face de la pièce regarde l'embarcation à l'arrêt.
     <group position={position} rotation-y={rotationY}>
-      <mesh geometry={SOCLE} material={socleMaterial} position-y={0.475} />
+      {socle && <mesh geometry={SOCLE} material={socleMaterial} position-y={0.475} />}
       <mesh geometry={ANNEAU} material={m.anneau} position-y={0.955} rotation-x={Math.PI / 2} />
       <mesh geometry={HALO} material={m.halo} position-y={0.014} rotation-x={-Math.PI / 2} />
       {/* La plaque de l'année, face à l'embarcation, et le faisceau du projecteur (sauf en mode sobre). */}
