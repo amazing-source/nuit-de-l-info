@@ -186,8 +186,30 @@ export default function Cartel({ stop, index, numero }: { stop: Extract<Stop, { 
           </>
         )}
 
+        {/* Dans la version texte, pas de caméra à faire tourner : les faits divers sont écrits à la suite du cartel. */}
         {!efface && (
-          <m.p variants={ligne} className="mt-5">
+          <div className="faits-en-ligne mt-5">
+            <p className="etiquette text-paper/65">{souvenir ? 'Éclats de ce souvenir' : 'Faits divers'}</p>
+            <ul className="mt-2 space-y-2">
+              {piece.faits.map((fait) => (
+                <li key={fait.titre} className="leading-relaxed text-paper/80">
+                  <strong className="font-semibold text-paper">{typo(fait.titre)}.</strong> {typo(fait.texte)}
+                  {fait.source && (
+                    <>
+                      {' '}
+                      <a href={fait.source.url} target="_blank" rel="noreferrer noopener" className="text-sm text-paper/65 underline underline-offset-4 hover:text-paper">
+                        Source : {fait.source.label}
+                      </a>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {!efface && (
+          <m.p variants={ligne} className="examiner-ligne mt-5">
             <button type="button" onClick={examiner} className="bouton-examiner etiquette">
               <span aria-hidden className="bouton-examiner-oeil" />
               Examiner de près

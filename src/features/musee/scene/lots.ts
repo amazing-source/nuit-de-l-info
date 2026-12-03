@@ -13,17 +13,19 @@ export const fichiersDe = (epoque: Epoque) => [...new Set(epoque.decor.modeles.m
 // Chaque matière rayonne donc un peu de sa propre couleur, comme une maquette éclairée dans sa vitrine.
 // Les ombres cuites dans Blender (la couleur par sommet) assombrissent aussi cette lumière : le relief reste lisible.
 // Ce qui brillait déjà (lampes, écrans, voyants) brille plus fort, assez pour rayonner en qualité haute.
-export function eclairer(matiere: MeshStandardMaterial) {
+// `gain` : par combien multiplier ce qui brille déjà. Le décor, vu de loin, est doublé ; le mobilier, vu de près
+// (l'embarcation est sous les yeux du visiteur), garde la force choisie dans Blender, sinon il brûle au blanc.
+export function eclairer(matiere: MeshStandardMaterial, gain = 2) {
   if (matiere.userData.eclairee) return
   matiere.userData.eclairee = true
   matiere.metalness = Math.min(matiere.metalness, 0.5)
-  matiere.envMapIntensity = 2.4
+  matiere.envMapIntensity = gain > 1 ? 2.4 : 1.3
   if (matiere.emissive.getHex() === 0) {
     matiere.emissive.copy(matiere.color)
-    matiere.emissiveIntensity = 0.5
+    matiere.emissiveIntensity = gain > 1 ? 0.5 : 0.35
   } else {
-    // On garde les écarts voulus dans Blender (une lampe brille plus qu'un voyant), en doublant le tout.
-    matiere.emissiveIntensity = Math.min(3.2, matiere.emissiveIntensity * 2)
+    // On garde les écarts voulus dans Blender (une lampe brille plus qu'un voyant).
+    matiere.emissiveIntensity = Math.min(3.2, matiere.emissiveIntensity * gain)
   }
   matiere.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -118,10 +120,10 @@ export function instances(source: Object3D, matrices: Matrix4[]): InstancedMesh[
 }
 
 // Éclaire toutes les matières d'un fichier de modèles, une fois.
-export function eclairerTout(scene: Object3D) {
+export function eclairerTout(scene: Object3D, gain = 2) {
   scene.traverse((objet) => {
     const matiere = (objet as Mesh).material as MeshStandardMaterial | undefined
-    if (matiere?.isMeshStandardMaterial) eclairer(matiere)
+    if (matiere?.isMeshStandardMaterial) eclairer(matiere, gain)
   })
 }
 

@@ -59,12 +59,22 @@ describe('éclairer une matière du décor', () => {
     const voyant = new MeshStandardMaterial({ emissive: '#00ff00', emissiveIntensity: 1 })
     const lampe = new MeshStandardMaterial({ emissive: '#ffaa00', emissiveIntensity: 1.4 })
     const phare = new MeshStandardMaterial({ emissive: '#ffffff', emissiveIntensity: 3 })
-    ;[voyant, lampe, phare].forEach(eclairer)
+    for (const matiere of [voyant, lampe, phare]) eclairer(matiere)
     expect(voyant.emissiveIntensity).toBe(2)
     expect(lampe.emissiveIntensity).toBeCloseTo(2.8, 6)
     expect(phare.emissiveIntensity).toBe(3.2)
     // Sa couleur de lumière n'est pas remplacée par sa couleur de fond.
     expect(voyant.emissive.getHexString()).toBe('00ff00')
+  })
+
+  it('laisse au mobilier, vu de près, la force choisie dans Blender', () => {
+    const lisere = new MeshStandardMaterial({ emissive: '#ff5a1f', emissiveIntensity: 2 })
+    const corps = new MeshStandardMaterial({ color: '#202024' })
+    eclairer(lisere, 1)
+    eclairer(corps, 1)
+    expect(lisere.emissiveIntensity).toBe(2)
+    // Une matière sombre rayonne un peu moins que dans le décor : elle est sous les yeux du visiteur.
+    expect(corps.emissiveIntensity).toBe(0.35)
   })
 
   it('ne s’applique qu’une fois : un kit partagé par deux époques ne brille pas deux fois plus', () => {

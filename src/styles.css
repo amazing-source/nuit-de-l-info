@@ -520,6 +520,17 @@ body:has(.examen) .aide-conduite {
   opacity: 0;
 }
 
+/* Version texte : pas de scène à examiner. Le bouton disparaît et les faits s'écrivent sous le cartel. */
+.faits-en-ligne {
+  display: none;
+}
+.version-texte .faits-en-ligne {
+  display: block;
+}
+.version-texte .examiner-ligne {
+  display: none;
+}
+
 /* Le bouton du cartel. */
 .bouton-examiner {
   display: inline-flex;
@@ -571,17 +582,19 @@ body:has(.examen) .aide-conduite {
   box-shadow: inset 0 0 0 1.5px rgb(242 239 233 / 0.75), 0 0 46px rgb(255 90 31 / 0.22);
   animation: none;
 }
+/* Le mot « Examiner » n'apparaît qu'au survol, au-dessus de la sphère : en dessous, il tomberait sur le socle. */
 .viseur-mot {
   position: absolute;
-  bottom: -1.9rem;
+  top: -1.7rem;
   left: 50%;
   translate: -50% 0;
-  color: rgb(242 239 233 / 0.6);
+  color: var(--color-paper);
   white-space: nowrap;
-  transition: color 0.2s ease;
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 .viseur:hover .viseur-mot {
-  color: var(--color-paper);
+  opacity: 1;
 }
 @keyframes viseur {
   50% {
