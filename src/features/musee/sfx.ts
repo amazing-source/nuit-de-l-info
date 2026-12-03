@@ -5,7 +5,7 @@
 // - un « tic » à chaque année traversée, de plus en plus aigu vers 2046.
 // La musique, elle, est un fichier : « Weltraum », de Träne (2005), versé au domaine public (CC0)
 // et pris sur archive.org/details/trane-space-ambient.
-// Rien ne joue avant un geste du visiteur, et tout s'arrête avec le réglage « Son ».
+// Rien ne joue avant un geste du visiteur, et tout s'arrête avec le réglage « Son » ou le bouton « Pause ».
 let ctx: AudioContext | null = null
 
 function contexte() {
@@ -122,6 +122,13 @@ export function sonDuTrajet(vitesse: number, annee: number, actif: boolean) {
   } catch {
     // Pas d'audio disponible : la visite continue en silence.
   }
+}
+
+// La musique n'a le droit de jouer que si le visiteur a déjà fait un geste (un navigateur la refuse avant),
+// s'il n'a pas coupé le son, s'il n'a pas mis la visite en pause, et si l'onglet est à l'écran.
+// Sur téléphone, le bouton « Pause » est le moyen le plus direct de la faire taire.
+export function musiquePermise({ geste, son, pause, cache }: { geste: boolean; son: boolean; pause: boolean; cache: boolean }) {
+  return geste && son && !pause && !cache
 }
 
 let piste: HTMLAudioElement | null = null

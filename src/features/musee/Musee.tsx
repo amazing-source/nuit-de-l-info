@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { isTouch, useQuality } from '../../lib/quality'
 import { anneeA, STOPS, type Stop } from './data/stops'
-import { musique, sonDuTrajet } from './sfx'
+import { musique, musiquePermise, sonDuTrajet } from './sfx'
 import { useVisit } from './state'
 import { useVisiteGuidee } from './tour'
 import { allerA, avancer, gallery, regard, trajet } from './trajet'
@@ -57,15 +57,17 @@ function Trajet() {
   const enRoute = useVisit((s) => s.enRoute)
   const message = useVisit((s) => s.message)
   const son = useVisit((s) => s.son)
+  const paused = useQuality((s) => s.paused)
   useVisiteGuidee()
   useHorloge()
 
   // La musique démarre au premier geste du visiteur (un navigateur la refuse avant), suit le réglage « Son »,
-  // et se met en pause quand l'onglet n'est plus à l'écran.
+  // et se tait pendant une pause ou quand l'onglet n'est plus à l'écran.
   // Le premier geste est retenu d'un rendu à l'autre : sinon, rallumer le son ne relancerait pas la musique.
   const geste = useRef(false)
   useEffect(() => {
-    const accorder = () => musique(geste.current && useVisit.getState().son && !document.hidden)
+    const accorder = () =>
+      musique(musiquePermise({ geste: geste.current, son: useVisit.getState().son, pause: useQuality.getState().paused, cache: document.hidden }))
     const premierGeste = () => {
       geste.current = true
       accorder()
@@ -80,7 +82,7 @@ function Trajet() {
       document.removeEventListener('visibilitychange', accorder)
       musique(false)
     }
-  }, [son])
+  }, [son, paused])
 
   // Le CSS s'adapte au niveau de qualité (le grain disparaît en mode sobre), et la page ne défile pas pendant le trajet.
   useEffect(() => {

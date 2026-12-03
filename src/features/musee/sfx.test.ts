@@ -171,6 +171,16 @@ function faussePiste({ refuse = false } = {}) {
 }
 
 describe('la musique', () => {
+  it('n’a le droit de jouer qu’après un geste, son activé, hors pause, onglet à l’écran', async () => {
+    const { musiquePermise } = await charger()
+    const tout = { geste: true, son: true, pause: false, cache: false }
+    expect(musiquePermise(tout)).toBe(true)
+    expect(musiquePermise({ ...tout, geste: false })).toBe(false)
+    expect(musiquePermise({ ...tout, son: false })).toBe(false)
+    expect(musiquePermise({ ...tout, pause: true })).toBe(false)
+    expect(musiquePermise({ ...tout, cache: true })).toBe(false)
+  })
+
   it('démarre en boucle, sans bruit, puis monte doucement', async () => {
     vi.useFakeTimers()
     const pistes = faussePiste()
