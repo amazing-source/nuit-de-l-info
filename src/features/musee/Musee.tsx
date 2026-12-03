@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { isTouch, useQuality } from '../../lib/quality'
 import { anneeA, STOPS, type Stop } from './data/stops'
-import { sonDuTrajet } from './sfx'
+import { musique, sonDuTrajet } from './sfx'
 import { useVisit } from './state'
 import { useVisiteGuidee } from './tour'
 import { allerA, avancer, gallery, regard, trajet } from './trajet'
@@ -56,8 +56,30 @@ function Trajet() {
   const active = useVisit((s) => s.active)
   const enRoute = useVisit((s) => s.enRoute)
   const message = useVisit((s) => s.message)
+  const son = useVisit((s) => s.son)
   useVisiteGuidee()
   useHorloge()
+
+  // La musique démarre au premier geste du visiteur (un navigateur la refuse avant), suit le réglage « Son »,
+  // et se met en pause quand l'onglet n'est plus à l'écran.
+  useEffect(() => {
+    let geste = false
+    const accorder = () => musique(geste && useVisit.getState().son && !document.hidden)
+    const premierGeste = () => {
+      geste = true
+      accorder()
+    }
+    accorder()
+    window.addEventListener('pointerdown', premierGeste)
+    window.addEventListener('keydown', premierGeste)
+    document.addEventListener('visibilitychange', accorder)
+    return () => {
+      window.removeEventListener('pointerdown', premierGeste)
+      window.removeEventListener('keydown', premierGeste)
+      document.removeEventListener('visibilitychange', accorder)
+      musique(false)
+    }
+  }, [son])
 
   // Le CSS s'adapte au niveau de qualité (le grain disparaît en mode sobre), et la page ne défile pas pendant le trajet.
   useEffect(() => {

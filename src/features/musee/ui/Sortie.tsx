@@ -113,7 +113,7 @@ export default function Sortie() {
           <p>
             Fait en une nuit, du 3 au 4 décembre 2026, pour la 20<sup>e</sup> Nuit de l'Info. Les archives (2006 → 2026) sont
             réelles et sourcées. Les souvenirs (2027 → 2046) sont imaginés, à partir de faits réels de 2026. Maquettes de
-            l'hélicoptère Ingenuity et du télescope James Webb : NASA.
+            l'hélicoptère Ingenuity et du télescope James Webb : NASA. Musique : « Weltraum », de Träne, domaine public.
           </p>
           <p>
             Ce site ne dépose aucun cookie et ne sait rien de vous. Quand vous ancrez un souvenir, il ajoute seulement 1

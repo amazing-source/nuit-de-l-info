@@ -133,4 +133,9 @@ Tout asset externe (modèle, texture, son, police) est listé ici avec sa source
 
 | Asset | Source | Licence |
 |---|---|---|
-| | | |
+| `public/models/ingenuity.glb`, `public/models/webb.glb` | [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) | libre d'usage, crédit « NASA » (affiché sur les cartels et à la sortie) |
+| `public/audio/weltraum.mp3` | « Weltraum », Träne, *Space Ambient EP* (2005), [archive.org](https://archive.org/details/trane-space-ambient) | CC0 1.0 (domaine public), licence lue sur la fiche archive.org le 3 décembre 2026 |
+| `public/vendor/draco/` | décodeur Draco, copié du paquet `three` 0.187 | Apache 2.0 |
+| Police Fraunces | paquet `@fontsource-variable/fraunces` | SIL Open Font License 1.1 |
+| Tous les autres modèles de `public/models/` | faits par l'équipe dans Blender, par script | à nous |
+| Bruitages (roulement, souffle, tic, carillon) | synthétisés dans le navigateur, `src/features/musee/sfx.ts` | à nous |

@@ -23,6 +23,7 @@ import { gallery, regard, surMouvement, trajet } from '../trajet'
 import { AVANT, DISTANCES, droiteA, LATERAL, LONGUEUR, placeDe, poseA } from '../voie'
 import { INK, layout, PAPER, prng, SIGNAL, textures } from './commun'
 import { Airs, Etoiles, Teinte } from './Ciel'
+import Decors from './Decor'
 import Exhibit from './Exhibit'
 import Portiques from './Portiques'
 
@@ -65,7 +66,7 @@ export default function Reserve() {
       <Eclairage />
       <Wagon />
       <Rails />
-      <Etageres key={tier} />
+      <Decors />
       <Etoiles key={`etoiles-${tier}`} />
       <Airs key={`airs-${tier}`} />
       <Teinte />
@@ -295,66 +296,6 @@ function Rails() {
       ))}
       <instancedMesh ref={traverses} args={[undefined, m.traverse, matrices.length]} frustumCulled={false}>
         <boxGeometry />
-      </instancedMesh>
-    </>
-  )
-}
-
-// Les étagères de la mémoire : de petites sphères lumineuses de part et d'autre de la voie, en un seul appel de dessin.
-// Côté passé elles brillent ; plus on avance dans le futur, plus elles ternissent et plus il en manque.
-function Etageres() {
-  const tier = useQuality((s) => s.tier)
-  const ref = useRef<InstancedMesh>(null)
-  const billes = useMemo(() => {
-    const random = prng(1946)
-    const ivoire = new Color(PAPER)
-    const gris = new Color('#77777d')
-    const position = new Vector3()
-    const direction = new Vector3()
-    const droite = new Vector3()
-    const out: { p: Vector3; s: number; c: Color }[] = []
-    const rangs = tier === 'low' ? 5 : 9
-    for (let d = 0; d <= LONGUEUR; d += 0.95) {
-      poseA(d, position, direction)
-      droiteA(d, droite)
-      const futur = Math.max(0, (d - D_PRESENT) / (LONGUEUR - D_PRESENT))
-      for (const cote of [-1, 1]) {
-        for (let r = 0; r < rangs; r++) {
-          if (random() < 0.08 + 0.74 * futur * futur) continue
-          const eclat = (0.28 + 0.7 * random() * random()) * (1 - 0.7 * futur)
-          out.push({
-            p: position
-              .clone()
-              .addScaledVector(droite, cote * (7.4 + r * 0.5 + random() * 0.3))
-              .setY(-2.4 + r * 1.15 + random() * 0.15),
-            s: 0.08 + random() * 0.06,
-            c: ivoire.clone().lerp(gris, Math.min(1, futur * 1.2)).multiplyScalar(eclat),
-          })
-        }
-      }
-    }
-    return out
-  }, [tier])
-
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    if (!mesh) return
-    const matrix = new Matrix4()
-    const droit = new Quaternion()
-    const echelle = new Vector3()
-    billes.forEach(({ p, s, c }, i) => {
-      mesh.setMatrixAt(i, matrix.compose(p, droit, echelle.setScalar(s)))
-      mesh.setColorAt(i, c)
-    })
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-  }, [billes])
-
-  return (
-    <>
-      <instancedMesh ref={ref} args={[undefined, undefined, billes.length]} frustumCulled={false}>
-        <sphereGeometry args={[1, 10, 8]} />
-        <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
     </>
   )

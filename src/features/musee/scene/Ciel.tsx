@@ -1,11 +1,12 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, MathUtils, ShaderMaterial, Vector3 } from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, MathUtils, ShaderMaterial, Vector3, type HemisphereLight } from 'three'
 import { useQuality } from '../../../lib/quality'
-import { anneeA, stationDe } from '../data/stops'
+import { anneeA } from '../data/stops'
+import { tronconDe } from '../decor'
 import { EPOQUES, epoqueDe, type Epoque } from '../epoques'
 import { gallery, trajet } from '../trajet'
-import { distanceDe, droiteA, LONGUEUR, poseA } from '../voie'
+import { droiteA, LONGUEUR, poseA } from '../voie'
 import { PAPER, prng } from './commun'
 
 // Le ciel de la réserve : les étoiles, qui s'étirent en traits de lumière quand l'embarcation accélère,
@@ -125,8 +126,7 @@ function Air({ epoque }: { epoque: Epoque }) {
   const { geometry, material } = useMemo(() => {
     const random = prng(epoque.debut)
     const total = Math.round(epoque.air.grains * (tier === 'low' ? 0.4 : 1))
-    const debut = distanceDe(stationDe(epoque.debut)) - 8
-    const fin = distanceDe(stationDe(epoque.fin)) + 8
+    const [debut, fin] = tronconDe(epoque)
     const positions = new Float32Array(total * 3)
     const graines = new Float32Array(total)
     const position = new Vector3()
@@ -147,7 +147,8 @@ function Air({ epoque }: { epoque: Epoque }) {
       uniforms: {
         uTime: { value: 0 },
         uScale: { value: epoque.air.taille },
-        uColor: { value: new Color(epoque.air.couleur) },
+        uColor: { value: new Color(epoque.accent) },
+        uColor2: { value: new Color(epoque.second) },
         uDerive: { value: new Vector3(...epoque.air.derive) },
         uScintille: { value: epoque.air.scintille },
       },
@@ -161,9 +162,12 @@ function Air({ epoque }: { epoque: Epoque }) {
         uniform float uScintille;
         attribute float aSeed;
         varying float vAlpha;
+        varying float vTon;
         void main() {
           float t = uTime * (0.6 + 0.8 * aSeed);
           vec3 p = position;
+          // Un grain sur trois prend la seconde couleur de l'époque.
+          vTon = step(0.66, fract(aSeed * 7.31));
           // Chaque grain monte ou descend dans une bande de treize mètres, puis recommence.
           p.y = mod(position.y + 2.0 + uDerive.y * t, 13.0) - 2.0;
           // Et il se balance d'un côté à l'autre, comme porté par un courant d'air.
@@ -178,12 +182,14 @@ function Air({ epoque }: { epoque: Epoque }) {
         }`,
       fragmentShader: /* glsl */ `
         uniform vec3 uColor;
+        uniform vec3 uColor2;
         varying float vAlpha;
+        varying float vTon;
         void main() {
           vec2 c = gl_PointCoord - 0.5;
           float d = dot(c, c);
           if (d > 0.25) discard;
-          gl_FragColor = vec4(uColor, vAlpha * (1.0 - smoothstep(0.02, 0.25, d)));
+          gl_FragColor = vec4(mix(uColor, uColor2, vTon), vAlpha * (1.0 - smoothstep(0.02, 0.25, d)));
           #include <colorspace_fragment>
         }`,
     })
@@ -214,20 +220,28 @@ export function Airs() {
   )
 }
 
-// La teinte de l'obscurité change doucement d'une époque à l'autre : le fond et le brouillard la suivent.
+// La couleur change doucement d'une époque à l'autre : le fond et le brouillard prennent sa teinte sombre,
+// et une lumière d'ambiance prend ses deux couleurs (l'une vient du ciel, l'autre du sol).
+// Tout ce qui est éclairé, les pièces, les socles et le décor, se colore avec elle.
 export function Teinte() {
   const scene = useThree((s) => s.scene)
-  const cible = useMemo(() => new Color(), [])
+  const lumiere = useRef<HemisphereLight>(null)
+  const cibles = useMemo(() => ({ fond: new Color(), ciel: new Color(), sol: new Color() }), [])
   useFrame((state, delta) => {
-    cible.set(epoqueDe(anneeA(gallery.focus)).fond)
+    const epoque = epoqueDe(anneeA(gallery.focus))
+    cibles.fond.set(epoque.fond)
+    cibles.ciel.set(epoque.accent)
+    cibles.sol.set(epoque.second)
     const fond = scene.background
-    if (!(fond instanceof Color) || fond.equals(cible)) return
+    if (!(fond instanceof Color) || fond.equals(cibles.fond)) return
     const k = 1 - Math.exp(-Math.min(delta, 0.1) * 1.4)
-    fond.lerp(cible, k)
+    fond.lerp(cibles.fond, k)
     scene.fog?.color.copy(fond)
+    lumiere.current?.color.lerp(cibles.ciel, k)
+    lumiere.current?.groundColor.lerp(cibles.sol, k)
     // En rendu à la demande, on redemande une image jusqu'à ce que la teinte soit arrivée.
-    if (Math.abs(fond.r - cible.r) + Math.abs(fond.g - cible.g) + Math.abs(fond.b - cible.b) > 0.002) state.invalidate()
-    else fond.copy(cible)
+    if (Math.abs(fond.r - cibles.fond.r) + Math.abs(fond.g - cibles.fond.g) + Math.abs(fond.b - cibles.fond.b) > 0.002) state.invalidate()
+    else fond.copy(cibles.fond)
   })
-  return null
+  return <hemisphereLight ref={lumiere} args={[EPOQUES[0].accent, EPOQUES[0].second, 0.85]} />
 }

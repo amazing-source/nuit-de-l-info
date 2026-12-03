@@ -1,8 +1,11 @@
-// Tous les sons du musée sont synthétisés ici, sans aucun fichier :
+// Les sons du musée. Les bruitages sont synthétisés ici, sans aucun fichier :
 // - le carillon d'un souvenir ancré ;
 // - le roulement de l'embarcation, un souffle grave qui suit sa vitesse ;
+// - le souffle du départ, quand elle prend de la vitesse ;
 // - un « tic » à chaque année traversée, de plus en plus aigu vers 2046.
-// Rien ne joue avant un geste du visiteur, et tout s'arrête avec le réglage « Son » ou la pause.
+// La musique, elle, est un fichier : « Weltraum », de Träne (2005), versé au domaine public (CC0)
+// et pris sur archive.org/details/trane-space-ambient.
+// Rien ne joue avant un geste du visiteur, et tout s'arrête avec le réglage « Son ».
 let ctx: AudioContext | null = null
 
 function contexte() {
@@ -34,9 +37,10 @@ export function chime() {
   }
 }
 
-type Roulement = { volume: GainNode; filtre: BiquadFilterNode }
+type Roulement = { volume: GainNode; filtre: BiquadFilterNode; tampon: AudioBuffer }
 let roulement: Roulement | null = null
 let anneeEntendue: number | null = null
+let lancee = false
 
 // Deux secondes de bruit brun en boucle : chaque échantillon dérive doucement du précédent.
 // Un générateur à graine fixe suffit ici, on ne cherche pas du vrai hasard.
@@ -60,7 +64,25 @@ function demarrerRoulement(audio: AudioContext): Roulement {
   volume.gain.value = 0
   source.connect(filtre).connect(volume).connect(audio.destination)
   source.start()
-  return { volume, filtre }
+  return { volume, filtre, tampon }
+}
+
+// Le souffle du départ : le même bruit, passé dans un filtre qui monte du grave à l'aigu en une seconde et demie.
+function souffle(audio: AudioContext, tampon: AudioBuffer) {
+  const now = audio.currentTime
+  const source = audio.createBufferSource()
+  source.buffer = tampon
+  const filtre = audio.createBiquadFilter()
+  filtre.type = 'bandpass'
+  filtre.frequency.setValueAtTime(220, now)
+  filtre.frequency.exponentialRampToValueAtTime(2600, now + 1.3)
+  const gain = audio.createGain()
+  gain.gain.setValueAtTime(0.0001, now)
+  gain.gain.linearRampToValueAtTime(0.5, now + 0.5)
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6)
+  source.connect(filtre).connect(gain).connect(audio.destination)
+  source.start(now)
+  source.stop(now + 1.7)
 }
 
 // Une note brève. De 2006 à 2046, elle monte d'une octave et demie.
@@ -94,6 +116,45 @@ export function sonDuTrajet(vitesse: number, annee: number, actif: boolean) {
     roulement.volume.gain.setTargetAtTime(0.16 * Math.sqrt(allure), audio.currentTime, 0.15)
     roulement.filtre.frequency.setTargetAtTime(110 + 900 * allure, audio.currentTime, 0.2)
     if (roule && nouvelleAnnee) tic(audio, traversee)
+    // Un souffle chaque fois que l'embarcation passe en grande vitesse, pas pendant qu'elle y reste.
+    if (roule && vitesse > 9 && !lancee) souffle(audio, roulement.tampon)
+    lancee = roule && vitesse > 5 && (lancee || vitesse > 9)
+  } catch {
+    // Pas d'audio disponible : la visite continue en silence.
+  }
+}
+
+let piste: HTMLAudioElement | null = null
+let fondu: ReturnType<typeof setInterval> | undefined
+const VOLUME = 0.22
+
+// La musique d'ambiance, en boucle. Elle monte doucement en quelques secondes.
+// `active` à false la met en pause ; elle reprendra là où elle s'était arrêtée.
+export function musique(active: boolean) {
+  try {
+    if (!active) {
+      clearInterval(fondu)
+      piste?.pause()
+      return
+    }
+    if (!piste) {
+      piste = new Audio(`${import.meta.env.BASE_URL}audio/weltraum.mp3`)
+      piste.loop = true
+      piste.volume = 0
+    }
+    if (!piste.paused) return
+    const lecture = piste
+    // Le navigateur refuse tant que le visiteur n'a rien fait sur la page : on réessaiera au prochain geste.
+    void lecture.play().then(
+      () => {
+        clearInterval(fondu)
+        fondu = setInterval(() => {
+          lecture.volume = Math.min(VOLUME, lecture.volume + 0.011)
+          if (lecture.volume >= VOLUME) clearInterval(fondu)
+        }, 120)
+      },
+      () => {},
+    )
   } catch {
     // Pas d'audio disponible : la visite continue en silence.
   }

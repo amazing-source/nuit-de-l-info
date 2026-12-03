@@ -39,9 +39,10 @@ describe('les époques du musée', () => {
 
   it('gardent un fond très sombre et un air qui leur est propre', () => {
     const fonds = new Set(EPOQUES.map((epoque) => epoque.fond))
-    const couleurs = new Set(EPOQUES.map((epoque) => epoque.air.couleur))
+    const couleurs = new Set(EPOQUES.flatMap((epoque) => [epoque.accent, epoque.second]))
     expect(fonds.size).toBe(EPOQUES.length)
-    expect(couleurs.size).toBe(EPOQUES.length)
+    // Deux couleurs par époque, et aucune n'est reprise ailleurs.
+    expect(couleurs.size).toBe(EPOQUES.length * 2)
     for (const epoque of EPOQUES) {
       // Chaque composante du fond reste sous 0x20 : le texte clair doit rester lisible par-dessus.
       const composantes = [1, 3, 5].map((i) => parseInt(epoque.fond.slice(i, i + 2), 16))

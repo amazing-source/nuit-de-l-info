@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { BoxGeometry, Color, Matrix4, MeshBasicMaterial, PlaneGeometry, Vector3, type InstancedMesh } from 'three'
 import { useQuality } from '../../../lib/quality'
 import { MAINTENANT, SOUVENIRS } from '../data/stops'
+import { epoqueDe } from '../epoques'
 import { construirePortiques, DEMI, HAUTEUR, type Portique } from '../portiques'
 import { useVisit, type Etat } from '../state'
 import { trajet } from '../trajet'
@@ -22,7 +23,8 @@ const SIGNAL_C = new Color(SIGNAL)
 function couleurDe(portique: Portique, etat: Etat | undefined, sortie: Color) {
   if (portique.annee === MAINTENANT || etat === 'ancre') return sortie.copy(SIGNAL_C).multiplyScalar(0.95)
   if (etat === 'efface') return sortie.copy(PAPER_C).multiplyScalar(0.05)
-  return sortie.copy(PAPER_C).multiplyScalar(portique.eclat)
+  // Chaque portique prend la couleur de son époque, adoucie de blanc.
+  return sortie.set(epoqueDe(portique.annee).accent).lerp(PAPER_C, 0.3).multiplyScalar(portique.eclat * 1.15)
 }
 
 export default function Portiques() {
