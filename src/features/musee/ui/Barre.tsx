@@ -2,6 +2,7 @@ import { useQuality } from '../../../lib/quality'
 import { SOUVENIRS } from '../data/stops'
 import { allerA } from '../trajet'
 import { useVisit } from '../state'
+import Frise from './Frise'
 
 // La barre du haut : toujours là, toujours au clavier. Le bouton Pause arrête les animations ET le temps.
 export default function Barre() {
@@ -13,7 +14,7 @@ export default function Barre() {
   const setPlan = useVisit((s) => s.setPlan)
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-3 px-5 py-4 wide:px-14 wide:py-6 print:hidden">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-4 wide:px-14 wide:py-6 print:hidden">
       <a
         href="#seuil"
         onClick={(event) => {
@@ -24,6 +25,8 @@ export default function Barre() {
       >
         Souvenirs <span className="max-[420px]:hidden">du futur</span>
       </a>
+      {/* Sur téléphone, la frise passe sous la barre, sur toute la largeur. */}
+      <Frise className="pointer-events-auto order-last basis-full wide:order-none wide:mx-8 wide:basis-0 wide:grow" />
       <div className="pointer-events-auto ml-auto flex items-center gap-2">
         {futurOuvert && <Memoire />}
         {guidee && (

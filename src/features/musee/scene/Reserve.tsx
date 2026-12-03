@@ -26,6 +26,7 @@ import { gallery, regard, surMouvement, trajet } from '../trajet'
 import { AVANT, DISTANCES, droiteA, LATERAL, LONGUEUR, placeDe, poseA } from '../voie'
 import { INK, layout, PAPER, prng, SIGNAL, textures } from './commun'
 import Exhibit from './Exhibit'
+import Portiques from './Portiques'
 
 // Bloom et vignette : un chunk à part, chargé seulement en qualité haute.
 const Effets = lazy(() => import('./Effets'))
@@ -67,6 +68,7 @@ export default function Reserve() {
       <Wagon />
       <Rails />
       <Etageres key={tier} />
+      <Portiques key={`portiques-${tier}`} />
       {STOPS.map((stop, index) => {
         const place = places[index]
         return stop.kind === 'piece' && place ? (
@@ -107,17 +109,20 @@ const ANGLE_PIECE = Math.atan2(LATERAL, AVANT)
 function Wagon() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const coque = useRef<Group>(null)
-  const etat = useRef({ cap: new Quaternion(), yaw: 0, pitch: 0, pret: false })
+  const etat = useRef({ cap: new Quaternion(), yaw: 0, pitch: 0, roulis: 0, pret: false })
   const outils = useMemo(
     () => ({
       position: new Vector3(),
       direction: new Vector3(),
       cible: new Vector3(),
+      devant: new Vector3(),
       matrice: new Matrix4(),
       cap: new Quaternion(),
       tourner: new Quaternion(),
       pencher: new Quaternion(),
+      rouler: new Quaternion(),
       axeX: new Vector3(1, 0, 0),
+      axeZ: new Vector3(0, 0, 1),
     }),
     [],
   )
@@ -126,16 +131,20 @@ function Wagon() {
     const { width, height } = state.size
     // Même condition que la variante CSS `wide:` : la page et la scène changent de mise en page ensemble.
     layout.wide = width >= 768 && width / height >= 1.2
-    const fov = layout.wide ? 62 : 80
-    if (camera.fov !== fov) {
-      camera.fov = fov
-      camera.updateProjectionMatrix()
-    }
-
     const o = outils
     const e = etat.current
     const dt = Math.min(delta, 0.1)
     const k = e.pret ? 1 - Math.exp(-dt * 6) : 1
+    // En pause, plus rien ne remue : ni vibration, ni roulis, ni effet de vitesse.
+    const anime = !useQuality.getState().paused
+    const vitesse = Math.abs(trajet.v)
+
+    // À pleine vitesse, le champ de vision s'ouvre un peu : on sent l'accélération.
+    const fov = (layout.wide ? 62 : 80) + (anime ? 7 * MathUtils.smoothstep(vitesse, 4, 30) : 0)
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = e.pret ? camera.fov + (fov - camera.fov) * k : fov
+      camera.updateProjectionMatrix()
+    }
     e.pret = true
 
     // L'embarcation : posée sur la voie, tournée dans le sens de la marche.
@@ -143,9 +152,16 @@ function Wagon() {
     o.matrice.lookAt(o.position, o.cible.copy(o.position).add(o.direction), HAUT)
     o.cap.setFromRotationMatrix(o.matrice)
     e.cap.slerp(o.cap, k)
+    // Dans un virage, l'embarcation penche vers l'intérieur, d'autant plus qu'elle va vite.
+    // On regarde trois mètres plus loin sur la voie pour savoir de quel côté elle tourne.
+    poseA(trajet.d + 3, o.cible, o.devant)
+    const virage = o.direction.z * o.devant.x - o.direction.x * o.devant.z
+    const roulis = anime ? MathUtils.clamp(virage * vitesse * 0.045, -0.08, 0.08) : 0
+    e.roulis += (roulis - e.roulis) * k
+    o.rouler.setFromAxisAngle(o.axeZ, e.roulis)
     if (coque.current) {
       coque.current.position.copy(o.position)
-      coque.current.quaternion.copy(e.cap)
+      coque.current.quaternion.copy(e.cap).multiply(o.rouler)
     }
 
     // À l'arrêt devant une pièce, la tête se tourne vers elle (à droite de la voie).
@@ -158,19 +174,24 @@ function Wagon() {
     let pitch = layout.wide ? -0.03 : -0.24 * devantPiece - 0.04
     // Regard libre : la souris ou le doigt font tourner la tête.
     if (!useQuality.getState().paused) {
-      yaw -= regard.x * (layout.wide ? 0.75 : 0.5)
+      // Sur écran étroit le champ est petit : on tourne moins, pour ne pas perdre la pièce de vue.
+      yaw -= regard.x * (layout.wide ? 0.75 : 0.3)
       pitch -= regard.y * 0.3
     }
     e.yaw += (yaw - e.yaw) * k
     e.pitch += (pitch - e.pitch) * k
 
-    camera.position.copy(o.position).addScaledVector(HAUT, 1.15)
+    // Une légère vibration des rails, proportionnelle à la vitesse.
+    const vibration = anime ? Math.sin(state.clock.elapsedTime * 34) * 0.005 * Math.min(1, vitesse / 14) : 0
+    camera.position.copy(o.position).addScaledVector(HAUT, 1.15 + vibration)
     camera.quaternion
       .copy(e.cap)
+      .multiply(o.rouler)
       .multiply(o.tourner.setFromAxisAngle(HAUT, e.yaw))
       .multiply(o.pencher.setFromAxisAngle(o.axeX, e.pitch))
-    // En rendu à la demande, on redessine jusqu'à ce que la tête soit arrivée.
-    if (Math.abs(yaw - e.yaw) + Math.abs(pitch - e.pitch) > 1e-3) state.invalidate()
+    // En rendu à la demande, on redessine jusqu'à ce que tout soit arrivé : la tête, le roulis, le champ.
+    const reste = Math.abs(yaw - e.yaw) + Math.abs(pitch - e.pitch) + Math.abs(roulis - e.roulis) + Math.abs(fov - camera.fov) * 0.02
+    if (reste > 1e-3) state.invalidate()
   })
 
   const m = useMemo(

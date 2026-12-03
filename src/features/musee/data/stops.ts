@@ -24,6 +24,35 @@ export const STOPS: Stop[] = [
 export const PRESENT = STOPS.findIndex((s) => s.kind === 'present')
 export const SORTIE = STOPS.length - 1
 
+// Le musée couvre quarante ans : l'entrée est en 2006, le présent en 2026, la sortie en 2046.
+export const DEBUT = 2006
+export const MAINTENANT = 2026
+export const FIN = 2046
+
+// L'année de chaque arrêt, dans l'ordre de la visite.
+export const ANNEES = STOPS.map((stop) => {
+  if (stop.kind === 'piece') return stop.piece.year
+  if (stop.kind === 'seuil') return DEBUT
+  return stop.kind === 'present' ? MAINTENANT : FIN
+})
+
+// L'année où l'on se trouve pendant le trajet. `station` est la station courante en valeur continue :
+// 3,4 = entre la 3e et la 4e, à 40 % du chemin.
+export function anneeA(station: number) {
+  const s = Math.max(0, Math.min(STOPS.length - 1, station))
+  const k = Math.min(STOPS.length - 2, Math.floor(s))
+  return ANNEES[k] + (ANNEES[k + 1] - ANNEES[k]) * (s - k)
+}
+
+// L'inverse : où se trouve une année sur le parcours, en station continue.
+export function stationDe(annee: number) {
+  if (annee <= ANNEES[0]) return 0
+  for (let k = 0; k < ANNEES.length - 1; k++) {
+    if (annee <= ANNEES[k + 1]) return k + (annee - ANNEES[k]) / (ANNEES[k + 1] - ANNEES[k])
+  }
+  return ANNEES.length - 1
+}
+
 export const stopIndex = (key: string) => STOPS.findIndex((s) => s.key === key)
 
 export const anchorId = (stop: Stop) => (stop.kind === 'piece' ? `piece-${stop.key}` : stop.key)

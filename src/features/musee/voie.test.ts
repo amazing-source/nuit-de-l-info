@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Vector3 } from 'three'
 import { STOPS } from './data/stops'
-import { AVANT, DISTANCES, droiteA, ECART, indexContinu, LATERAL, LONGUEUR, placeDe, poseA, STATIONS } from './voie'
+import { AVANT, distanceDe, DISTANCES, droiteA, ECART, indexContinu, LATERAL, LONGUEUR, placeDe, poseA, STATIONS } from './voie'
 
 const position = new Vector3()
 const direction = new Vector3()
@@ -70,6 +70,14 @@ describe('la station courante', () => {
   it('reste entre la première et la dernière station', () => {
     expect(indexContinu(-10)).toBe(0)
     expect(indexContinu(LONGUEUR + 10)).toBe(STOPS.length - 1)
+  })
+
+  it('se retrouve en mètres le long des rails, dans les deux sens', () => {
+    DISTANCES.forEach((d, k) => expect(distanceDe(k)).toBe(d))
+    expect(distanceDe(2.5)).toBeCloseTo((DISTANCES[2] + DISTANCES[3]) / 2, 6)
+    expect(distanceDe(-4)).toBe(DISTANCES[0])
+    expect(distanceDe(99)).toBe(DISTANCES[DISTANCES.length - 1])
+    for (const station of [0.3, 4.75, 9.1]) expect(indexContinu(distanceDe(station))).toBeCloseTo(station, 6)
   })
 })
 

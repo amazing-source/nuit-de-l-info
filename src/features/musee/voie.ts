@@ -59,6 +59,13 @@ export function indexContinu(d: number): number {
   return n - 1
 }
 
+// L'inverse : la distance le long des rails pour une station donnée en valeur continue.
+export function distanceDe(station: number): number {
+  const s = Math.max(0, Math.min(DISTANCES.length - 1, station))
+  const k = Math.min(DISTANCES.length - 2, Math.floor(s))
+  return DISTANCES[k] + (DISTANCES[k + 1] - DISTANCES[k]) * (s - k)
+}
+
 // Où poser la pièce d'une station : à droite de la voie, un peu en avant de l'arrêt,
 // tournée vers l'embarcation. `cote` vaut 1 (droite) ou -1 (gauche).
 export const LATERAL = 4

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PIECES } from './pieces'
-import { anchorId, PRESENT, SORTIE, SOUVENIRS, stopIndex, STOPS, typo } from './stops'
+import { anchorId, ANNEES, anneeA, DEBUT, FIN, MAINTENANT, PRESENT, SORTIE, SOUVENIRS, stationDe, stopIndex, STOPS, typo } from './stops'
 
 describe('le parcours du musée', () => {
   it('va du seuil à la sortie en passant une seule fois par le présent', () => {
@@ -34,6 +34,37 @@ describe('le parcours du musée', () => {
     expect(stopIndex('inconnu')).toBe(-1)
     expect(anchorId(STOPS[PRESENT])).toBe('present')
     expect(anchorId(STOPS[1])).toBe(`piece-${STOPS[1].key}`)
+  })
+})
+
+describe('le temps le long du parcours', () => {
+  it('va de 2006 à 2046 sans jamais reculer, avec le présent en 2026', () => {
+    expect(ANNEES).toHaveLength(STOPS.length)
+    expect(ANNEES[0]).toBe(DEBUT)
+    expect(ANNEES[PRESENT]).toBe(MAINTENANT)
+    expect(ANNEES[SORTIE]).toBe(FIN)
+    for (let k = 1; k < ANNEES.length; k++) expect(ANNEES[k]).toBeGreaterThanOrEqual(ANNEES[k - 1])
+  })
+
+  it('donne l’année de la station quand on y est, et une année intermédiaire en chemin', () => {
+    ANNEES.forEach((annee, k) => expect(anneeA(k)).toBe(annee))
+    expect(anneeA(0.5)).toBe((ANNEES[0] + ANNEES[1]) / 2)
+    expect(anneeA(PRESENT + 0.25)).toBeCloseTo(MAINTENANT + (ANNEES[PRESENT + 1] - MAINTENANT) / 4, 6)
+  })
+
+  it('reste entre 2006 et 2046 quand on sort du parcours', () => {
+    expect(anneeA(-3)).toBe(DEBUT)
+    expect(anneeA(99)).toBe(FIN)
+  })
+
+  it('retrouve où se trouve une année sur le parcours', () => {
+    expect(stationDe(DEBUT)).toBe(0)
+    expect(stationDe(MAINTENANT)).toBe(PRESENT)
+    expect(stationDe(2007)).toBeCloseTo(0.5, 6)
+    expect(stationDe(1990)).toBe(0)
+    expect(stationDe(2100)).toBe(STOPS.length - 1)
+    // Aller et retour : chaque année de la frise retombe sur elle-même.
+    for (let annee = DEBUT; annee <= FIN; annee++) expect(anneeA(stationDe(annee))).toBeCloseTo(annee, 6)
   })
 })
 
