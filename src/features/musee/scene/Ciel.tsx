@@ -223,6 +223,8 @@ export function Airs() {
 // La couleur change doucement d'une époque à l'autre : le fond et le brouillard prennent sa teinte sombre,
 // et une lumière d'ambiance prend ses deux couleurs (l'une vient du ciel, l'autre du sol).
 // Tout ce qui est éclairé, les pièces, les socles et le décor, se colore avec elle.
+const ecart = (a: Color, b: Color) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b)
+
 export function Teinte() {
   const scene = useThree((s) => s.scene)
   const lumiere = useRef<HemisphereLight>(null)
@@ -233,15 +235,25 @@ export function Teinte() {
     cibles.ciel.set(epoque.accent)
     cibles.sol.set(epoque.second)
     const fond = scene.background
-    if (!(fond instanceof Color) || fond.equals(cibles.fond)) return
+    const lampe = lumiere.current
+    if (!(fond instanceof Color)) return
+    if (fond.equals(cibles.fond) && (!lampe || (lampe.color.equals(cibles.ciel) && lampe.groundColor.equals(cibles.sol)))) return
     const k = 1 - Math.exp(-Math.min(delta, 0.1) * 1.4)
     fond.lerp(cibles.fond, k)
+    lampe?.color.lerp(cibles.ciel, k)
+    lampe?.groundColor.lerp(cibles.sol, k)
+    // On juge l'arrivée sur les trois couleurs à la fois : le fond, très sombre, a l'air arrivé bien avant la lumière.
+    const reste = ecart(fond, cibles.fond) + (lampe ? ecart(lampe.color, cibles.ciel) + ecart(lampe.groundColor, cibles.sol) : 0)
+    if (reste > 0.004) {
+      // En rendu à la demande, on redemande une image jusqu'à ce que la teinte soit arrivée.
+      state.invalidate()
+    } else {
+      fond.copy(cibles.fond)
+      lampe?.color.copy(cibles.ciel)
+      lampe?.groundColor.copy(cibles.sol)
+    }
+    // Le brouillard a toujours la couleur du fond, y compris à l'arrivée.
     scene.fog?.color.copy(fond)
-    lumiere.current?.color.lerp(cibles.ciel, k)
-    lumiere.current?.groundColor.lerp(cibles.sol, k)
-    // En rendu à la demande, on redemande une image jusqu'à ce que la teinte soit arrivée.
-    if (Math.abs(fond.r - cibles.fond.r) + Math.abs(fond.g - cibles.fond.g) + Math.abs(fond.b - cibles.fond.b) > 0.002) state.invalidate()
-    else fond.copy(cibles.fond)
   })
   return <hemisphereLight ref={lumiere} args={[EPOQUES[0].accent, EPOQUES[0].second, 0.85]} />
 }
