@@ -24,8 +24,9 @@ export type Epoque = {
 }
 
 // Un modèle du kit. `recul` : à combien de mètres de la voie on le pose (les grands plus loin).
+// `rayon` : la place qu'il prend au sol, en mètres autour de son centre (mesurée sur le modèle).
 // `vol` : il flotte dans le ciel au lieu d'être posé au sol.
-export type Modele = { nom: string; recul: number; vol?: boolean }
+export type Modele = { nom: string; recul: number; rayon: number; vol?: boolean }
 
 export const EPOQUES: Epoque[] = [
   {
@@ -42,9 +43,9 @@ export const EPOQUES: Epoque[] = [
     decor: {
       fichier: '/models/decor-passe.glb',
       modeles: [
-        { nom: 'prop_rayonnage', recul: 7 },
-        { nom: 'prop_serveur', recul: 6.5 },
-        { nom: 'prop_paillasse', recul: 6 },
+        { nom: 'prop_rayonnage', recul: 7, rayon: 1.8 },
+        { nom: 'prop_serveur', recul: 6.5, rayon: 1.1 },
+        { nom: 'prop_paillasse', recul: 6, rayon: 1.2 },
       ],
     },
   },
@@ -62,9 +63,9 @@ export const EPOQUES: Epoque[] = [
     decor: {
       fichier: '/models/decor-passe.glb',
       modeles: [
-        { nom: 'prop_radiotelescope', recul: 13 },
-        { nom: 'prop_coupole', recul: 12 },
-        { nom: 'prop_fusee', recul: 14 },
+        { nom: 'prop_radiotelescope', recul: 13, rayon: 4 },
+        { nom: 'prop_coupole', recul: 12, rayon: 3 },
+        { nom: 'prop_fusee', recul: 14, rayon: 2.2 },
       ],
     },
   },
@@ -82,12 +83,12 @@ export const EPOQUES: Epoque[] = [
     decor: {
       fichier: '/models/decor-reparation.glb',
       modeles: [
-        { nom: 'prop_eolienne', recul: 13 },
-        { nom: 'prop_atelier', recul: 6.5 },
-        { nom: 'prop_serre', recul: 8 },
-        { nom: 'prop_panneaux', recul: 8.5 },
-        { nom: 'prop_velo_cargo', recul: 6 },
-        { nom: 'prop_arbre_jeune', recul: 7 },
+        { nom: 'prop_eolienne', recul: 13, rayon: 3.3 },
+        { nom: 'prop_atelier', recul: 6.5, rayon: 1.1 },
+        { nom: 'prop_serre', recul: 8, rayon: 2.8 },
+        { nom: 'prop_panneaux', recul: 8.5, rayon: 2.7 },
+        { nom: 'prop_velo_cargo', recul: 6, rayon: 1.3 },
+        { nom: 'prop_arbre_jeune', recul: 7, rayon: 0.9 },
       ],
     },
   },
@@ -105,12 +106,12 @@ export const EPOQUES: Epoque[] = [
     decor: {
       fichier: '/models/decor-futur.glb',
       modeles: [
-        { nom: 'prop_grand_arbre', recul: 11 },
-        { nom: 'prop_stele', recul: 7 },
-        { nom: 'prop_tour_jardin', recul: 14 },
-        { nom: 'prop_banc', recul: 6.5 },
-        { nom: 'prop_nacelle', recul: 10 },
-        { nom: 'prop_lanterne', recul: 0, vol: true },
+        { nom: 'prop_grand_arbre', recul: 11, rayon: 3.8 },
+        { nom: 'prop_stele', recul: 7, rayon: 1.3 },
+        { nom: 'prop_tour_jardin', recul: 14, rayon: 2.6 },
+        { nom: 'prop_banc', recul: 6.5, rayon: 1.3 },
+        { nom: 'prop_nacelle', recul: 10, rayon: 2.8 },
+        { nom: 'prop_lanterne', recul: 0, rayon: 0.5, vol: true },
       ],
     },
   },

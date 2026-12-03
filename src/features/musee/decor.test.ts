@@ -3,7 +3,7 @@ import { Vector3 } from 'three'
 import { STOPS } from './data/stops'
 import { planDuDecor, tronconDe } from './decor'
 import { EPOQUES } from './epoques'
-import { LONGUEUR, placeDe, poseA } from './voie'
+import { distanceDe, LONGUEUR, placeDe, poseA } from './voie'
 
 // La distance d'un point à la voie : le plus proche des points de la voie, pris tous les 25 centimètres.
 const point = new Vector3()
@@ -65,6 +65,66 @@ describe('le plan du décor', () => {
       for (const pose of planDuDecor(epoque).filter((p) => !p.vol)) {
         for (const piece of pieces) {
           expect(Math.hypot(piece.x - pose.position.x, piece.z - pose.position.z), `${epoque.cle} ${pose.modele}`).toBeGreaterThan(3.5)
+        }
+      }
+    }
+  })
+
+  it('ne fait se chevaucher aucun modèle, même entre deux époques voisines dans un virage', () => {
+    const rayons = new Map(EPOQUES.flatMap((epoque) => epoque.decor.modeles.map((modele) => [modele.nom, modele.rayon] as const)))
+    const auSol = EPOQUES.flatMap((epoque) => planDuDecor(epoque)).filter((pose) => !pose.vol)
+    expect(auSol.length).toBeGreaterThan(25)
+    for (let i = 0; i < auSol.length; i++) {
+      for (let j = i + 1; j < auSol.length; j++) {
+        const [a, b] = [auSol[i], auSol[j]]
+        const place = rayons.get(a.modele)! * a.echelle + rayons.get(b.modele)! * b.echelle
+        expect(Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z), `${a.modele} et ${b.modele}`).toBeGreaterThan(place + 1)
+      }
+    }
+  })
+
+  it('tient compte de la taille du modèle : un grand reste plus loin de la voie et des pièces', () => {
+    const rayons = new Map(EPOQUES.flatMap((epoque) => epoque.decor.modeles.map((modele) => [modele.nom, modele.rayon] as const)))
+    const pieces = STOPS.map((stop, index) => (stop.kind === 'piece' ? placeDe(index).position : null)).filter((p): p is Vector3 => p !== null)
+    for (const pose of EPOQUES.flatMap((epoque) => planDuDecor(epoque)).filter((p) => !p.vol)) {
+      const rayon = rayons.get(pose.modele)! * pose.echelle
+      expect(versLaVoie(pose.position).ecart, pose.modele).toBeGreaterThan(rayon + 2.5)
+      for (const piece of pieces) expect(Math.hypot(piece.x - pose.position.x, piece.z - pose.position.z), pose.modele).toBeGreaterThan(rayon + 2)
+    }
+  })
+
+  it('éloigne deux copies d’un même modèle, et plus encore les grands', () => {
+    for (const epoque of EPOQUES) {
+      const rayons = new Map(epoque.decor.modeles.map((modele) => [modele.nom, modele.rayon] as const))
+      const auSol = planDuDecor(epoque).filter((pose) => !pose.vol)
+      for (let i = 0; i < auSol.length; i++) {
+        for (let j = i + 1; j < auSol.length; j++) {
+          if (auSol[i].modele !== auSol[j].modele) continue
+          const ecart = Math.hypot(auSol[i].position.x - auSol[j].position.x, auSol[i].position.z - auSol[j].position.z)
+          expect(ecart, auSol[i].modele).toBeGreaterThan(rayons.get(auSol[i].modele)! >= 2 ? 30 : 15)
+        }
+      }
+    }
+  })
+
+  it('laisse le fond dégagé derrière chaque pièce, vue depuis sa station', () => {
+    // Depuis l'arrêt, la pièce se détache sur le noir : aucun modèle dans l'axe du regard, ni devant ni derrière elle.
+    const vues = STOPS.flatMap((stop, index) => {
+      if (stop.kind !== 'piece') return []
+      const oeil = new Vector3()
+      poseA(distanceDe(index), oeil, direction)
+      const piece = placeDe(index).position
+      return [{ oeil, cap: Math.atan2(piece.x - oeil.x, piece.z - oeil.z), annee: stop.piece.year }]
+    })
+    expect(vues.length).toBeGreaterThan(10)
+    for (const densite of [1, 0.5]) {
+      for (const pose of EPOQUES.flatMap((epoque) => planDuDecor(epoque, densite))) {
+        for (const { oeil, cap, annee } of vues) {
+          const distance = Math.hypot(pose.position.x - oeil.x, pose.position.z - oeil.z)
+          if (distance > (pose.vol ? 25 : 45)) continue
+          let ecart = Math.abs(Math.atan2(pose.position.x - oeil.x, pose.position.z - oeil.z) - cap)
+          if (ecart > Math.PI) ecart = 2 * Math.PI - ecart
+          expect(ecart, `${pose.modele} derrière la pièce de ${annee} (densité ${densite})`).toBeGreaterThan(0.3)
         }
       }
     }

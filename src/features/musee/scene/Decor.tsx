@@ -1,11 +1,11 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
-import { AdditiveBlending, CircleGeometry, Color, Matrix4, MeshBasicMaterial, Quaternion, Vector3, type InstancedMesh, type Mesh, type MeshStandardMaterial, type Object3D } from 'three'
+import { AdditiveBlending, CircleGeometry, Color, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3, type Mesh, type MeshStandardMaterial, type Object3D } from 'three'
 import ErrorBoundary from '../../../components/ErrorBoundary'
 import { useQuality } from '../../../lib/quality'
 import { anneeA } from '../data/stops'
-import { planDuDecor, tronconDe } from '../decor'
+import { planDuDecor, tronconDe, type Pose } from '../decor'
 import { EPOQUES, type Epoque } from '../epoques'
 import { gallery } from '../trajet'
 import { droiteA, poseA } from '../voie'
@@ -79,43 +79,77 @@ function eclairer(matiere: MeshStandardMaterial) {
 const HALO = new CircleGeometry(1, 32)
 const A_PLAT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2)
 
+// Un lot : toutes les copies d'un morceau de modèle (une matière), dessinées en un seul appel.
+type Lot = { dessin: InstancedMesh; local: Matrix4; poses: Pose[]; vol: boolean }
+
+const MATRICE = new Matrix4()
+const PLACE = new Vector3()
+const TOUR = new Quaternion()
+const TAILLE = new Vector3()
+const DEBOUT = new Vector3(0, 1, 0)
+
+// Écrit dans un lot la place de chacune de ses copies. `t` : l'heure, pour ce qui flotte.
+function placer({ dessin, local, poses, vol }: Lot, t: number) {
+  poses.forEach((pose, i) => {
+    PLACE.copy(pose.position)
+    let cap = pose.rotationY
+    if (vol) {
+      // Ce qui flotte monte et descend doucement, chacun à son rythme, en tournant un peu.
+      PLACE.y += Math.sin(t * 0.35 + i * 1.7) * 0.6
+      cap += t * 0.08
+    }
+    MATRICE.compose(PLACE, TOUR.setFromAxisAngle(DEBOUT, cap), TAILLE.setScalar(pose.echelle)).multiply(local)
+    dessin.setMatrixAt(i, MATRICE)
+  })
+  dessin.instanceMatrix.needsUpdate = true
+}
+
 function Kit({ epoque }: { epoque: Epoque }) {
   const tier = useQuality((s) => s.tier)
   const { scene } = useGLTF(epoque.decor.fichier)
   const halos = useRef<InstancedMesh>(null)
 
-  const { auSol, enVol } = useMemo(() => {
+  const { lots, auSol } = useMemo(() => {
     const sources = new Map<string, Object3D>()
+    scene.updateMatrixWorld(true)
     scene.traverse((objet) => {
       if (objet.name.startsWith('prop_') && !sources.has(objet.name)) sources.set(objet.name, objet)
       const matiere = (objet as Mesh).material as MeshStandardMaterial | undefined
       if (matiere?.isMeshStandardMaterial) eclairer(matiere)
     })
     const poses = planDuDecor(epoque, tier === 'low' ? 0.5 : 1)
-    const copies = poses.flatMap((pose) => {
-      const source = sources.get(pose.modele)
-      if (!source) return []
-      // Une copie partage la forme et les matières de l'original : elle ne coûte presque rien en mémoire.
-      const objet = source.clone()
-      objet.position.copy(pose.position)
-      objet.rotation.set(0, pose.rotationY, 0)
-      objet.scale.setScalar(pose.echelle)
-      return [{ objet, pose }]
-    })
-    return { auSol: copies.filter(({ pose }) => !pose.vol), enVol: copies.filter(({ pose }) => pose.vol) }
+    // Un même modèle revient plusieurs fois le long de la voie : on le dessine par instances,
+    // un appel de dessin par matière du modèle, quel que soit le nombre de copies.
+    const lots: Lot[] = []
+    for (const [nom, source] of sources) {
+      const copies = poses.filter((pose) => pose.modele === nom)
+      if (copies.length === 0) continue
+      const versLeModele = source.matrixWorld.clone().invert()
+      source.traverse((objet) => {
+        const morceau = objet as Mesh
+        if (!morceau.isMesh) return
+        const dessin = new InstancedMesh(morceau.geometry, morceau.material, copies.length)
+        const lot = { dessin, local: versLeModele.clone().multiply(morceau.matrixWorld), poses: copies, vol: copies[0].vol }
+        placer(lot, 0)
+        // Ce qui flotte bouge sans cesse : on ne cherche pas à savoir s'il est dans le champ.
+        if (lot.vol) dessin.frustumCulled = false
+        else dessin.computeBoundingSphere()
+        lots.push(lot)
+      })
+    }
+    return { lots, auSol: poses.filter((pose) => !pose.vol) }
   }, [scene, epoque, tier])
+  // Les formes et les matières appartiennent au fichier du kit, gardé en mémoire : on ne libère que les instances.
+  useEffect(() => () => lots.forEach(({ dessin }) => dessin.dispose()), [lots])
 
   // Une flaque de lumière sous chaque modèle posé, à la couleur de l'époque : il ne flotte pas dans le noir.
   useLayoutEffect(() => {
     const mesh = halos.current
     if (!mesh) return
-    const matrice = new Matrix4()
-    const echelle = new Vector3()
-    const place = new Vector3()
-    auSol.forEach(({ pose }, i) => {
-      place.copy(pose.position)
-      place.y += 0.03
-      mesh.setMatrixAt(i, matrice.compose(place, A_PLAT, echelle.setScalar(5.2 * pose.echelle)))
+    auSol.forEach((pose, i) => {
+      PLACE.copy(pose.position)
+      PLACE.y += 0.03
+      mesh.setMatrixAt(i, MATRICE.compose(PLACE, A_PLAT, TAILLE.setScalar(5.2 * pose.echelle)))
     })
     mesh.instanceMatrix.needsUpdate = true
   }, [auSol])
@@ -126,20 +160,15 @@ function Kit({ epoque }: { epoque: Epoque }) {
   )
   useEffect(() => () => flaque.dispose(), [flaque])
 
-  // Ce qui flotte monte et descend doucement, chacun à son rythme.
   useFrame((state) => {
     if (useQuality.getState().paused) return
-    const t = state.clock.elapsedTime
-    enVol.forEach(({ objet, pose }, i) => {
-      objet.position.y = pose.position.y + Math.sin(t * 0.35 + i * 1.7) * 0.6
-      objet.rotation.y = pose.rotationY + t * 0.08
-    })
+    for (const lot of lots) if (lot.vol) placer(lot, state.clock.elapsedTime)
   })
 
   return (
     <>
-      {[...auSol, ...enVol].map(({ objet }) => (
-        <primitive key={objet.uuid} object={objet} />
+      {lots.map(({ dessin }) => (
+        <primitive key={dessin.uuid} object={dessin} />
       ))}
       <instancedMesh ref={halos} args={[HALO, flaque, auSol.length]} frustumCulled={false} />
     </>
