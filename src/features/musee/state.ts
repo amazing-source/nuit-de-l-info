@@ -15,6 +15,10 @@ export const DUREES = SOUVENIRS.map((_, i) => 50 + i * 32)
 // Pour tester ou faire une démonstration : /?chrono=10 fait passer le temps dix fois plus vite.
 const ACCELERATION = Math.max(0, Number(new URLSearchParams(window.location.search).get('chrono')) || 1)
 
+// Pour une démonstration : /?sanschrono ouvre le musée sans limite de temps, rien ne s'efface.
+// Le visiteur peut toujours remettre le chrono depuis le plan.
+const SANS_CHRONO = new URLSearchParams(window.location.search).has('sanschrono')
+
 type Visite = { enCours: boolean; voix: boolean; theme: Theme | 'tout' }
 
 type State = {
@@ -74,7 +78,7 @@ export const useVisit = create<State>((set, get) => ({
   billet: null,
   ...neuf(),
   collectif: {},
-  sansChrono: false,
+  sansChrono: SANS_CHRONO,
   son: true,
   plan: false,
   visite: { enCours: false, voix: false, theme: 'tout' },

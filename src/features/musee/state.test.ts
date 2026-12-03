@@ -107,6 +107,17 @@ describe('l’oubli des souvenirs du futur', () => {
     expect(useVisit.getState().nettete[id]).toBeLessThan(1)
   })
 
+  it('ouvre le musée sans chrono avec ?sanschrono : rien ne s’efface, même après dix minutes', async () => {
+    const { useVisit, SOUVENIRS, PRESENT } = await charger({ search: '?sanschrono' })
+    expect(useVisit.getState().sansChrono).toBe(true)
+    useVisit.getState().setActive(PRESENT + 1)
+    useVisit.getState().tick(600)
+    for (const souvenir of SOUVENIRS) expect(useVisit.getState().nettete[souvenir.id]).toBe(1)
+    // Sans l'option, le chrono tourne comme d'habitude.
+    const normal = await charger()
+    expect(normal.useVisit.getState().sansChrono).toBe(false)
+  })
+
   it('s’arrête quand les animations sont en pause', async () => {
     const { useVisit, useQuality, SOUVENIRS, PRESENT } = await charger()
     useVisit.getState().setActive(PRESENT + 1)
