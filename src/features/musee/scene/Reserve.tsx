@@ -19,9 +19,9 @@ import {
 import { useQuality } from '../../../lib/quality'
 import { PRESENT, STOPS } from '../data/stops'
 import { useVisit } from '../state'
-import { gallery, regard, surMouvement, trajet } from '../trajet'
+import { gallery, regard, surMouvement, trajet, viseur } from '../trajet'
 import { AVANT, DISTANCES, droiteA, LATERAL, LONGUEUR, placeDe, poseA } from '../voie'
-import { INK, layout, PAPER, prng, SIGNAL, textures } from './commun'
+import { INK, layout, PAPER, prng, SCULPT_Y, SIGNAL, SPHERE, textures } from './commun'
 import { Airs, Etoiles, Teinte } from './Ciel'
 import Decors from './Decor'
 import Exhibit from './Exhibit'
@@ -111,7 +111,9 @@ const ANGLE_PIECE = Math.atan2(LATERAL, AVANT)
 function Wagon() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const coque = useRef<Group>(null)
-  const etat = useRef({ cap: new Quaternion(), yaw: 0, pitch: 0, roulis: 0, pret: false })
+  const etat = useRef({ cap: new Quaternion(), yaw: 0, pitch: 0, roulis: 0, pret: false, examen: 0, orbite: 0 })
+  // Le centre de chaque sphère de verre : là où regarde la caméra quand on examine une pièce.
+  const centres = useMemo(() => STOPS.map((stop, index) => (stop.kind === 'piece' ? placeDe(index).position.addScaledVector(HAUT, SCULPT_Y) : null)), [])
   const outils = useMemo(
     () => ({
       position: new Vector3(),
@@ -125,6 +127,10 @@ function Wagon() {
       rouler: new Quaternion(),
       axeX: new Vector3(1, 0, 0),
       axeZ: new Vector3(0, 0, 1),
+      oeil: new Vector3(),
+      viser: new Vector3(),
+      ecran: new Vector3(),
+      orbite: new Quaternion(),
     }),
     [],
   )
@@ -142,7 +148,8 @@ function Wagon() {
     const vitesse = Math.abs(trajet.v)
 
     // À pleine vitesse, le champ de vision s'ouvre un peu : on sent l'accélération.
-    const fov = (layout.wide ? 62 : 80) + (anime ? 7 * MathUtils.smoothstep(vitesse, 4, 30) : 0)
+    // Quand on examine une pièce, le champ se resserre : on la regarde de près, comme à la loupe.
+    const fov = MathUtils.lerp((layout.wide ? 62 : 80) + (anime ? 7 * MathUtils.smoothstep(vitesse, 4, 30) : 0), layout.wide ? 42 : 60, e.examen)
     if (Math.abs(camera.fov - fov) > 0.01) {
       camera.fov = e.pret ? camera.fov + (fov - camera.fov) * k : fov
       camera.updateProjectionMatrix()
@@ -191,9 +198,46 @@ function Wagon() {
       .multiply(o.rouler)
       .multiply(o.tourner.setFromAxisAngle(HAUT, e.yaw))
       .multiply(o.pencher.setFromAxisAngle(o.axeX, e.pitch))
+    // Examiner une pièce : la caméra quitte l'embarcation, vient se placer devant la sphère et tourne lentement autour.
+    // La souris ou le doigt font tourner plus vite, et monter ou descendre le regard.
+    const centre = centres[station]
+    const examine = centre && useVisit.getState().examen ? 1 : 0
+    e.examen += (examine - e.examen) * (1 - Math.exp(-dt * 3.2))
+    if (!examine && e.examen < 0.002) {
+      e.examen = 0
+      e.orbite = 0
+    }
+    if (centre) {
+      // Où est la pièce à l'écran : l'interface y pose le bouton « Examiner ».
+      o.ecran.copy(centre).project(camera)
+      viseur.x = (o.ecran.x + 1) / 2
+      viseur.y = (1 - o.ecran.y) / 2
+      viseur.visible = arrive > 0.97 && o.ecran.z < 1 && e.examen < 0.05
+      o.ecran.copy(centre).addScaledVector(HAUT, SPHERE).project(camera)
+      viseur.rayon = Math.abs((1 - o.ecran.y) / 2 - viseur.y)
+      if (e.examen > 0) {
+        if (examine && anime) e.orbite += dt * 0.2
+        const depart = Math.atan2(camera.position.x - centre.x, camera.position.z - centre.z)
+        const angle = depart + e.orbite + regard.x * 1.2
+        const rayon = layout.wide ? 3.3 : 4.4
+        o.oeil.set(centre.x + Math.sin(angle) * rayon, centre.y + 0.3 - regard.y * 0.8, centre.z + Math.cos(angle) * rayon)
+        // Sur écran étroit, les faits s'affichent en bas : on vise un peu sous la pièce pour la faire monter dans l'image.
+        o.viser.copy(centre)
+        if (!layout.wide) o.viser.y -= 0.6
+        o.matrice.lookAt(o.oeil, o.viser, HAUT)
+        o.orbite.setFromRotationMatrix(o.matrice)
+        const t = MathUtils.smoothstep(e.examen, 0, 1)
+        camera.position.lerp(o.oeil, t)
+        camera.quaternion.slerp(o.orbite, t)
+      }
+    } else {
+      viseur.visible = false
+    }
+
     // En rendu à la demande, on redessine jusqu'à ce que tout soit arrivé : la tête, le roulis, le champ.
+    // Et tant qu'on examine une pièce : la caméra tourne sans cesse.
     const reste = Math.abs(yaw - e.yaw) + Math.abs(pitch - e.pitch) + Math.abs(roulis - e.roulis) + Math.abs(fov - camera.fov) * 0.02
-    if (reste > 1e-3) state.invalidate()
+    if (reste > 1e-3 || e.examen > 0) state.invalidate()
   })
 
   const m = useMemo(

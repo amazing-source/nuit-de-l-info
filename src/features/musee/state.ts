@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import { useQuality } from '../../lib/quality'
 import type { Theme } from './data/pieces'
-import { PRESENT, SORTIE, SOUVENIRS } from './data/stops'
-import { chime } from './sfx'
+import { PRESENT, SORTIE, SOUVENIRS, STOPS } from './data/stops'
+import { chime, sonExamen } from './sfx'
 
 // La mécanique du musée : les souvenirs du futur perdent leur netteté avec le temps.
 // Un souvenir ancré par le visiteur ne s'efface plus ; un souvenir à zéro est perdu pour cette visite.
@@ -25,6 +25,8 @@ type State = {
   // Station où se trouve l'embarcation (index dans STOPS), et si elle est en train de rouler.
   active: number
   enRoute: boolean
+  // Vrai quand le visiteur examine de près la pièce de la station : la caméra quitte l'embarcation et tourne autour.
+  examen: boolean
   saisie: string
   billet: string | null
   nettete: Record<string, number>
@@ -41,6 +43,8 @@ type State = {
   visite: Visite
   setActive: (index: number) => void
   setEnRoute: (enRoute: boolean) => void
+  examiner: () => void
+  quitterExamen: () => void
   setCollectif: (totaux: Record<string, number>) => void
   entrer: (saisie: string) => void
   ancrer: (id: string) => void
@@ -74,6 +78,7 @@ function numeroDeBillet(saisie: string) {
 export const useVisit = create<State>((set, get) => ({
   active: 0,
   enRoute: false,
+  examen: false,
   saisie: '',
   billet: null,
   ...neuf(),
@@ -87,10 +92,27 @@ export const useVisit = create<State>((set, get) => ({
     if (index === get().active) return
     // Le temps ne commence à compter que devant le premier souvenir du futur.
     const futurOuvert = get().futurOuvert || (index > PRESENT && index < SORTIE)
-    set({ active: index, futurOuvert })
+    set({ active: index, futurOuvert, examen: false })
   },
 
-  setEnRoute: (enRoute) => set({ enRoute }),
+  // Dès que l'embarcation repart, on est de nouveau à bord.
+  setEnRoute: (enRoute) => set(enRoute ? { enRoute, examen: false } : { enRoute }),
+
+  // On n'examine qu'une pièce, à l'arrêt devant elle, et pas un souvenir déjà effacé : il n'en reste rien à voir.
+  examiner: () => {
+    const { active, enRoute, etat, son } = get()
+    const stop = STOPS[active]
+    if (enRoute || stop.kind !== 'piece' || etat[stop.piece.id] === 'efface') return
+    if (son) sonExamen(true, stop.piece.year)
+    set({ examen: true, plan: false })
+  },
+  quitterExamen: () => {
+    const { examen, active, son } = get()
+    if (!examen) return
+    const stop = STOPS[active]
+    if (son && stop.kind === 'piece') sonExamen(false, stop.piece.year)
+    set({ examen: false })
+  },
   setCollectif: (totaux) => set({ collectif: { ...get().collectif, ...totaux } }),
 
   entrer: (saisie) => set({ saisie, billet: numeroDeBillet(saisie) }),

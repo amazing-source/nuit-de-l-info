@@ -2,7 +2,8 @@
 // - le carillon d'un souvenir ancré ;
 // - le roulement de l'embarcation, un souffle grave qui suit sa vitesse ;
 // - le souffle du départ, quand elle prend de la vitesse ;
-// - un « tic » à chaque année traversée, de plus en plus aigu vers 2046.
+// - un « tic » à chaque année traversée, de plus en plus aigu vers 2046 ;
+// - l'examen d'une pièce : la vitrine qui s'ouvre, une note de verre propre à l'année, une note pincée par fait.
 // La musique, elle, est un fichier : « Weltraum », de Träne (2005), versé au domaine public (CC0)
 // et pris sur archive.org/details/trane-space-ambient.
 // Rien ne joue avant un geste du visiteur, et tout s'arrête avec le réglage « Son » ou le bouton « Pause ».
@@ -121,6 +122,112 @@ export function sonDuTrajet(vitesse: number, annee: number, actif: boolean) {
     lancee = roule && vitesse > 5 && (lancee || vitesse > 9)
   } catch {
     // Pas d'audio disponible : la visite continue en silence.
+  }
+}
+
+// --- Les sons de l'examen d'une pièce. Chaque pièce a sa note : plus l'année est tardive, plus elle est aiguë,
+// comme le tic des années pendant le trajet. On entend donc où l'on est dans le temps.
+const noteDe = (annee: number) => 330 * 2 ** (((annee - 2006) / 40) * 1.5)
+
+// Une seconde de souffle blanc, fabriquée une fois (graine fixe : on ne cherche pas du vrai hasard).
+let souffleBlanc: AudioBuffer | null = null
+function bruit(audio: AudioContext) {
+  if (souffleBlanc) return souffleBlanc
+  souffleBlanc = audio.createBuffer(1, audio.sampleRate, audio.sampleRate)
+  const donnees = souffleBlanc.getChannelData(0)
+  let graine = 2046
+  for (let i = 0; i < donnees.length; i++) {
+    graine = (Math.imul(graine, 1664525) + 1013904223) >>> 0
+    donnees[i] = (graine / 4294967296) * 2 - 1
+  }
+  return souffleBlanc
+}
+
+// Une note de verre : trois partiels qui ne sont pas des multiples exacts, comme une cloche ou un verre qu'on effleure.
+function verre(audio: AudioContext, frequence: number, debut: number, duree: number, force: number) {
+  ;[1, 2.76, 5.4].forEach((partiel, i) => {
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    osc.type = 'sine'
+    osc.frequency.value = frequence * partiel
+    gain.gain.setValueAtTime(0.0001, debut)
+    gain.gain.linearRampToValueAtTime(force / (1 + i * 1.6), debut + 0.012)
+    gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree / (1 + i * 0.7))
+    osc.connect(gain).connect(audio.destination)
+    osc.start(debut)
+    osc.stop(debut + duree)
+  })
+}
+
+// Un souffle filtré dont la hauteur glisse : la vitrine qui s'ouvre (vers l'aigu) ou se referme (vers le grave).
+function glisse(audio: AudioContext, de: number, vers: number, debut: number, duree: number, force: number) {
+  const source = audio.createBufferSource()
+  source.buffer = bruit(audio)
+  const filtre = audio.createBiquadFilter()
+  filtre.type = 'bandpass'
+  filtre.frequency.setValueAtTime(de, debut)
+  filtre.frequency.exponentialRampToValueAtTime(vers, debut + duree)
+  const gain = audio.createGain()
+  gain.gain.setValueAtTime(0.0001, debut)
+  gain.gain.linearRampToValueAtTime(force, debut + duree * 0.35)
+  gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree)
+  source.connect(filtre).connect(gain).connect(audio.destination)
+  source.start(debut)
+  source.stop(debut + duree + 0.05)
+}
+
+// Quand on s'approche d'une pièce : un coup sourd (le socle), le souffle de la vitrine, puis la note de verre de la pièce.
+// Quand on revient à bord : la même chose à l'envers, en plus court.
+export function sonExamen(ouvre: boolean, annee: number) {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    const note = noteDe(annee)
+    if (ouvre) {
+      const coup = audio.createOscillator()
+      const gain = audio.createGain()
+      coup.type = 'sine'
+      coup.frequency.setValueAtTime(120, now)
+      coup.frequency.exponentialRampToValueAtTime(58, now + 0.2)
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.015)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32)
+      coup.connect(gain).connect(audio.destination)
+      coup.start(now)
+      coup.stop(now + 0.35)
+      glisse(audio, 500, 2600, now + 0.03, 0.7, 0.07)
+      verre(audio, note * 2, now + 0.28, 2.2, 0.06)
+      verre(audio, note * 3, now + 0.46, 1.8, 0.035)
+    } else {
+      verre(audio, note * 3, now, 0.7, 0.035)
+      verre(audio, note * 2, now + 0.12, 0.9, 0.04)
+      glisse(audio, 2200, 380, now, 0.45, 0.05)
+    }
+  } catch {
+    // Pas d'audio disponible : l'examen reste muet.
+  }
+}
+
+// Chaque fait qui apparaît autour de la pièce a sa petite note pincée : elles montent une gamme à cinq notes,
+// si bien que quatre faits font une courte mélodie, différente pour chaque année.
+const GAMME = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2]
+export function sonFait(rang: number, annee: number) {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    osc.type = 'triangle'
+    osc.frequency.value = noteDe(annee) * 2 * GAMME[rang % GAMME.length]
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(0.07, now + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42)
+    osc.connect(gain).connect(audio.destination)
+    osc.start(now)
+    osc.stop(now + 0.45)
+    glisse(audio, 3200, 5200, now, 0.06, 0.02)
+  } catch {
+    // Pas d'audio disponible.
   }
 }
 

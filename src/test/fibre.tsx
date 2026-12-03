@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { Object3D } from 'three'
 import { vi } from 'vitest'
 
 // Monter une scène 3D dans un test, sans carte graphique ni navigateur.
@@ -27,6 +28,29 @@ export function fauxDocument() {
     removeEventListener() {},
   })
   return dessin
+}
+
+// Un faux drei : `charger(fichier)` joue le rôle du chargement d'un modèle .glb et rend sa scène three.js
+// (ou lève une erreur, comme un fichier absent). Les autres composants de drei ne dessinent rien.
+export function fauxDrei(charger: (fichier: string) => Object3D) {
+  const charges: string[] = []
+  vi.doMock('@react-three/drei', () => ({
+    useGLTF: (fichier: string) => {
+      charges.push(fichier)
+      return { scene: charger(fichier) }
+    },
+    Environment: () => null,
+    Lightformer: () => null,
+    PerformanceMonitor: ({ children }: { children?: ReactNode }) => children ?? null,
+    StatsGl: () => null,
+    RoundedBox: ({ children, args: _args, radius: _radius, smoothness: _smoothness, ...reste }: Record<string, unknown> & { children?: ReactNode }) => (
+      <mesh {...reste}>
+        <boxGeometry />
+        {children}
+      </mesh>
+    ),
+  }))
+  return charges
 }
 
 function fauxRendu() {

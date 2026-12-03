@@ -26,6 +26,7 @@ export default function Cartel({ stop, index, numero }: { stop: Extract<Stop, { 
   const nettete = useVisit((s) => (souvenir ? s.nettete[piece.id] : 1))
   const etat = useVisit((s) => (souvenir ? s.etat[piece.id] : null))
   const ancrer = useVisit((s) => s.ancrer)
+  const examiner = useVisit((s) => s.examiner)
   const collectif = useVisit((s) => s.collectif[piece.id])
   // Ancrer, puis l'ajouter à la mémoire collective : la base répond avec le nombre de visiteurs qui l'ont fait.
   const ancrerIci = () => {
@@ -183,6 +184,16 @@ export default function Cartel({ stop, index, numero }: { stop: Extract<Stop, { 
               </>
             )}
           </>
+        )}
+
+        {!efface && (
+          <m.p variants={ligne} className="mt-5">
+            <button type="button" onClick={examiner} className="bouton-examiner etiquette">
+              <span aria-hidden className="bouton-examiner-oeil" />
+              Examiner de près
+              <span className="text-paper/55"> · {piece.faits.length + (souvenir ? 1 : 0)} faits</span>
+            </button>
+          </m.p>
         )}
 
         <m.nav variants={ligne} aria-label="Station précédente et suivante" className="conduite etiquette mt-6 flex gap-3">

@@ -13,6 +13,10 @@ export const gallery = { focus: 0 }
 // Où le visiteur tourne la tête : de -1 (gauche, haut) à 1 (droite, bas).
 export const regard = { x: 0, y: 0 }
 
+// Où se trouve, à l'écran, la pièce de la station : la scène l'écrit à chaque image, l'interface y pose un bouton.
+// x, y et rayon sont des fractions de la largeur et de la hauteur de la fenêtre.
+export const viseur = { x: 0.5, y: 0.5, rayon: 0, visible: false }
+
 // La scène s'inscrit ici pour redessiner une image quand l'embarcation bouge
 // (utile en rendu à la demande : pause, mode sobre).
 let redessiner: (() => void) | null = null

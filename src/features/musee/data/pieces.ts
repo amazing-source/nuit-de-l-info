@@ -1,13 +1,14 @@
 // Le contenu du musée. Ajouter une pièce = ajouter un objet ici : la page, le plan, la visite guidée
 // et la galerie 3D la prennent en compte toutes seules.
 
-export type Theme = 'vivant' | 'cosmos' | 'planete' | 'energie' | 'insolite'
+export type Theme = 'vivant' | 'cosmos' | 'planete' | 'energie' | 'numerique' | 'insolite'
 
 export const THEMES: Record<Theme, string> = {
   vivant: 'Vivant',
   cosmos: 'Cosmos',
   planete: 'Planète',
   energie: 'Énergie',
+  numerique: 'Numérique',
   insolite: 'Insolite',
 }
 
@@ -41,6 +42,11 @@ export type SculptureKey =
 
 export type Source = { label: string; url: string }
 
+// Un « fait divers » : un détail court et surprenant, affiché autour de la pièce quand on l'examine de près.
+// `titre` : l'accroche, un chiffre ou deux ou trois mots. `source` : seulement s'il vient d'une autre page que la pièce.
+// Pour une archive, chaque fait est réel et vérifiable. Pour un souvenir du futur, il est imaginé comme le reste.
+export type Fait = { titre: string; texte: string; source?: Source }
+
 type Base = {
   id: string
   year: number
@@ -52,6 +58,7 @@ type Base = {
   story: string
   who: string
   sculpture: SculptureKey
+  faits: Fait[]
 }
 
 // Archive : un fait réel (2006 → 2026), toujours avec sa source.
@@ -77,6 +84,12 @@ export const PIECES: Piece[] = [
       "Creusée à plus de 100 mètres dans une montagne du Svalbard, elle conserve plus de 1,4 million d'échantillons, déposés par presque tous les pays. En 2015, elle a servi pour la première fois : des graines en sont sorties pour reconstituer la banque d'Alep, perdue pendant la guerre en Syrie.",
     who: 'Norvège, Crop Trust et NordGen',
     source: { label: 'Crop Trust', url: 'https://www.croptrust.org/work/svalbard-global-seed-vault/' },
+    faits: [
+      { titre: '−18 °C', texte: "C'est la température de la chambre forte. Si le froid tombait en panne, le sol gelé de l'île garderait les graines intactes pendant des années." },
+      { titre: '1 300 km', texte: "C'est la distance qui sépare la réserve du pôle Nord. La ville voisine, Longyearbyen, a l'aéroport de ligne le plus au nord du monde." },
+      { titre: 'Boîtes scellées', texte: "Chaque pays reste propriétaire de ses graines. Personne d'autre n'a le droit d'ouvrir ses boîtes, pas même la Norvège." },
+      { titre: 'Bons voisins', texte: "Les caisses de la Corée du Nord y sont rangées à côté de celles de la Corée du Sud et des États-Unis." },
+    ],
   },
   {
     id: 'crispr',
@@ -92,6 +105,12 @@ export const PIECES: Piece[] = [
       "Emmanuelle Charpentier et Jennifer Doudna publient CRISPR-Cas9 en juin 2012. Huit ans plus tard, elles reçoivent le prix Nobel de chimie. En 2023, le premier traitement fondé sur leur découverte est autorisé : il soigne la drépanocytose, une maladie héréditaire du sang.",
     who: 'Emmanuelle Charpentier, Jennifer Doudna et leurs équipes',
     source: { label: 'Prix Nobel de chimie 2020', url: 'https://www.nobelprize.org/prizes/chemistry/2020/press-release/' },
+    faits: [
+      { titre: 'Une histoire de yaourt', texte: "En 2007, des fabricants de ferments laitiers avaient vu que les bactéries du yaourt gardaient en mémoire les virus qui les attaquaient. C'était le même mécanisme." },
+      { titre: 'Vingt lettres', texte: "Pour viser un gène, il suffit d'écrire un guide de vingt lettres d'ADN. C'est ce qui rend l'outil si simple à utiliser." },
+      { titre: 'Juvisy-sur-Orge', texte: "Emmanuelle Charpentier y est née. Elle a étudié à Paris, puis a cherché en Autriche, en Suède et en Allemagne." },
+      { titre: 'Deux femmes', texte: "En 2020, c'est la première fois qu'un prix Nobel de science est partagé par deux femmes, sans aucun homme." },
+    ],
   },
   {
     id: 'ondes',
@@ -107,6 +126,12 @@ export const PIECES: Piece[] = [
       "Einstein avait prédit ces ondes gravitationnelles en 1916, sans croire qu'on les mesurerait un jour. Il a fallu un siècle, et des instruments capables de sentir une variation des centaines de fois plus petite qu'un proton. Depuis, l'Humanité ne regarde plus seulement le ciel : elle l'écoute.",
     who: 'Collaborations LIGO et Virgo, plus de 1 000 scientifiques',
     source: { label: 'LIGO', url: 'https://www.ligo.caltech.edu/news/ligo20160211' },
+    faits: [
+      { titre: '0,2 seconde', texte: "C'est la durée du signal. Transformé en son, il fait un petit « ouip » qui monte dans l'aigu." },
+      { titre: 'Trois soleils', texte: "En une fraction de seconde, la collision a changé en ondes l'équivalent de trois fois la masse du Soleil." },
+      { titre: '7 millièmes de seconde', texte: "L'onde a touché le détecteur de Louisiane, puis celui de l'État de Washington, 3 000 kilomètres plus loin, sept millisecondes après." },
+      { titre: '4 kilomètres', texte: "C'est la longueur de chaque bras du détecteur, où un laser fait des allers-retours entre deux miroirs." },
+    ],
   },
   {
     id: 'plastique',
@@ -122,6 +147,12 @@ export const PIECES: Piece[] = [
     who: 'Institut de technologie de Kyoto et université Keio, puis Portsmouth, NREL, Carbios et Toulouse',
     sculpture: 'plastique',
     source: { label: 'Science, 2016', url: 'https://doi.org/10.1126/science.aad6359' },
+    faits: [
+      { titre: 'Sakai', texte: "La bactérie porte le nom de la ville japonaise où on l'a trouvée, dans la boue d'une usine de recyclage : Ideonella sakaiensis." },
+      { titre: '250 échantillons', texte: "Il a fallu fouiller 250 prélèvements de boue, de terre et d'eau usée pour en trouver une seule." },
+      { titre: 'Six semaines', texte: "C'est le temps qu'il lui faut pour digérer un film de plastique fin, à 30 °C." },
+      { titre: "Moins d'un siècle", texte: "Le plastique des bouteilles n'existe que depuis les années 1940. La bactérie a appris à s'en nourrir en quelques dizaines d'années." },
+    ],
   },
   {
     id: 'trou-noir',
@@ -137,6 +168,12 @@ export const PIECES: Piece[] = [
       "Il se trouve à 55 millions d'années-lumière et pèse 6,5 milliards de fois le Soleil. Les données étaient si lourdes qu'elles ont voyagé en avion, sur des disques durs. Plus de 200 chercheurs ont travaillé deux ans pour en tirer cet anneau de lumière.",
     who: 'Collaboration Event Horizon Telescope',
     source: { label: 'ESO et Event Horizon Telescope', url: 'https://www.eso.org/public/news/eso1907/' },
+    faits: [
+      { titre: 'Un journal à New York', texte: "La netteté de ce télescope géant permettrait de lire un journal à New York depuis la terrasse d'un café parisien." },
+      { titre: 'Pōwehi', texte: "Des linguistes hawaïens ont donné ce nom au trou noir : « source sombre et ornée d'une création sans fin »." },
+      { titre: 'Orange par choix', texte: "L'image est faite d'ondes radio, invisibles à l'œil. La couleur orange a été choisie pour la montrer." },
+      { titre: 'Le nôtre aussi', texte: "En 2022, la même équipe a photographié le trou noir qui se trouve au centre de notre propre galaxie." },
+    ],
   },
   {
     id: 'ingenuity',
@@ -155,6 +192,12 @@ export const PIECES: Piece[] = [
       label: 'NASA',
       url: 'https://www.nasa.gov/news-release/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/',
     },
+    faits: [
+      { titre: 'Linux sur Mars', texte: "Son ordinateur de bord tourne sous Linux, avec un processeur de téléphone et un logiciel de vol publié en source ouverte." },
+      { titre: 'Seul aux commandes', texte: "Un ordre met plusieurs minutes à venir de la Terre. L'hélicoptère pilote donc chaque vol tout seul." },
+      { titre: 'Wright Brothers Field', texte: "C'est le nom que la NASA a donné à son terrain de décollage, en souvenir des frères Wright." },
+      { titre: 'Une pale abîmée', texte: "En janvier 2024, un atterrissage a endommagé son rotor. Il s'est arrêté là, après presque trois ans de vols." },
+    ],
   },
   {
     id: 'webb',
@@ -173,6 +216,12 @@ export const PIECES: Piece[] = [
       label: 'NASA',
       url: 'https://www.nasa.gov/news-release/nasa-reveals-webb-telescopes-first-images-of-unseen-universe/',
     },
+    faits: [
+      { titre: 'Noël 2021', texte: "Il a décollé de Kourou, en Guyane, le 25 décembre. Le tir d'Ariane a été si précis que le télescope a gardé du carburant pour une vingtaine d'années au lieu de dix." },
+      { titre: "48 grammes d'or", texte: "C'est tout l'or qu'il a fallu pour couvrir ses dix-huit miroirs : le poids d'une balle de golf." },
+      { titre: '−233 °C', texte: "C'est la température du télescope, du côté qui reste toujours à l'ombre." },
+      { titre: '344 gestes', texte: "Son déploiement comptait 344 mécanismes dont aucun n'avait le droit de rater. Tous ont marché." },
+    ],
   },
   {
     id: 'fusion',
@@ -191,6 +240,15 @@ export const PIECES: Piece[] = [
       label: 'Lawrence Livermore National Laboratory',
       url: 'https://www.llnl.gov/article/49306/lawrence-livermore-national-laboratory-achieves-fusion-ignition',
     },
+    faits: [
+      { titre: 'Trois terrains de football', texte: "C'est la taille du bâtiment qu'il faut pour loger les lasers et les faire converger sur la capsule." },
+      { titre: 'Moins vite qu’un éclair', texte: "La réaction dure moins d'un milliardième de seconde." },
+      {
+        titre: '22 minutes',
+        texte: "En février 2025, à Cadarache, la machine française WEST a gardé un plasma allumé 1 337 secondes. C'est une autre voie vers la fusion, et un record du monde de durée.",
+        source: { label: 'CEA', url: 'https://www.cea.fr/english/Pages/News/nuclear-fusion-west-beats-the-world-record-for-plasma-duration.aspx' },
+      },
+    ],
   },
   {
     id: 'abysses',
@@ -212,6 +270,11 @@ export const PIECES: Piece[] = [
         url: 'https://seabed2030.org/2026/04/20/global-seabed-mapping-reaches-new-milestone-as-five-million-square-kilometres-added-in-a-year/',
       },
     },
+    faits: [
+      { titre: 'Le 8 juin', texte: "La date n'a pas été choisie au hasard : c'est la Journée mondiale de l'océan." },
+      { titre: 'Des mois sans personne à bord', texte: "Je revois ces drones de surface, grands comme des kayaks, guidés depuis la terre." },
+      { titre: 'La dernière zone blanche', texte: "Elle était au sud du Pacifique. On l'a remplie un matin, sous les applaudissements." },
+    ],
   },
   {
     id: 'grille-pain',
@@ -233,6 +296,11 @@ export const PIECES: Piece[] = [
         url: 'https://commission.europa.eu/law/law-topic/consumer-protection-law/directive-repair-goods_en',
       },
     },
+    faits: [
+      { titre: 'Quatre vis', texte: "Je me souviens qu'elles étaient apparentes, et toutes pareilles. Un seul tournevis suffisait." },
+      { titre: 'Des plans libres', texte: "N'importe qui pouvait les copier, et tout le monde l'a fait : c'est ce qui a tout changé." },
+      { titre: 'Cent ans', texte: "La garantie tenait sur une ligne. Les enfants héritaient du grille-pain avec la maison." },
+    ],
   },
   {
     id: 'charbon',
@@ -251,6 +319,11 @@ export const PIECES: Piece[] = [
       text: "Le Royaume-Uni, berceau du charbon, a fermé sa dernière centrale en 2024. En 2025, dans l'Union européenne, l'éolien et le solaire ont produit plus d'électricité que toutes les énergies fossiles réunies, pour la première fois.",
       source: { label: 'Ember, European Electricity Review 2026', url: 'https://ember-energy.org/latest-insights/european-electricity-review-2026/' },
     },
+    faits: [
+      { titre: 'Le bouton', texte: "Ce sont d'anciens mineurs qui ont appuyé dessus. Je me souviens de leurs mains, pas de leurs noms." },
+      { titre: 'Le silence', texte: "Il a duré une minute entière, puis la fête a commencé." },
+      { titre: 'Les terrils', texte: "On y a posé des panneaux solaires. De loin, ils brillaient comme des lacs." },
+    ],
   },
   {
     id: 'ozone',
@@ -269,6 +342,11 @@ export const PIECES: Piece[] = [
       text: "D'après l'évaluation scientifique de 2026 menée pour l'ONU, la couche d'ozone guérit : retour à l'état de 1980 vers 2040 sur l'essentiel du globe, et dans les années 2060 au-dessus de l'Antarctique.",
       source: { label: "Secrétariat de l'ozone (ONU)", url: 'https://ozone.unep.org/science/assessment/sap' },
     },
+    faits: [
+      { titre: '1987', texte: "Le traité qui a sauvé le ciel est le premier que tous les pays du monde, sans exception, ont ratifié." },
+      { titre: 'Cinquante ans', texte: "Ceux qui l'ont signé savaient qu'ils ne verraient pas tous le résultat. Ils l'ont fait quand même." },
+      { titre: 'Un fil orange', texte: "Dans mon souvenir, le trou du ciel est recousu, comme un vêtement auquel on tient." },
+    ],
   },
   {
     id: 'memoire',
@@ -290,5 +368,10 @@ export const PIECES: Piece[] = [
         url: 'https://www.fda.gov/news-events/press-announcements/fda-clears-first-blood-test-used-diagnosing-alzheimers-disease',
       },
     },
+    faits: [
+      { titre: 'Une prise de sang', texte: "C'était devenu un examen banal, comme on surveille sa tension." },
+      { titre: "La salle d'attente", texte: "Une vieille dame y racontait son enfance sans chercher ses mots. Personne ne s'en étonnait." },
+      { titre: 'Le dernier souvenir', texte: "C'est celui que j'ai rapporté en dernier, et celui qui s'efface le plus vite." },
+    ],
   },
 ]

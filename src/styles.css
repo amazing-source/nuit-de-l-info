@@ -495,3 +495,233 @@ dialog.plan[open] {
     border-color: #999 !important;
   }
 }
+
+/* --- Examiner une pièce de près ---
+   Le cartel s'efface, la caméra vient devant la pièce, et ses faits divers s'affichent autour d'elle. */
+.etape.en-examen {
+  opacity: 0;
+  pointer-events: none;
+}
+body:has(.examen) .aide-conduite {
+  opacity: 0;
+}
+
+/* Le bouton du cartel. */
+.bouton-examiner {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.7rem;
+  border: 1px solid rgb(242 239 233 / 0.45);
+  border-radius: 999px;
+  padding: 0.55rem 1.15rem 0.55rem 0.8rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.bouton-examiner:hover {
+  border-color: var(--color-paper);
+  background: rgb(242 239 233 / 0.08);
+}
+/* Un petit viseur : un cercle et son point. */
+.bouton-examiner-oeil {
+  position: relative;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+}
+.bouton-examiner-oeil::after {
+  content: "";
+  position: absolute;
+  inset: 0.33rem;
+  border-radius: 50%;
+  background: var(--color-signal);
+}
+
+/* Le bouton posé sur la sphère : on clique la pièce elle-même. Il suit sa place à l'écran. */
+.viseur {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 13;
+  border-radius: 50%;
+  cursor: zoom-in;
+  box-shadow: inset 0 0 0 1px rgb(242 239 233 / 0.14);
+  transition: opacity 0.3s ease, box-shadow 0.25s ease;
+  animation: viseur 3.2s ease-in-out infinite;
+}
+.viseur[data-visible="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.viseur:hover {
+  box-shadow: inset 0 0 0 1.5px rgb(242 239 233 / 0.75), 0 0 46px rgb(255 90 31 / 0.22);
+  animation: none;
+}
+.viseur-mot {
+  position: absolute;
+  bottom: -1.9rem;
+  left: 50%;
+  translate: -50% 0;
+  color: rgb(242 239 233 / 0.6);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.viseur:hover .viseur-mot {
+  color: var(--color-paper);
+}
+@keyframes viseur {
+  50% {
+    box-shadow: inset 0 0 0 1px rgb(242 239 233 / 0.4);
+  }
+}
+
+.examen {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  padding: 6.25rem 1.25rem 1.5rem;
+  pointer-events: none;
+  animation: etape 0.6s ease both;
+}
+.examen-tete {
+  text-align: center;
+  text-shadow: 0 0 22px rgb(13 13 16 / 0.95);
+}
+.examen-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem 1.4rem;
+  pointer-events: auto;
+}
+/* Sur téléphone : la pièce en haut, les faits en bas, qu'on fait défiler du doigt. */
+.faits {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 0 -1.25rem 1rem;
+  padding: 0 1.25rem 0.4rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+  pointer-events: auto;
+}
+.fait {
+  position: relative;
+  display: flex;
+  flex: 0 0 min(80vw, 21rem);
+  flex-direction: column;
+  gap: 0.35rem;
+  scroll-snap-align: center;
+  border-left: 2px solid rgb(242 239 233 / 0.55);
+  background: rgb(13 13 16 / 0.72);
+  padding: 0.8rem 1rem 0.9rem;
+  animation: fait 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--delai, 0s);
+}
+.fait-reel {
+  border-left-color: var(--color-signal);
+}
+.fait-titre {
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.fait-reel .fait-titre {
+  font-size: 0.72rem;
+}
+.fait-texte {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: rgb(242 239 233 / 0.82);
+}
+.fait-source {
+  font-size: 0.8rem;
+  color: rgb(242 239 233 / 0.6);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.fait-source:hover {
+  color: var(--color-paper);
+}
+@keyframes fait {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* Sur grand écran : la pièce au milieu, les faits de part et d'autre, chacun relié à elle par un trait. */
+@media (min-width: 768px) and (min-aspect-ratio: 6/5) {
+  .examen {
+    padding: 6.5rem 3.5rem 2.6rem;
+  }
+  .faits {
+    display: grid;
+    /* Les faits serrent la pièce d'assez près pour que leurs traits touchent le verre. */
+    grid-template-columns: minmax(0, 20rem) minmax(30vw, 40rem) minmax(0, 20rem);
+    justify-content: center;
+    align-content: center;
+    align-items: start;
+    gap: 2.2rem 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .fait {
+    grid-column: 1;
+    justify-self: end;
+    width: 100%;
+    max-width: 20rem;
+  }
+  .fait:nth-child(even) {
+    grid-column: 3;
+    justify-self: start;
+    border-right: 2px solid rgb(242 239 233 / 0.55);
+    border-left: 0;
+  }
+  .fait-reel:nth-child(even) {
+    border-right-color: var(--color-signal);
+  }
+  /* Le trait qui relie le fait à la pièce, et son point. */
+  .fait::before,
+  .fait::after {
+    content: "";
+    position: absolute;
+    top: 1.55rem;
+  }
+  .fait::before {
+    left: 100%;
+    width: clamp(1.5rem, 7vw, 7rem);
+    height: 1px;
+    background: linear-gradient(90deg, rgb(242 239 233 / 0.55), rgb(242 239 233 / 0.08));
+  }
+  .fait::after {
+    left: calc(100% + clamp(1.5rem, 7vw, 7rem));
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-paper);
+    translate: -2px -2px;
+  }
+  .fait:nth-child(even)::before {
+    right: 100%;
+    left: auto;
+    background: linear-gradient(270deg, rgb(242 239 233 / 0.55), rgb(242 239 233 / 0.08));
+  }
+  .fait:nth-child(even)::after {
+    right: calc(100% + clamp(1.5rem, 7vw, 7rem));
+    left: auto;
+    translate: 2px -2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fait,
+  .viseur {
+    animation: none;
+  }
+}

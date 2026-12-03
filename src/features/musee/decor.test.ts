@@ -137,36 +137,36 @@ describe('le plan du décor', () => {
     }
   })
 
-  it('fait flotter les lanternes au-dessus de la voie, jamais au sol', () => {
-    const futur = EPOQUES[EPOQUES.length - 1]
-    const lanternes = planDuDecor(futur).filter((pose) => pose.vol)
-    expect(lanternes.length).toBeGreaterThan(10)
-    for (const lanterne of lanternes) {
-      expect(lanterne.modele).toBe('prop_lanterne')
-      const { ou } = versLaVoie(lanterne.position)
-      poseA(ou, point, direction)
-      expect(lanterne.position.y - point.y).toBeGreaterThan(3)
+  it('fait flotter dans le ciel de chaque époque ce qui lui appartient, jamais au sol', () => {
+    for (const epoque of EPOQUES) {
+      const attendus = epoque.decor.modeles.filter((modele) => modele.vol)
+      expect(attendus.length, epoque.cle).toBeGreaterThan(0)
+      const enVol = planDuDecor(epoque).filter((pose) => pose.vol)
+      // Autant d'objets que prévu : les écarter des pièces n'en retire aucun.
+      expect(enVol).toHaveLength(attendus.reduce((somme, modele) => somme + (modele.nombre ?? 0), 0))
+      for (const pose of enVol) {
+        expect(attendus.map((modele) => modele.nom)).toContain(pose.modele)
+        const { ou } = versLaVoie(pose.position)
+        poseA(ou, point, direction)
+        expect(pose.position.y - point.y).toBeGreaterThan(3)
+      }
+    }
+    expect(planDuDecor(EPOQUES[EPOQUES.length - 1]).filter((pose) => pose.modele === 'prop_lanterne')).toHaveLength(26)
+  })
+
+  it('ne fait rien passer dans le visage du visiteur', () => {
+    for (const pose of EPOQUES.flatMap((epoque) => planDuDecor(epoque)).filter((p) => p.vol)) {
+      // Au moins trois mètres sur le côté de la voie, et jamais agrandi de plus d'un tiers.
+      expect(versLaVoie(pose.position).ecart, pose.modele).toBeGreaterThan(3)
+      expect(pose.echelle).toBeLessThanOrEqual(1.3)
     }
   })
 
-  it('ne fait passer aucune lanterne dans le visage du visiteur', () => {
-    const futur = EPOQUES[EPOQUES.length - 1]
-    for (const lanterne of planDuDecor(futur).filter((pose) => pose.vol)) {
-      // Au moins trois mètres sur le côté de la voie, et pas plus grosse qu'une personne.
-      expect(versLaVoie(lanterne.position).ecart).toBeGreaterThan(3)
-      expect(lanterne.echelle).toBeLessThanOrEqual(1.3)
-    }
-  })
-
-  it('ne fait flotter aucune lanterne devant une pièce du musée', () => {
+  it('ne fait rien flotter devant une pièce du musée', () => {
     const pieces = STOPS.map((stop, index) => (stop.kind === 'piece' ? placeDe(index).position : null)).filter((p): p is Vector3 => p !== null)
-    const futur = EPOQUES[EPOQUES.length - 1]
-    const lanternes = planDuDecor(futur).filter((pose) => pose.vol)
-    for (const lanterne of lanternes) {
-      for (const piece of pieces) expect(Math.hypot(piece.x - lanterne.position.x, piece.z - lanterne.position.z)).toBeGreaterThan(6)
+    for (const pose of EPOQUES.flatMap((epoque) => planDuDecor(epoque)).filter((p) => p.vol)) {
+      for (const piece of pieces) expect(Math.hypot(piece.x - pose.position.x, piece.z - pose.position.z), pose.modele).toBeGreaterThan(6)
     }
-    // Les écarter des pièces n'en retire aucune.
-    expect(lanternes).toHaveLength(26)
   })
 
   it('donne le même décor à chaque visite, et un décor plus léger en mode sobre', () => {

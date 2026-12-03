@@ -34,7 +34,8 @@ export function tronconDe(epoque: Epoque): [number, number] {
 
 // Ce que le plan garde libre autour de chaque modèle posé au sol, en plus de la place qu'il prend.
 const MARGE_VOIE = 3
-const MARGE_PIECE = 2.5
+// Autour d'une pièce, la caméra tourne à un peu plus de trois mètres quand on l'examine : rien ne doit s'y trouver.
+const MARGE_PIECE = 4.6
 const MARGE_VOISIN = 1.2
 // La distance minimale entre deux copies d'un même modèle, selon sa taille.
 const REPETITION_GRAND = 30
@@ -165,18 +166,18 @@ function planDe(epoque: Epoque, densite: number, posees: Posee[]): Pose[] {
 
   // Ce qui flotte : réparti au hasard dans le ciel de l'époque, des deux côtés de la voie.
   // Jamais juste au-dessus des rails : une lanterne à hauteur de visage boucherait la vue.
-  const total = Math.round(26 * densite)
   for (const modele of enVol) {
+    const total = Math.round((modele.nombre ?? 16) * densite)
     // Quelques tirages tombent trop près d'une pièce du musée : on les rejette et on retire, sans jamais boucler sans fin.
     for (let i = 0, essais = 0; i < total && essais < total * 8; essais++) {
       const d = debut + (fin - debut) * random()
       poseA(d, position, direction)
       droiteA(d, droite)
       const cote = essais % 2 === 0 ? -1 : 1
-      const place = position.clone().addScaledVector(droite, cote * (ECART_EN_VOL + random() * 13))
+      const place = position.clone().addScaledVector(droite, cote * (ECART_EN_VOL + modele.rayon + random() * 13))
       place.y = position.y + 3.5 + random() * 7.5
       const pose = { modele: modele.nom, position: place, rotationY: random() * Math.PI * 2, echelle: 0.7 + random() * 0.6, vol: true }
-      if (pieces.some((piece) => aPlat(piece, place) < DEGAGEMENT) || dansUnRegard(regards, place, 0.6, PORTEE_EN_VOL)) continue
+      if (pieces.some((piece) => aPlat(piece, place) < DEGAGEMENT) || dansUnRegard(regards, place, modele.rayon, PORTEE_EN_VOL)) continue
       poses.push(pose)
       i++
     }

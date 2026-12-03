@@ -25,8 +25,12 @@ export type Epoque = {
 
 // Un modèle du kit. `recul` : à combien de mètres de la voie on le pose (les grands plus loin).
 // `rayon` : la place qu'il prend au sol, en mètres autour de son centre (mesurée sur le modèle).
-// `vol` : il flotte dans le ciel au lieu d'être posé au sol.
-export type Modele = { nom: string; recul: number; rayon: number; vol?: boolean }
+// `vol` : il flotte dans le ciel au lieu d'être posé au sol, et `nombre` dit combien on en fait flotter.
+// `fichier` : il vient d'un autre fichier que le kit de son époque.
+export type Modele = { nom: string; recul: number; rayon: number; vol?: boolean; nombre?: number; fichier?: string }
+
+// Ce qui flotte dans le ciel des trois premières époques partage un même petit fichier.
+const CIEL = '/models/decor-ciel.glb'
 
 export const EPOQUES: Epoque[] = [
   {
@@ -46,6 +50,8 @@ export const EPOQUES: Epoque[] = [
         { nom: 'prop_rayonnage', recul: 7, rayon: 1.8 },
         { nom: 'prop_serveur', recul: 6.5, rayon: 1.1 },
         { nom: 'prop_paillasse', recul: 6, rayon: 1.2 },
+        // Des feuillets et des fiches qui s'envolent des rayonnages.
+        { nom: 'prop_feuillets', recul: 0, rayon: 0.6, vol: true, nombre: 14, fichier: CIEL },
       ],
     },
   },
@@ -66,6 +72,7 @@ export const EPOQUES: Epoque[] = [
         { nom: 'prop_radiotelescope', recul: 13, rayon: 4 },
         { nom: 'prop_coupole', recul: 12, rayon: 3 },
         { nom: 'prop_fusee', recul: 14, rayon: 2.2 },
+        { nom: 'prop_satellite', recul: 0, rayon: 1.3, vol: true, nombre: 12, fichier: CIEL },
       ],
     },
   },
@@ -89,6 +96,7 @@ export const EPOQUES: Epoque[] = [
         { nom: 'prop_panneaux', recul: 8.5, rayon: 2.7 },
         { nom: 'prop_velo_cargo', recul: 6, rayon: 1.3 },
         { nom: 'prop_arbre_jeune', recul: 7, rayon: 0.9 },
+        { nom: 'prop_montgolfiere', recul: 0, rayon: 0.9, vol: true, nombre: 12, fichier: CIEL },
       ],
     },
   },
@@ -111,7 +119,7 @@ export const EPOQUES: Epoque[] = [
         { nom: 'prop_tour_jardin', recul: 14, rayon: 2.6 },
         { nom: 'prop_banc', recul: 6.5, rayon: 1.3 },
         { nom: 'prop_nacelle', recul: 10, rayon: 2.8 },
-        { nom: 'prop_lanterne', recul: 0, rayon: 0.5, vol: true },
+        { nom: 'prop_lanterne', recul: 0, rayon: 0.5, vol: true, nombre: 26 },
       ],
     },
   },

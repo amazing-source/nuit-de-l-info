@@ -9,6 +9,7 @@ import { allerA, avancer, gallery, regard, trajet } from './trajet'
 import Barre from './ui/Barre'
 import Cartel from './ui/Cartel'
 import Plan from './ui/Plan'
+import Examen, { Viseur } from './ui/Examen'
 import Present from './ui/Present'
 import Seuil from './ui/Seuil'
 import Sortie from './ui/Sortie'
@@ -55,6 +56,7 @@ function Trajet() {
   const tier = useQuality((s) => s.tier)
   const active = useVisit((s) => s.active)
   const enRoute = useVisit((s) => s.enRoute)
+  const examen = useVisit((s) => s.examen)
   const message = useVisit((s) => s.message)
   const son = useVisit((s) => s.son)
   const paused = useQuality((s) => s.paused)
@@ -128,6 +130,8 @@ function Trajet() {
       if (!sens) return
       event.preventDefault()
       const visit = useVisit.getState()
+      // Pendant l'examen d'une pièce, les flèches ramènent d'abord à bord.
+      if (visit.examen) visit.quitterExamen()
       // Le visiteur reprend la main : la visite guidée s'arrête.
       if (visit.visite.enCours) visit.arreterVisite()
       // On part de la station déjà visée : plusieurs appuis rapides font avancer d'autant de stations.
@@ -182,9 +186,12 @@ function Trajet() {
 
       <main className="relative z-10">
         {/* Une station à la fois. Pendant le trajet, le cartel s'efface pour laisser voir la voie. */}
-        <div key={active} data-genre={STOPS[active].kind} className={`etape ${enRoute ? 'en-route' : ''}`}>
+        <div key={active} data-genre={STOPS[active].kind} className={`etape ${enRoute ? 'en-route' : ''} ${examen ? 'en-examen' : ''}`} inert={examen}>
           <Etape stop={STOPS[active]} index={active} />
         </div>
+        {/* Cliquer la pièce, ou le bouton du cartel, pour l'examiner de près avec ses faits divers. */}
+        <Viseur />
+        <Examen />
       </main>
 
       <p aria-hidden className="aide-conduite etiquette print:hidden">
