@@ -44,6 +44,7 @@ export type SculptureKey =
   | 'riemann'
   | 'philae'
   | 'artemis'
+  | 'notreDame'
 
 export type Source = { label: string; url: string }
 
@@ -316,6 +317,27 @@ export const PIECES: Piece[] = [
         texte: "En février 2025, à Cadarache, la machine française WEST a gardé un plasma allumé 1 337 secondes. C'est une autre voie vers la fusion, et un record du monde de durée.",
         source: { label: 'CEA', url: 'https://www.cea.fr/english/Pages/News/nuclear-fusion-west-beats-the-world-record-for-plasma-duration.aspx' },
       },
+    ],
+  },
+  {
+    id: 'notre-dame',
+    kind: 'archive',
+    year: 2024,
+    theme: 'insolite',
+    famille: 'hasard',
+    sculpture: 'notreDame',
+    title: 'Notre-Dame, sauvée par un nuage de points',
+    cartel:
+      "Le 15 avril 2019, Notre-Dame de Paris brûle. En décembre 2024, elle rouvre. Pour la rebâtir à l'identique, il fallait savoir exactement comment elle était.",
+    story:
+      "Un historien de l'art, Andrew Tallon, l'avait mesurée au laser des années plus tôt, par curiosité de chercheur : plus d'un milliard de points, relevés depuis cinquante endroits. Il est mort en 2018, sans savoir à quoi servirait son travail. Charpentiers et tailleurs de pierre ont fait le reste, à la main.",
+    who: "Andrew Tallon, puis des centaines d'artisans",
+    source: { label: 'Wikipédia, Andrew Tallon', url: 'https://en.wikipedia.org/wiki/Andrew_Tallon' },
+    faits: [
+      { titre: 'Un milliard de points', texte: "Chacun est une mesure au laser : une distance, à quelques millimètres près." },
+      { titre: '19 h 50', texte: "C'est l'heure à laquelle la flèche est tombée, le soir de l'incendie." },
+      { titre: 'Cinq ans', texte: "Du 15 avril 2019 au 7 décembre 2024 : la durée du chantier, jour de la réouverture compris." },
+      { titre: 'Un hasard heureux', texte: "Le relevé n'avait pas été fait pour reconstruire, mais pour comprendre comment les bâtisseurs du Moyen Âge travaillaient." },
     ],
   },
   {

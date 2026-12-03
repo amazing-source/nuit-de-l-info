@@ -128,6 +128,9 @@ const Philae = ({ body, live }: SculptureProps) => <Maquette url="/models/philae
 // 2026 : modelé dans Blender (public/models/artemis.glb).
 const Artemis = ({ body, live }: SculptureProps) => <Maquette url="/models/artemis.glb" body={body} incline={0.34} tourne={0.16} live={live} />
 
+// 2024 : modelé dans Blender (public/models/notre-dame.glb).
+const NotreDame = ({ body, live }: SculptureProps) => <Maquette url="/models/notre-dame.glb" body={body} incline={0.34} tourne={0.16} live={live} />
+
 export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   graines: Graines,
   helice: Helice,
@@ -147,6 +150,7 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   riemann: Riemann,
   philae: Philae,
   artemis: Artemis,
+  notreDame: NotreDame,
 }
 
 // spin : la sculpture tourne sur elle-même. Sinon, elle garde sa face tournée vers le visiteur.
@@ -170,4 +174,5 @@ export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   riemann: { spin: false, lourd: true },
   philae: { spin: false, lourd: true },
   artemis: { spin: false, lourd: true },
+  notreDame: { spin: false, lourd: true },
 }
