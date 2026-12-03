@@ -72,71 +72,12 @@ function Incline({ tilt, speed, live, children }: { tilt: number; speed: number;
   )
 }
 
-// 2008, la réserve de semences : des graines rangées en spirale, comme au cœur d'un tournesol.
-function Graines({ body, accent, live }: SculptureProps) {
-  const [claires, oranges] = useMemo(() => {
-    const a: Matrix4[] = []
-    const b: Matrix4[] = []
-    const total = 260
-    for (let i = 1; i <= total; i++) {
-      const phi = Math.sqrt(i / total) * 1.3
-      const theta = i * 2.39996323
-      const normal = new Vector3(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta))
-      const tangent = new Vector3(Math.cos(phi) * Math.cos(theta), -Math.sin(phi), Math.cos(phi) * Math.sin(theta))
-      const side = new Vector3().crossVectors(normal, tangent)
-      const size = 0.03 + 0.02 * (i / total)
-      const matrix = new Matrix4()
-        .makeBasis(side, normal, tangent)
-        .scale(new Vector3(size * 0.8, size * 0.42, size * 1.5))
-        .setPosition(normal.x * 0.68, normal.y * 0.68 - 0.44, normal.z * 0.68)
-      // Un grain sur 21 (nombre de Fibonacci) : les spirales apparaissent.
-      ;(i % 21 === 0 ? b : a).push(matrix)
-    }
-    return [a, b]
-  }, [])
-  return (
-    <Incline tilt={0.95} speed={0.22} live={live}>
-      <Copies geometry={SPHERE} material={body} matrices={claires} />
-      <Copies geometry={SPHERE} material={accent} matrices={oranges} />
-    </Incline>
-  )
-}
+// 2008, la réserve mondiale de semences : l'entrée du Svalbard, modelée dans Blender.
+// Une maquette sur son socle de neige : on la penche vers le visiteur, et elle pivote sur elle-même.
+const Graines = ({ body, live }: SculptureProps) => <Maquette url="/models/semences.glb" body={body} incline={0.5} tourne={0.16} live={live} />
 
-// 2012, CRISPR : une double hélice d'ADN, coupée net à un endroit précis.
-function Helice({ body, accent }: SculptureProps) {
-  const { claires, oranges, liens, liensOranges, coupe } = useMemo(() => {
-    const claires: Matrix4[] = []
-    const oranges: Matrix4[] = []
-    const liens: Matrix4[] = []
-    const liensOranges: Matrix4[] = []
-    const total = 30
-    const point = (i: number, strand: 0 | 1) => {
-      const angle = i * 0.44 + strand * Math.PI
-      const lift = i >= 16 ? 0.12 : 0
-      return new Vector3(Math.cos(angle) * 0.25, -0.8 + i * (1.5 / (total - 1)) + lift, Math.sin(angle) * 0.25)
-    }
-    for (let i = 0; i < total; i++) {
-      const a = point(i, 0)
-      const b = point(i, 1)
-      const bord = i >= 14 && i <= 17
-      ;(bord ? oranges : claires).push(place(a.x, a.y, a.z, 0.042), place(b.x, b.y, b.z, 0.042))
-      ;(bord ? liensOranges : liens).push(entre(a, b, 0.011))
-      // Les deux brins, interrompus à la coupure.
-      if (i > 0 && i !== 16) liens.push(entre(point(i - 1, 0), a, 0.014), entre(point(i - 1, 1), b, 0.014))
-    }
-    return { claires, oranges, liens, liensOranges, coupe: (point(15, 0).y + point(16, 0).y) / 2 }
-  }, [])
-  const anneau = useMemo(() => new TorusGeometry(0.37, 0.006, 6, 64), [])
-  return (
-    <group>
-      <Copies geometry={SPHERE} material={body} matrices={claires} />
-      <Copies geometry={SPHERE} material={accent} matrices={oranges} />
-      <Copies geometry={CYLINDER} material={body} matrices={liens} />
-      <Copies geometry={CYLINDER} material={accent} matrices={liensOranges} />
-      <mesh geometry={anneau} material={accent} position-y={coupe} rotation-x={Math.PI / 2} />
-    </group>
-  )
-}
+// 2012, CRISPR-Cas9 : l'ADN, la protéine qui le saisit et l'ARN guide, modelés dans Blender.
+const Helice = ({ body }: SculptureProps) => <Maquette url="/models/crispr.glb" rotation={[0, 0, 0]} body={body} />
 
 // 2015, les ondes gravitationnelles : deux astres qui tournent et font onduler l'espace-temps.
 function Ondes({ body, accent, live, fade }: SculptureProps) {
@@ -486,8 +427,8 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
 // spin : la sculpture tourne sur elle-même. Sinon, elle garde sa face tournée vers le visiteur.
 // lourd : un fichier à télécharger, qu'on ne charge qu'à l'approche de la pièce.
 export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
-  graines: { spin: false },
-  helice: { spin: true },
+  graines: { spin: false, lourd: true },
+  helice: { spin: true, lourd: true },
   ondes: { spin: false },
   trouNoir: { spin: false },
   ingenuity: { spin: true, lourd: true },
