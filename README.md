@@ -55,6 +55,7 @@ Paramètres d'URL utiles : `?debug` (curseurs Leva + compteur FPS/GPU), `?tier=l
 | [docs/PERF.md](docs/PERF.md) | optimisation sans perdre le look, budgets chiffrés |
 | [docs/ASSETS-3D.md](docs/ASSETS-3D.md) | Blender headless, modèles IA (et leurs licences), compression |
 | [docs/RESSOURCES.md](docs/RESSOURCES.md) | dépôts GitHub, vidéos, outils de rétro-ingénierie |
+| [docs/BACKEND.md](docs/BACKEND.md) | Vercel (hébergement, previews) et Supabase (base de données, RLS, migrations) |
 | [docs/SECURITE-NPM.md](docs/SECURITE-NPM.md) | se protéger des paquets piégés |
 | [AGENTS.md](AGENTS.md) | consignes pour Claude Code, Codex, Cursor… |
 

@@ -23,6 +23,12 @@ Projet de la Nuit de l'Info 2026 : une équipe de 9 étudiants, une nuit, un sit
 - **Respecter la pause** : `useQuality((s) => s.paused)` arrête toute animation continue ; `prefersReducedMotion` est respecté (GSAP : `gsap.matchMedia()`).
 - Chaque piste travaille dans `src/features/<piste>/`. Ne modifier `src/components/`, `src/lib/` ou `App.tsx` que si la tâche le demande.
 
+## Base de données (détails dans docs/BACKEND.md)
+
+- Supabase, via `src/lib/supabase.ts` (qui vaut `null` si les variables manquent : gérer ce cas). Ne l'importer que dans les fonctionnalités qui en ont besoin.
+- Tout changement de schéma passe par un fichier dans `supabase/migrations/`, avec la table **et** ses politiques RLS. Jamais de changement à la main dans le tableau de bord, jamais de `supabase db push` sans l'intégrateur.
+- Seules la clé `publishable` et l'URL vont dans le front. Une clé secrète (`sb_secret_…`, clé d'API d'IA) ne va que dans une fonction serveur, jamais dans `.env` ni dans le dépôt.
+
 ## Performance (détails dans docs/PERF.md)
 
 - Zéro allocation dans `useFrame` ; jamais de `setState` à chaque image ; muter des refs.

@@ -1,9 +1,9 @@
 node_modules/
 dist/
 *.local
-.env
-.env.*
-!.env.example
+# .env est commité : valeurs PUBLIQUES uniquement (préfixe VITE_). Les secrets vont dans .env.local.
+.env.local
+.env.*.local
 .DS_Store
 Thumbs.db
 .vscode/*
@@ -16,3 +16,5 @@ Thumbs.db
 # Fichiers de travail Blender (le .blend source peut être commité s'il est léger, < 20 Mo)
 *.blend1
 *.blend@
+
+.vercel

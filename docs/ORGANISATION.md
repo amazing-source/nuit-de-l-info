@@ -1,11 +1,19 @@
 # Organisation de la nuit (9 personnes)
 
-## Ce qu'on sait déjà (site officiel, lu le 3 décembre)
+## Les règles officielles (nuitdelinfo.com, lues le 3 décembre)
 
-- Début **16 h 39**, fin **8 h 01**. Le sujet national est révélé au coucher du soleil, en plénière, sur tous les sites en même temps.
-- L'inscription aux défis et le dépôt des livrables ouvrent à 16 h 39. **5 défis maximum** par équipe, à choisir dans un délai fixé par les organisateurs : surveiller l'annonce.
-- Le projet doit **obligatoirement** être un site ou une application web, hébergé et accessible à distance.
-- Chaque défi a son propre jury et ses propres règles de rendu (documents, format) : lire chaque fiche choisie en entier.
+Il n'existe pas de « règlement » unique : les règles sont dans la section « Règles du jeu » de l'accueil, la FAQ et les fiches des défis.
+
+- Début **16 h 39**, fin **8 h 01** : « au lever du Soleil, les développements sont figés ». Le sujet national est révélé au coucher du soleil, en plénière, sur tous les sites en même temps.
+- Le projet « doit obligatoirement se présenter sous la forme d'un site/application web, site qui sera visité par le jury ». Il doit être « déposé sur le site pérenne », et tout outil spécifique doit être « accessible à distance ». Pour nous : la production Vercel (`main`) **et** la base Supabase doivent rester en ligne au moins une semaine après la nuit.
+- Les jurys jugent le vendredi matin, « pendant que les étudiants dorment », et ont **une semaine** pour rendre leurs résultats.
+- L'inscription aux défis et le dépôt des rendus ouvrent à 16 h 39, sur la plateforme officielle (espace d'équipe, connexion requise). **5 défis maximum**, à choisir « avant une heure impartie » qui n'est pas publiée : la surveiller dès 16 h 39.
+- « Un défi n'est pas un développement qui remplace le sujet principal » : chaque défi s'intègre au projet national.
+- Chaque défi est jugé « selon ses propres modalités » (type de rendu, documents, logiciels) : lire **toute** la partie « Éléments attendus » de chaque défi choisi, visible seulement à partir de 16 h 39.
+- Indiquer les coordonnées de l'équipe (nom, e-mail, adresse) au dépôt, sinon pas de lot.
+- Équipe : au moins 2 personnes, plafond fixé par chaque site (2 à 99 pour le site MIAGE de Nanterre). Travail sur un site ouvert par un campus, jamais depuis chez soi.
+- Outils de développement libres. Aucune règle nationale publique sur le code préparé à l'avance, la licence ou l'IA. En revanche, une fiche de défi renvoie aux « règles officielles de l'édition 2026 » sur l'IA : elles seront sans doute données ce soir, à lire avant de coder.
+- Pièges vus dans les fiches de défis 2026 : « Re-bienvenue au PHP » interdit le JavaScript ; « Conforme by design » pénalise un site qui annonce « aucun cookie » mais charge une police Google ou une vidéo YouTube (notre starter n'en charge aucune) ; « curl-moi ça » exige une réponse différente selon le client, donc pas d'hébergement purement statique (il faudrait une fonction Vercel, voir docs/BACKEND.md).
 - 33 défis en 2026. Deux nous intéressent déjà :
   - **Capgemini, « Casse-site »** : un casse-briques où les briques peuvent être le site lui-même. « Une seule règle : nous voulons casser quelque chose. » Jugé sur l'originalité, l'exécution, les mécaniques et le fun, avec une présentation de 5 minutes devant au moins 2 examinateurs.
   - **Decathlon Digital, « Description Produit Caméléon »** : une fiche produit dont l'interface, le ton et les fonctions s'adaptent au produit (d'une paire de chaussettes à un vélo gravel Van Rysel). JSON de départ fourni (dépôt `Weamix/nuit_info_2026_decathlon_smart_description`), à intégrer « de la manière la plus naturelle possible » au sujet national. « Faites-nous rêver ! »

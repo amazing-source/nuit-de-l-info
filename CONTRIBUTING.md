@@ -16,7 +16,7 @@ Objectif : personne n'attend personne, et `main` ne casse jamais. À 4 h du mati
    git push -u origin casse-site/raquette
    gh pr create --fill --draft
    ```
-   Chaque PR obtient sa preview Vercel (une fois le projet branché) : c'est elle qu'on montre, pas une capture.
+   Chaque PR obtient sa preview Vercel (le lien apparaît dans la PR) : c'est elle qu'on montre, pas une capture.
 5. **Fusionner** quand la CI est verte : bouton « Squash and merge ». La branche est supprimée automatiquement.
 
 ## Ce que le dépôt impose
@@ -42,13 +42,13 @@ Objectif : personne n'attend personne, et `main` ne casse jamais. À 4 h du mati
 ## Jamais
 
 - `git push --force` sur une branche partagée, `git reset --hard` sur du travail non poussé.
-- Commiter un secret (clé d'API, mot de passe, `.env`). Les clés vont dans les variables d'environnement de Vercel, jamais dans le code : ce dépôt est **public**.
+- Commiter un secret (clé d'API privée, mot de passe, `.env.local`). Le `.env` commité ne contient que des valeurs publiques ; les secrets vont dans les variables d'environnement de Vercel, jamais dans le code : ce dépôt est **public**.
 - Ajouter une dépendance sans suivre docs/SECURITE-NPM.md.
 - Fusionner une PR rouge « parce que c'est urgent ». Si la CI bloque à 7 h, prévenir l'intégrateur.
 
 ## Déployer
 
-- **Vercel** (recommandé) : le propriétaire du dépôt importe le dépôt sur vercel.com (framework détecté : Vite). Ensuite, chaque PR a sa preview et chaque fusion dans `main` met en production.
+- **Vercel** (en place) : chaque PR a sa preview publique, chaque fusion dans `main` met en production en une minute environ. Rien à faire de plus. Détails et base de données : [docs/BACKEND.md](docs/BACKEND.md).
 - **GitHub Pages** (secours, sans compte externe) : Settings → Pages → Source « GitHub Actions », puis ajouter un workflow de déploiement avec `BASE_PATH=/nuit-de-l-info/` dans l'étape de build.
 
 ## Avec une IA (Claude Code, Codex, Cursor…)

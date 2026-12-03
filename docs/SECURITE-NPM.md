@@ -16,7 +16,7 @@
 | `npm ci` | README, CI | installe exactement le lockfile, sans rien résoudre de nouveau |
 | Dependency review | `.github/workflows/ci.yml` | une PR qui ajoute un paquet vulnérable ou signalé malveillant échoue |
 | GitHub Actions figées par SHA | `.github/workflows/ci.yml` | un tag d'action peut être déplacé par un attaquant, pas un commit |
-| Signatures vérifiées | `npm audit signatures` | au 3 décembre : 323 paquets avec signature du registre valide, 59 avec attestation de provenance |
+| Signatures vérifiées | `npm audit signatures` | au 3 décembre : 358 paquets avec signature du registre valide, 81 avec attestation de provenance (après ajout de `@supabase/supabase-js`) |
 
 Aucune dépendance actuelle n'a de script `preinstall`/`install`/`postinstall` actif : `ignore-scripts` ne casse rien. Si un jour un paquet en a vraiment besoin, on en discute avant.
 
