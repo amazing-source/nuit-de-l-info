@@ -1,18 +1,17 @@
-import { useMemo, useRef, type ComponentType } from 'react'
+import { useMemo, type ComponentType } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, BoxGeometry, Color, CylinderGeometry, MeshBasicMaterial, ShaderMaterial, SphereGeometry, type Group } from 'three'
+import { AdditiveBlending, Color, MeshBasicMaterial, ShaderMaterial, SphereGeometry } from 'three'
 import type { SculptureKey } from '../data/pieces'
 import { SIGNAL, type SculptureProps } from './commun'
 import Maquette from './Maquette'
 
-// Ce que contient chaque sphère du musée. Presque toutes les pièces sont de vrais modèles 3D :
+// Ce que contient chaque sphère du musée. Toutes les pièces sont de vrais modèles 3D, sauf une :
 // faits dans Blender par un script (un fichier .glb dans public/models/), ou publiés par la NASA.
 // Ils passent par <Maquette>, qui les centre, les met à l'échelle et les fait s'effacer comme un souvenir.
 // Pour en ajouter un : poser le .glb dans public/models/, écrire une ligne ici, l'inscrire dans SCULPTURES et META.
-// Deux pièces sont encore dessinées par le code : le trou noir (un jeu de lumière) et les éoliennes.
+// L'exception est le trou noir : un jeu de lumière, dessiné par un shader.
 
 const SPHERE = new SphereGeometry(1, 18, 12)
-const BOX = new BoxGeometry(1, 1, 1)
 
 // 2008, la réserve mondiale de semences : l'entrée du Svalbard, modelée dans Blender.
 // Une maquette sur son socle de neige : on la penche vers le visiteur, et elle pivote sur elle-même.
@@ -92,51 +91,8 @@ const Relief = ({ body, live }: SculptureProps) => <Maquette url="/models/abysse
 // 2033, le grille-pain réparable : un vrai modèle, fait dans Blender (tools/blender/pieces/grille_pain.py).
 const GrillePain = ({ body }: SculptureProps) => <Maquette url="/models/grille-pain.glb" rotation={[0.18, -0.5, 0]} body={body} />
 
-// 2036, la fin du charbon : trois éoliennes, face au visiteur.
-function Eoliennes({ body, accent, live }: SculptureProps) {
-  const rotors = useRef<(Group | null)[]>([])
-  const mat = useMemo(() => new CylinderGeometry(0.012, 0.03, 1, 10), [])
-  const socle = useMemo(() => new CylinderGeometry(0.74, 0.74, 0.03, 48), [])
-  const turbines = [
-    { x: -0.4, z: 0.08, h: 1.2, speed: 1.1 },
-    { x: 0.1, z: -0.22, h: 0.95, speed: 1.5 },
-    { x: 0.46, z: 0.2, h: 0.72, speed: 2 },
-  ]
-  useFrame((_, delta) => {
-    if (!live.current) return
-    rotors.current.forEach((rotor, i) => {
-      if (rotor) rotor.rotation.z -= Math.min(delta, 0.1) * turbines[i].speed
-    })
-  })
-  return (
-    <group position-y={-0.72} rotation-y={-0.25}>
-      <mesh geometry={socle} material={body} />
-      {turbines.map(({ x, z, h }, i) => {
-        const pale = h * 0.36
-        return (
-          <group key={i} position={[x, 0, z]}>
-            <mesh geometry={mat} material={body} scale={[1, h, 1]} position-y={h / 2} />
-            <mesh geometry={BOX} material={body} scale={[0.05, 0.05, 0.12]} position={[0, h, 0.02]} />
-            <group
-              ref={(el) => {
-                rotors.current[i] = el
-              }}
-              position={[0, h, 0.09]}
-              rotation-z={i * 0.7}
-            >
-              <mesh geometry={SPHERE} material={accent} scale={0.03} />
-              {[0, 1, 2].map((k) => (
-                <group key={k} rotation-z={(k * Math.PI * 2) / 3}>
-                  <mesh geometry={BOX} material={body} scale={[0.034, pale, 0.008]} position-y={pale / 2} />
-                </group>
-              ))}
-            </group>
-          </group>
-        )
-      })}
-    </group>
-  )
-}
+// 2036, la fin du charbon : la centrale éteinte, ses éoliennes et ses panneaux solaires, modelés dans Blender.
+const Eoliennes = ({ body, live }: SculptureProps) => <Maquette url="/models/charbon.glb" body={body} incline={0.36} tourne={0.15} live={live} />
 
 // 2040, le ciel est réparé : la Terre vue du pôle Sud, sa couche d'ozone et le trou refermé par une pièce cousue, modelés dans Blender.
 const Ozone = ({ body }: SculptureProps) => <Maquette url="/models/ozone.glb" rotation={[0, 0, 0]} body={body} />
@@ -149,8 +105,8 @@ const Plastique = ({ body }: SculptureProps) => <Maquette url="/models/plastique
 
 // 2021 et 2022 : de vraies maquettes, publiées par la NASA (github.com/nasa/NASA-3D-Resources).
 const Ingenuity = () => <Maquette url="/models/ingenuity.glb" />
-// Penché vers le visiteur : on voit le miroir doré au-dessus du pare-soleil.
-const Webb = () => <Maquette url="/models/webb.glb" rotation={[0.45, 0, 0]} />
+// Vu d'en haut, il pivote sur lui-même : on voit toujours le miroir doré posé sur le pare-soleil, jamais le dessous.
+const Webb = ({ live }: SculptureProps) => <Maquette url="/models/webb.glb" incline={0.8} tourne={0.2} live={live} />
 
 export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   graines: Graines,
@@ -177,11 +133,11 @@ export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   plastique: { spin: true, lourd: true },
   trouNoir: { spin: false },
   ingenuity: { spin: true, lourd: true },
-  webb: { spin: true, lourd: true },
+  webb: { spin: false, lourd: true },
   fusion: { spin: true, lourd: true },
   relief: { spin: false, lourd: true },
   grillePain: { spin: true, lourd: true },
-  eoliennes: { spin: false },
+  eoliennes: { spin: false, lourd: true },
   ozone: { spin: false, lourd: true },
   neurones: { spin: true, lourd: true },
 }

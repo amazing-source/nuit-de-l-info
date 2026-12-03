@@ -8,6 +8,7 @@ import {
   Color,
   CylinderGeometry,
   DoubleSide,
+  IcosahedronGeometry,
   MathUtils,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -16,6 +17,7 @@ import {
   SphereGeometry,
   TorusGeometry,
   type Group,
+  type Mesh,
   type Vector3,
 } from 'three'
 import { useQuality } from '../../../lib/quality'
@@ -134,14 +136,19 @@ export default function Exhibit({
 
   const Sculpture = SCULPTURES[piece.sculpture]
   const { spin, lourd } = META[piece.sculpture]
-  // Une vraie maquette est un fichier à télécharger : on attend que le visiteur approche.
+  // Une vraie maquette est un fichier à télécharger, et des dizaines de milliers de triangles à dessiner :
+  // elle n'est montée qu'à l'approche du visiteur, et retirée quand il s'est éloigné (le fichier reste en mémoire).
   const [charge, setCharge] = useState(!lourd)
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1)
     // Seules les pièces proches du regard s'animent.
     live.current = Math.abs(index - gallery.focus) < 1.6 && !useQuality.getState().paused
-    if (!charge && Math.abs(index - gallery.focus) < 2.4) setCharge(true)
+    if (lourd) {
+      const ecart = Math.abs(index - gallery.focus)
+      if (!charge && ecart < 2.4) setCharge(true)
+      else if (charge && ecart > 3.4) setCharge(false)
+    }
 
     const a = anim.current
     let cible = 1
@@ -203,12 +210,29 @@ export default function Exhibit({
       {tier !== 'low' && <mesh geometry={FAISCEAU} material={m.faisceau} position-y={0.95 + 2.2} />}
       <group ref={flotte} position-y={SCULPT_Y} scale={0.62}>
         {/* Le temps qu'une maquette arrive, la sphère reste vide : le reste de la scène ne s'arrête pas. */}
-        <Suspense fallback={null}>{charge && <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />}</Suspense>
+        <Suspense fallback={<Attente />}>{charge && <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />}</Suspense>
       </group>
       <mesh geometry={VERRE} material={m.verre} position-y={SCULPT_Y} />
       {souvenir && tier !== 'low' && <Poussiere key={tier} count={tier === 'high' ? 520 : 240} anim={anim} />}
     </group>
   )
+}
+
+// Pendant qu'une maquette se télécharge : un petit polyèdre en fil de fer tourne dans la sphère,
+// pour qu'elle ne paraisse pas vide.
+const ATTENTE = new IcosahedronGeometry(0.34, 1)
+const attenteMaterial = new MeshBasicMaterial({ color: PAPER, wireframe: true, transparent: true, opacity: 0.35, toneMapped: false })
+
+function Attente() {
+  const ref = useRef<Mesh>(null)
+  useFrame((state, delta) => {
+    if (!ref.current) return
+    ref.current.rotation.y += Math.min(delta, 0.1) * 0.9
+    ref.current.rotation.x += Math.min(delta, 0.1) * 0.4
+    // En rendu à la demande, il faut redemander une image tant que le téléchargement dure.
+    state.invalidate()
+  })
+  return <mesh ref={ref} geometry={ATTENTE} material={attenteMaterial} />
 }
 
 // La poussière d'un souvenir qui s'efface : plus la netteté baisse, plus elle s'échappe.
