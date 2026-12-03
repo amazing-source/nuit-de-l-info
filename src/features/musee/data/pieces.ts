@@ -46,6 +46,7 @@ export type SculptureKey =
   | 'artemis'
   | 'notreDame'
   | 'nuitInfo'
+  | 'exosquelette'
 
 export type Source = { label: string; url: string }
 
@@ -364,6 +365,31 @@ export const PIECES: Piece[] = [
       { titre: '19 h 50', texte: "C'est l'heure à laquelle la flèche est tombée, le soir de l'incendie." },
       { titre: 'Cinq ans', texte: "Du 15 avril 2019 au 7 décembre 2024 : la durée du chantier, jour de la réouverture compris." },
       { titre: 'Un hasard heureux', texte: "Le relevé n'avait pas été fait pour reconstruire, mais pour comprendre comment les bâtisseurs du Moyen Âge travaillaient." },
+    ],
+  },
+  {
+    id: 'exosquelette',
+    kind: 'archive',
+    year: 2024,
+    theme: 'vivant',
+    famille: 'equipe',
+    sculpture: 'exosquelette',
+    title: 'La flamme portée debout',
+    cartel:
+      "Le 23 juillet 2024, Kevin Piette, paraplégique depuis onze ans, porte la flamme olympique en marchant, grâce à un exosquelette conçu à Paris.",
+    story:
+      "L'appareil tient l'équilibre tout seul : pas de béquilles, les mains restent libres pour porter la flamme. Il vient d'une entreprise née à Paris en 2012. Ce jour-là, ce n'est pas un exploit sportif que l'on regarde. C'est un homme qui marche.",
+    who: "Kevin Piette et l'entreprise Wandercraft",
+    source: { label: 'The Robot Report', url: 'https://www.therobotreport.com/wandercraft-exoskeleton-used-olympic-torch-relay/' },
+    faits: [
+      { titre: "Pilote d'essai", texte: "C'est le métier de Kevin Piette : il teste les exosquelettes avant tout le monde." },
+      {
+        titre: '12 moteurs',
+        texte: "Le modèle des hôpitaux en compte douze, et pèse 68 kilos. Il se porte lui-même : la personne ne sent pas ce poids.",
+        source: { label: 'Wikipédia, Wandercraft', url: 'https://fr.wikipedia.org/wiki/Wandercraft' },
+      },
+      { titre: 'Un prototype', texte: "L'exosquelette de ce jour-là n'était pas encore en vente : c'était la version pensée pour la vie de tous les jours." },
+      { titre: 'Février 2024', texte: "Quelques mois plus tôt, le modèle des centres de rééducation avait été autorisé aux États-Unis." },
     ],
   },
   {

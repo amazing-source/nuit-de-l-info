@@ -134,6 +134,9 @@ const NotreDame = ({ body, live }: SculptureProps) => <Maquette url="/models/not
 // 2007 : modelé dans Blender (public/models/nuit-info.glb).
 const NuitInfo = ({ body, live }: SculptureProps) => <Maquette url="/models/nuit-info.glb" body={body} incline={0.34} tourne={0.16} live={live} />
 
+// 2024 : modelé dans Blender (public/models/exosquelette.glb).
+const Exosquelette = ({ body, live }: SculptureProps) => <Maquette url="/models/exosquelette.glb" body={body} incline={0.12} tourne={0.16} live={live} />
+
 export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   graines: Graines,
   helice: Helice,
@@ -155,6 +158,7 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   artemis: Artemis,
   notreDame: NotreDame,
   nuitInfo: NuitInfo,
+  exosquelette: Exosquelette,
 }
 
 // spin : la sculpture tourne sur elle-même. Sinon, elle garde sa face tournée vers le visiteur.
@@ -180,4 +184,5 @@ export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   artemis: { spin: false, lourd: true },
   notreDame: { spin: false, lourd: true },
   nuitInfo: { spin: false, lourd: true },
+  exosquelette: { spin: false, lourd: true },
 }
