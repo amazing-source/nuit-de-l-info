@@ -36,12 +36,19 @@ export default function Maquette({ url, rotation = [0, 0, 0], body, incline = 0,
       matiere.roughness = Math.max(matiere.roughness, 0.35)
       matiere.envMapIntensity = 2.2
     }
-    // Le modèle remplit presque la sphère de verre (rayon 1,29 à cette échelle) : sa plus grande dimension
-    // pour un objet allongé, sa diagonale pour un objet trapu, dont les coins dépasseraient sinon.
-    const boite = new Box3().setFromObject(scene)
-    const taille = boite.getSize(new Vector3())
-    const echelle = Math.min(2.3 / Math.max(taille.x, taille.y, taille.z), 1.27 / (taille.length() / 2))
-    return { echelle, centre: boite.getCenter(new Vector3()), matieres: [...matieres] }
+    // Le modèle remplit la sphère de verre (rayon 1,29 à cette échelle) sans la toucher :
+    // on mesure son point le plus éloigné du centre, sommet par sommet. C'est fait une fois, au chargement.
+    const centre = new Box3().setFromObject(scene).getCenter(new Vector3())
+    const sommet = new Vector3()
+    let rayon = 0
+    scene.traverse((objet) => {
+      const positions = (objet as Mesh).geometry?.getAttribute('position')
+      if (!positions) return
+      for (let i = 0; i < positions.count; i++) {
+        rayon = Math.max(rayon, sommet.fromBufferAttribute(positions, i).applyMatrix4(objet.matrixWorld).distanceToSquared(centre))
+      }
+    })
+    return { echelle: 1.22 / Math.sqrt(rayon || 1), centre, matieres: [...matieres] }
   }, [scene])
 
   // Un souvenir du futur se troue grain par grain quand sa netteté baisse (voir Exhibit).
