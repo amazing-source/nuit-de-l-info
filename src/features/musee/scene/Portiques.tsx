@@ -1,68 +1,22 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { BoxGeometry, Color, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, type InstancedMesh } from 'three'
+import { BoxGeometry, Color, Matrix4, MeshBasicMaterial, PlaneGeometry, Vector3, type InstancedMesh } from 'three'
 import { useQuality } from '../../../lib/quality'
-import { ANNEES, DEBUT, FIN, MAINTENANT, SOUVENIRS, stationDe, STOPS } from '../data/stops'
+import { MAINTENANT, SOUVENIRS } from '../data/stops'
+import { construirePortiques, DEMI, HAUTEUR, type Portique } from '../portiques'
 import { useVisit, type Etat } from '../state'
 import { trajet } from '../trajet'
-import { distanceDe, DISTANCES, droiteA, poseA } from '../voie'
-import { ecrire, PAPER, prng, SIGNAL } from './commun'
+import { ecrire, PAPER, SIGNAL } from './commun'
 
 // Les portiques : un par année, de 2006 à 2046. L'embarcation les traverse un à un, on sent le temps défiler.
 // Ceux des stations sont plus lumineux. Après 2026, il leur manque des morceaux : le futur s'efface.
 // Quand un souvenir est ancré, son portique s'allume en orange.
 
 const HAUT = new Vector3(0, 1, 0)
-const DEMI = 2.3
-const HAUTEUR = 3.5
-// Chaque portique est un peu avant son année : à une station, l'embarcation s'arrête juste après l'avoir passé.
-const RECUL = 1.8
 const BARRE = new BoxGeometry()
 const PANNEAU = new PlaneGeometry()
 const PAPER_C = new Color(PAPER)
 const SIGNAL_C = new Color(SIGNAL)
-
-type Portique = {
-  annee: number
-  position: Vector3
-  cap: Quaternion
-  droite: Vector3
-  majeur: boolean
-  eclat: number
-  // Montant gauche, montant droit, traverse : présents ou non.
-  morceaux: boolean[]
-}
-
-function construire(): Portique[] {
-  const random = prng(DEBUT)
-  const direction = new Vector3()
-  const cible = new Vector3()
-  const base = new Matrix4()
-  const portiques: Portique[] = []
-  for (let annee = DEBUT; annee <= FIN; annee++) {
-    const position = new Vector3()
-    const droite = new Vector3()
-    const d = Math.max(0, distanceDe(stationDe(annee)) - RECUL)
-    poseA(d, position, direction)
-    droiteA(d, droite)
-    base.lookAt(position, cible.copy(position).add(direction), HAUT)
-    const majeur = ANNEES.includes(annee)
-    const oubli = Math.max(0, (annee - MAINTENANT) / (FIN - MAINTENANT))
-    const morceaux = [0, 1, 2].map(() => majeur || random() > 0.6 * oubli)
-    // Juste après une station, le montant de droite passerait entre le visiteur et la pièce : on l'enlève.
-    if (STOPS.some((stop, k) => stop.kind === 'piece' && d > DISTANCES[k] - 0.5 && d < DISTANCES[k] + 5)) morceaux[1] = false
-    portiques.push({
-      annee,
-      position,
-      cap: new Quaternion().setFromRotationMatrix(base),
-      droite,
-      majeur,
-      eclat: (majeur ? 0.8 : 0.3) * (1 - 0.55 * oubli),
-      morceaux,
-    })
-  }
-  return portiques
-}
 
 // La couleur d'un portique : orange pour le présent et pour un souvenir ancré, éteint pour un souvenir effacé.
 function couleurDe(portique: Portique, etat: Etat | undefined, sortie: Color) {
@@ -78,7 +32,7 @@ export default function Portiques() {
   const ref = useRef<InstancedMesh>(null)
 
   const { portiques, barres, panneaux } = useMemo(() => {
-    const portiques = construire()
+    const portiques = construirePortiques()
     // Chaque barre lumineuse : à quel portique elle appartient, et où elle est posée.
     const barres: { portique: number; matrice: Matrix4 }[] = []
     const montant = new Vector3(0.05, HAUTEUR, 0.05)

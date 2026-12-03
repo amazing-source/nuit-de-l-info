@@ -1,0 +1,191 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { fauxNavigateur } from '../../../test/navigateur'
+
+// Le musée est « HTML d'abord » : tout son contenu doit se trouver dans la page, sans 3D et sans JavaScript.
+// Ces tests rendent chaque partie de la page en HTML, comme le ferait un serveur, et lisent ce qu'un visiteur y trouverait.
+
+// La scène 3D a besoin de WebGL : ici, on ne s'intéresse qu'à la page.
+vi.mock('../scene/Galerie3D', () => ({ default: () => null }))
+
+async function charger(search = '') {
+  fauxNavigateur({ search })
+  const [stops, pieces] = await Promise.all([import('../data/stops'), import('../data/pieces')])
+  return { ...stops, ...pieces }
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+// Le texte d'un HTML, sans les balises : ce qu'on lirait à l'écran.
+const texte = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ')
+const compter = (html: string, motif: RegExp) => (html.match(motif) ?? []).length
+
+describe('le cartel d’une archive', () => {
+  it('donne l’année, le titre, la famille et la source', async () => {
+    const { STOPS, FAMILLES } = await charger()
+    const { default: Cartel } = await import('./Cartel')
+    const stop = STOPS[1]
+    if (stop.kind !== 'piece' || stop.piece.kind !== 'archive') throw new Error('la première pièce doit être une archive')
+    const html = renderToStaticMarkup(<Cartel stop={stop} index={1} numero={1} />)
+    const lu = texte(html)
+    expect(lu).toContain(String(stop.piece.year))
+    expect(lu).toContain('Archive, réel')
+    expect(lu).toContain(FAMILLES[stop.piece.famille])
+    expect(html).toContain(`href="${stop.piece.source.url}"`)
+    expect(lu).toContain(stop.piece.who)
+  })
+
+  it('ne propose pas d’ancrer ce qui est déjà arrivé', async () => {
+    const { STOPS } = await charger()
+    const { default: Cartel } = await import('./Cartel')
+    const stop = STOPS[1]
+    if (stop.kind !== 'piece') throw new Error('pièce attendue')
+    const html = renderToStaticMarkup(<Cartel stop={stop} index={1} numero={1} />)
+    expect(texte(html)).not.toContain('Ancrer ce souvenir')
+    expect(html).not.toContain('role="meter"')
+  })
+
+  it('mène à la station d’avant et à celle d’après', async () => {
+    const { STOPS } = await charger()
+    const { default: Cartel } = await import('./Cartel')
+    const stop = STOPS[2]
+    if (stop.kind !== 'piece') throw new Error('pièce attendue')
+    const lu = texte(renderToStaticMarkup(<Cartel stop={stop} index={2} numero={2} />))
+    const [avant, apres] = [STOPS[1], STOPS[3]]
+    if (avant.kind !== 'piece' || apres.kind !== 'piece') throw new Error('pièces attendues')
+    expect(lu).toContain(`Précédent : ${avant.piece.year}`)
+    expect(lu).toContain(`Suivant : ${apres.piece.year}`)
+  })
+})
+
+describe('le cartel d’un souvenir du futur', () => {
+  it('dit qu’il est imaginé, montre le fait réel dont il part, et propose de l’ancrer', async () => {
+    const { STOPS, PRESENT } = await charger()
+    const { default: Cartel } = await import('./Cartel')
+    const stop = STOPS[PRESENT + 1]
+    if (stop.kind !== 'piece' || stop.piece.kind !== 'souvenir') throw new Error('le premier arrêt du futur doit être un souvenir')
+    const html = renderToStaticMarkup(<Cartel stop={stop} index={PRESENT + 1} numero={PRESENT} />)
+    const lu = texte(html)
+    expect(lu).toContain('Souvenir du futur')
+    expect(lu).toContain('imaginé')
+    expect(lu).toContain('Déjà réel en 2026')
+    expect(html).toContain(`href="${stop.piece.seed.source.url}"`)
+    expect(lu).toContain('Ancrer ce souvenir')
+    // Au début de la visite, le souvenir est intact.
+    expect(html).toContain('aria-valuenow="100"')
+    expect(html).toContain('data-etat="fragile"')
+  })
+})
+
+describe('le présent et la sortie', () => {
+  it('annonce au présent que les souvenirs s’effacent, et permet de couper le chrono avant', async () => {
+    await charger()
+    const { default: Present } = await import('./Present')
+    const html = renderToStaticMarkup(<Present />)
+    const lu = texte(html)
+    expect(lu).toContain('Vous êtes ici')
+    expect(lu).toContain('2026')
+    expect(lu).toContain("s'effacent pendant votre visite")
+    expect(html).toMatch(/aria-pressed="false"[^>]*>\s*Visiter sans chrono/)
+  })
+
+  it('liste à la sortie chaque souvenir du futur avec son état', async () => {
+    const { SOUVENIRS } = await charger()
+    const { default: Sortie } = await import('./Sortie')
+    const html = renderToStaticMarkup(<Sortie />)
+    const lu = texte(html)
+    expect(lu).toContain('Ce que vous rapportez')
+    expect(lu).toContain("Vous n'avez encore ancré aucun souvenir")
+    expect(compter(html, /encore fragile/g)).toBe(SOUVENIRS.length)
+    expect(compter(html, /Retourner l(&#x27;|')ancrer/g)).toBe(SOUVENIRS.length)
+    expect(lu).toContain('Imprimer ma feuille de route')
+    expect(lu).toContain('Recommencer la visite')
+    // Ce que le site envoie est dit en toutes lettres.
+    expect(lu).toContain('ne dépose aucun cookie')
+  })
+})
+
+describe('la barre et la frise', () => {
+  it('donne un point par station, avec un nom lisible par un lecteur d’écran', async () => {
+    const { STOPS, ANNEES } = await charger()
+    const { default: Barre } = await import('./Barre')
+    const html = renderToStaticMarkup(<Barre />)
+    expect(html).toContain('aria-label="Frise du temps : aller à une station"')
+    expect(compter(html, /class="frise-arret"/g)).toBe(STOPS.length)
+    // L'embarcation part de l'entrée.
+    expect(compter(html, /aria-current="step"/g)).toBe(1)
+    expect(html).toMatch(/aria-current="step"[^>]*title="L(&#x27;|')entrée du musée"|title="L(&#x27;|')entrée du musée"[^>]*aria-current="step"/)
+    expect(html).toContain(`${ANNEES[1]} : `)
+    expect(html).toContain('data-genre="present"')
+    expect(compter(html, /data-genre="souvenir"/g)).toBe(5)
+  })
+
+  it('garde le plan, le son et la pause toujours à portée', async () => {
+    await charger()
+    const { default: Barre } = await import('./Barre')
+    const html = renderToStaticMarkup(<Barre />)
+    const lu = texte(html)
+    expect(lu).toContain('Plan')
+    expect(html).toContain('aria-label="Couper le son"')
+    expect(html).toContain('aria-label="Mettre en pause les animations et le temps"')
+  })
+})
+
+describe('le plan du musée', () => {
+  it('liste toutes les stations et les réglages', async () => {
+    const { STOPS, PIECES } = await charger()
+    const { default: Plan } = await import('./Plan')
+    const html = renderToStaticMarkup(<Plan />)
+    const lu = texte(html)
+    for (const piece of PIECES) expect(lu).toContain(String(piece.year))
+    expect(lu).toContain('Exposition permanente')
+    expect(lu).toContain('Exposition éphémère')
+    expect(lu).toContain('Visite guidée')
+    expect(html).toContain('href="?texte"')
+    expect(compter(html, /<li/g)).toBeGreaterThanOrEqual(STOPS.length)
+  })
+})
+
+describe('l’entrée', () => {
+  it('reprend le sujet : un prompt, une obscure IA, et un moyen d’entrer sans rien saisir', async () => {
+    await charger()
+    const { default: Seuil } = await import('./Seuil')
+    const html = renderToStaticMarkup(<Seuil />)
+    const lu = texte(html)
+    expect(lu).toContain("Le musée des réussites de l'Humanité")
+    expect(lu).toContain('obscure IA')
+    expect(html).toContain('<form')
+    expect(html).toContain('<input')
+    expect(lu).toContain('Partir')
+    expect(lu).toContain('entrez directement')
+  })
+})
+
+describe('la page entière', () => {
+  it('en version texte, contient toutes les stations sur une seule page, sans toile 3D', async () => {
+    const { STOPS } = await charger('?texte')
+    const { default: Musee } = await import('../Musee')
+    const html = renderToStaticMarkup(<Musee />)
+    const lu = texte(html)
+    expect(lu).toContain('version texte')
+    // Toutes les stations sauf l'entrée, remplacée par le titre de la page.
+    expect(compter(html, /<section/g)).toBe(STOPS.length - 1)
+    expect(html).not.toContain('<canvas')
+    expect(lu).toContain('Visite à bord')
+    for (const stop of STOPS) if (stop.kind === 'piece') expect(lu).toContain(stop.piece.who)
+  })
+
+  it('en visite à bord, montre l’entrée, la barre, le plan et une zone d’annonces', async () => {
+    await charger()
+    const { default: Musee } = await import('../Musee')
+    const html = renderToStaticMarkup(<Musee />)
+    const lu = texte(html)
+    expect(compter(html, /<section/g)).toBeGreaterThanOrEqual(1)
+    expect(html).toContain('data-genre="seuil"')
+    expect(lu).toContain('Partir')
+    expect(html).toContain('<dialog')
+    expect(html).toContain('aria-live="polite"')
+    // La toile 3D n'est qu'un décor : cachée aux lecteurs d'écran.
+    expect(html).toMatch(/<div aria-hidden="true" class="fixed inset-0 z-0/)
+  })
+})
