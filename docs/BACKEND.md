@@ -93,5 +93,5 @@ Et toujours limiter ce que la fonction accepte (taille, fréquence), sinon n'imp
 
 ## Limites de l'offre gratuite
 
-- Supabase : 500 Mo de base, 1 Go de stockage, 2 Go de bande passante, 200 connexions temps réel simultanées. Largement assez pour la nuit et la démo au jury. Le projet se met en pause après 7 jours sans activité.
+- Supabase : 500 Mo de base, 1 Go de stockage, 2 Go de bande passante, 200 connexions temps réel simultanées. Largement assez pour la nuit et la démo au jury. Le projet se met en pause après 7 jours sans activité : or les jurys ont une semaine pour juger. Après la nuit, vérifier une fois par jour qu'il est actif (tableau de bord Supabase) et le relancer si besoin, sinon les fonctionnalités en ligne cassent pendant la notation.
 - Vercel Hobby : usage non commercial (un hackathon étudiant convient), 100 Go de bande passante par mois.

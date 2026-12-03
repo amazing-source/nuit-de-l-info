@@ -19,6 +19,24 @@ Il n'existe pas de « règlement » unique : les règles sont dans la section «
   - **Decathlon Digital, « Description Produit Caméléon »** : une fiche produit dont l'interface, le ton et les fonctions s'adaptent au produit (d'une paire de chaussettes à un vélo gravel Van Rysel). JSON de départ fourni (dépôt `Weamix/nuit_info_2026_decathlon_smart_description`), à intégrer « de la manière la plus naturelle possible » au sujet national. « Faites-nous rêver ! »
 - Autres défis compatibles avec notre stack, à lire à 16 h 39 : accessibilité (CGI, « All in sur l'expérience utilisateur »), éco-conception (« Débranchez le serveur ! », « GreenSkill », « EROOM »), design (« Des designs pro dans votre appli »).
 
+## Ce que les éditions précédentes laissent prévoir
+
+Les sujets nationaux viennent d'une association, sont posés sous forme de question, et demandent une application web **ludique et pédagogique** pour le grand public :
+
+- **2025** : « Le Village Numérique Résistant : comment les établissements scolaires peuvent tenir tête aux Big Tech ? » (collectif NIRD, image du village d'Astérix). Une appli qui montre une école réduisant ses dépendances « de manière progressive, réaliste et motivante », pour élèves, profs, familles et collectivités.
+- **2024** : « Et si l'océan était un corps humain ? » (Race for Water). Contraintes : intégrable dans le site du partenaire, paysage sur grand écran **et** portrait sur téléphone via un QR code, sons fournis sur Discord.
+- **2023** : « Faire face au changement climatique : le vrai du faux ».
+
+Donc, pour ce soir : un thème social ou écologique, un public large, très probablement le téléphone, et peut-être des contraintes d'intégration ou des médias fournis. Notre starter tient déjà le mobile et le mode sobre.
+
+Ce qui a marché pour les équipes primées en 2025 :
+
+- **Un seul site** qui répond au sujet et contient chaque défi comme une page ou un easter egg (Dev'ier, 2e chez Capgemini : roman visuel, quiz, visualiseur audio, Snake caché).
+- **Le fun et l'originalité d'abord** chez Capgemini (2025 : « Visualisation Audio », jugé sur l'inventivité, le fonctionnement et le fun, 5 minutes devant 2 examinateurs, comme Casse-site ce soir).
+- **Un parcours par niveaux** chez Decathlon (2025 : posture sportive ; une équipe a fait quiz de profil, puis conseils illustrés, puis lien vers les produits).
+- **Un historique Git propre** : un jury l'a écrit, il « pourrait faire la différence entre deux projets ».
+- **Un README** qui dit où se trouve chaque défi dans le site.
+
 ## Rôles proposés (à confirmer à 17 h selon le sujet)
 
 | Rôle | Nb | Responsabilités |
@@ -62,7 +80,9 @@ Pauses : chacun prend au moins une vraie pause de 30 minutes entre 1 h et 5 h, e
 
 ## Livrables (checklist commune, complétée par la fiche de chaque défi)
 
-- [ ] URL publique qui marche sur un ordinateur inconnu et sur un téléphone
+- [ ] URL publique (production : https://nuit-de-l-info-tau.vercel.app) qui marche sur un ordinateur inconnu et sur un téléphone
+- [ ] Coordonnées de l'équipe (nom, e-mail, adresse) saisies au dépôt
+- [ ] README : où trouver chaque défi dans le site (lien direct par défi)
 - [ ] Lien du dépôt GitHub, README à jour (équipe, concept, lancement, crédits des assets)
 - [ ] Pour chaque défi : le format exact demandé (rapport, vidéo, captures, formulaire)
 - [ ] Crédits et licences des modèles, sons et images (docs/ASSETS-3D.md)

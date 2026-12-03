@@ -2,6 +2,8 @@
 
 Dépôt de l'équipe (9 personnes) pour la nuit du **jeudi 3 au vendredi 4 décembre 2026**, de 16 h 39 à 8 h 01.
 
+**En ligne : https://nuit-de-l-info-tau.vercel.app** (production = branche `main` ; chaque PR a sa propre preview).
+
 Le code de la nuit s'écrit **pendant** la nuit. Ce dépôt ne contient qu'un starter générique (outillage, qualité adaptative, démo technique) et l'organisation de l'équipe.
 
 ## Démarrer (5 minutes)
