@@ -1,76 +1,18 @@
-import { useLayoutEffect, useMemo, useRef, type ComponentType, type ReactNode } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
-import {
-  AdditiveBlending,
-  BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  CylinderGeometry,
-  MeshBasicMaterial,
-  Matrix4,
-  Quaternion,
-  ShaderMaterial,
-  SphereGeometry,
-  TorusGeometry,
-  Vector3,
-  type Group,
-  type InstancedMesh,
-  type Material,
-  type Mesh,
-} from 'three'
+import { useMemo, useRef, type ComponentType } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { AdditiveBlending, BoxGeometry, Color, CylinderGeometry, MeshBasicMaterial, ShaderMaterial, SphereGeometry, type Group } from 'three'
 import type { SculptureKey } from '../data/pieces'
-import { PAPER, prng, SIGNAL, type SculptureProps } from './commun'
+import { SIGNAL, type SculptureProps } from './commun'
 import Maquette from './Maquette'
 
-// Les sculptures du musée : des maquettes symboliques, toutes dans le même langage
-// (porcelaine claire + un accent orange), dessinées par le code. Aucun fichier à télécharger.
-// Chacune tient dans une sphère de rayon 0,8 centrée sur l'origine.
-// Pour en ajouter une : écrire un composant ici, l'inscrire dans SCULPTURES et META en bas du fichier.
-// Pour utiliser un vrai modèle 3D à la place : poser le .glb dans public/models/ et passer par <Maquette> (voir Ingenuity).
+// Ce que contient chaque sphère du musée. Presque toutes les pièces sont de vrais modèles 3D :
+// faits dans Blender par un script (un fichier .glb dans public/models/), ou publiés par la NASA.
+// Ils passent par <Maquette>, qui les centre, les met à l'échelle et les fait s'effacer comme un souvenir.
+// Pour en ajouter un : poser le .glb dans public/models/, écrire une ligne ici, l'inscrire dans SCULPTURES et META.
+// Deux pièces sont encore dessinées par le code : le trou noir (un jeu de lumière) et les éoliennes.
 
 const SPHERE = new SphereGeometry(1, 18, 12)
-const CYLINDER = new CylinderGeometry(1, 1, 1, 8)
 const BOX = new BoxGeometry(1, 1, 1)
-const UP = new Vector3(0, 1, 0)
-const IDENTITY = new Quaternion()
-
-const place = (x: number, y: number, z: number, sx: number, sy = sx, sz = sx, q = IDENTITY) =>
-  new Matrix4().compose(new Vector3(x, y, z), q, new Vector3(sx, sy, sz))
-
-// Un cylindre tendu entre deux points.
-function entre(a: Vector3, b: Vector3, radius: number) {
-  const axis = new Vector3().subVectors(b, a)
-  const length = axis.length()
-  const q = new Quaternion().setFromUnitVectors(UP, axis.normalize())
-  return new Matrix4().compose(new Vector3().addVectors(a, b).multiplyScalar(0.5), q, new Vector3(radius, length, radius))
-}
-
-// Beaucoup de copies d'une même forme en un seul appel de dessin.
-function Copies({ geometry, material, matrices }: { geometry: BufferGeometry; material: Material; matrices: Matrix4[] }) {
-  const ref = useRef<InstancedMesh>(null)
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    if (!mesh) return
-    matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
-    mesh.instanceMatrix.needsUpdate = true
-    // Si la forme ou la matière change, three recrée l'objet : il faut reposer les copies.
-  }, [matrices, geometry, material])
-  return <instancedMesh ref={ref} args={[geometry, material, matrices.length]} frustumCulled={false} />
-}
-
-// Penche une sculpture vers le visiteur et la fait tourner sur son propre axe, comme sur un présentoir incliné.
-function Incline({ tilt, speed, live, children }: { tilt: number; speed: number; live: { current: boolean }; children: ReactNode }) {
-  const ref = useRef<Group>(null)
-  useFrame((_, delta) => {
-    if (live.current && ref.current) ref.current.rotation.y += Math.min(delta, 0.1) * speed
-  })
-  return (
-    <group rotation-x={tilt}>
-      <group ref={ref}>{children}</group>
-    </group>
-  )
-}
 
 // 2008, la réserve mondiale de semences : l'entrée du Svalbard, modelée dans Blender.
 // Une maquette sur son socle de neige : on la penche vers le visiteur, et elle pivote sur elle-même.
@@ -79,74 +21,8 @@ const Graines = ({ body, live }: SculptureProps) => <Maquette url="/models/semen
 // 2012, CRISPR-Cas9 : l'ADN, la protéine qui le saisit et l'ARN guide, modelés dans Blender.
 const Helice = ({ body }: SculptureProps) => <Maquette url="/models/crispr.glb" rotation={[0, 0, 0]} body={body} />
 
-// 2015, les ondes gravitationnelles : deux astres qui tournent et font onduler l'espace-temps.
-function Ondes({ body, accent, live, fade }: SculptureProps) {
-  const dpr = useThree((s) => s.viewport.dpr)
-  const a = useRef<Mesh>(null)
-  const b = useRef<Mesh>(null)
-  const { geometry, material } = useMemo(() => {
-    const points: number[] = []
-    const side = 50
-    for (let i = 0; i < side; i++) {
-      for (let j = 0; j < side; j++) {
-        const x = (i / (side - 1) - 0.5) * 1.76
-        const z = (j / (side - 1) - 0.5) * 1.76
-        if (x * x + z * z <= 0.88 * 0.88) points.push(x, 0, z)
-      }
-    }
-    const geometry = new BufferGeometry()
-    geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3))
-    const material = new ShaderMaterial({
-      uniforms: { uTime: { value: 0 }, uSize: { value: 13 }, uFade: { value: 1 }, uColor: { value: new Color(PAPER) } },
-      transparent: true,
-      depthWrite: false,
-      vertexShader: /* glsl */ `
-        uniform float uTime;
-        uniform float uSize;
-        uniform float uFade;
-        varying float vAlpha;
-        void main() {
-          vec3 p = position;
-          float r = length(p.xz);
-          // Deux bras en spirale : la signature d'un couple d'astres qui tourne.
-          float wave = sin(17.0 * r - uTime * 3.0 + 2.0 * atan(p.z, p.x));
-          p.y += 0.075 * wave * smoothstep(0.05, 0.3, r) * (1.0 - 0.55 * r);
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          gl_Position = projectionMatrix * mv;
-          gl_PointSize = uSize * (0.75 + 0.45 * wave) / -mv.z;
-          vAlpha = (1.0 - smoothstep(0.62, 0.86, r)) * (0.55 + 0.4 * wave) * uFade;
-        }`,
-      fragmentShader: /* glsl */ `
-        uniform vec3 uColor;
-        varying float vAlpha;
-        void main() {
-          vec2 c = gl_PointCoord - 0.5;
-          float d = dot(c, c);
-          if (d > 0.25) discard;
-          gl_FragColor = vec4(uColor, vAlpha * (1.0 - smoothstep(0.05, 0.25, d)));
-          #include <colorspace_fragment>
-        }`,
-    })
-    return { geometry, material }
-  }, [])
-  useFrame((state) => {
-    material.uniforms.uFade.value = fade.current
-    material.uniforms.uSize.value = 13 * dpr
-    if (!live.current) return
-    const t = state.clock.elapsedTime
-    material.uniforms.uTime.value = t
-    const angle = -t * 1.5
-    a.current?.position.set(Math.cos(angle) * 0.1, 0.13, Math.sin(angle) * 0.1)
-    b.current?.position.set(-Math.cos(angle) * 0.1, 0.13, -Math.sin(angle) * 0.1)
-  })
-  return (
-    <group rotation-x={0.95}>
-      <points geometry={geometry} material={material} />
-      <mesh ref={a} geometry={SPHERE} material={accent} scale={0.05} position={[0.1, 0.13, 0]} />
-      <mesh ref={b} geometry={SPHERE} material={body} scale={0.04} position={[-0.1, 0.13, 0]} />
-    </group>
-  )
-}
+// 2015, les ondes gravitationnelles : deux trous noirs creusent la toile de l'espace-temps et la font onduler, modelés dans Blender.
+const Ondes = ({ body, live }: SculptureProps) => <Maquette url="/models/ondes.glb" body={body} incline={0.55} tourne={0.18} live={live} />
 
 // 2019, le trou noir M87* : un anneau de lumière, plus vif d'un côté, autour d'une ombre.
 function TrouNoir({ live, fade }: SculptureProps) {
@@ -207,72 +83,11 @@ function TrouNoir({ live, fade }: SculptureProps) {
   )
 }
 
-// 2022, l'ignition : des faisceaux laser qui convergent sur une bille de combustible.
-function Fusion({ body, accent, live }: SculptureProps) {
-  const coeur = useRef<Mesh>(null)
-  const faisceaux = useMemo(() => {
-    const out: Matrix4[] = []
-    for (const sign of [1, -1]) {
-      for (const [polar, offset] of [
-        [0.5, 0],
-        [0.85, Math.PI / 8],
-      ]) {
-        for (let k = 0; k < 8; k++) {
-          const phi = (k / 8) * Math.PI * 2 + offset
-          const dir = new Vector3(Math.sin(polar) * Math.cos(phi), sign * Math.cos(polar), Math.sin(polar) * Math.sin(phi))
-          out.push(entre(dir.clone().multiplyScalar(0.82), new Vector3(0, sign * 0.11, 0).addScaledVector(dir, 0.03), 0.006))
-        }
-      }
-    }
-    return out
-  }, [])
-  const anneau = useMemo(() => new TorusGeometry(0.1, 0.013, 8, 40), [])
-  useFrame((state) => {
-    if (!live.current || !coeur.current) return
-    // Un battement bref toutes les quelques secondes : le tir.
-    const tir = Math.pow(Math.max(0, Math.sin(state.clock.elapsedTime * 1.3)), 14)
-    coeur.current.scale.setScalar(0.06 + 0.07 * tir)
-  })
-  return (
-    <group>
-      <Copies geometry={CYLINDER} material={body} matrices={faisceaux} />
-      <mesh geometry={anneau} material={body} position-y={0.11} rotation-x={Math.PI / 2} />
-      <mesh geometry={anneau} material={body} position-y={-0.11} rotation-x={Math.PI / 2} />
-      <mesh ref={coeur} geometry={SPHERE} material={accent} scale={0.06} />
-    </group>
-  )
-}
+// 2022, l'ignition : la cible en or du National Ignition Facility, sa capsule et ses faisceaux laser, modelées dans Blender.
+const Fusion = ({ body }: SculptureProps) => <Maquette url="/models/fusion.glb" rotation={[0.12, 0, 0]} body={body} />
 
-// 2029, la carte des abysses : un relief sous-marin, avec sa dorsale et sa fosse.
-function Relief({ body, accent, live }: SculptureProps) {
-  const [claires, oranges] = useMemo(() => {
-    const side = 17
-    const cell = 1.3 / side
-    const columns: { x: number; z: number; h: number }[] = []
-    for (let i = 0; i < side; i++) {
-      for (let j = 0; j < side; j++) {
-        const x = (i - (side - 1) / 2) * cell
-        const z = (j - (side - 1) / 2) * cell
-        const dorsale = 0.34 * Math.exp(-Math.pow(x * 0.9 + z * 0.45, 2) / 0.03)
-        const fosse = 0.2 * Math.exp(-Math.pow(x - 0.42 + z * 0.2, 2) / 0.012)
-        const houle = 0.2 + 0.1 * Math.sin(x * 4.1 + 1.3) * Math.cos(z * 3.3) + 0.06 * Math.sin((x + z) * 7)
-        columns.push({ x, z, h: Math.min(0.75, Math.max(0.03, houle + dorsale - fosse)) })
-      }
-    }
-    // Les sommets en orange : les dernières zones blanches de la carte.
-    const seuil = [...columns].sort((p, q) => q.h - p.h)[Math.floor(columns.length * 0.05)].h
-    const a: Matrix4[] = []
-    const b: Matrix4[] = []
-    for (const { x, z, h } of columns) (h >= seuil ? b : a).push(place(x, -0.3 + h / 2, z, cell * 0.8, h, cell * 0.8))
-    return [a, b]
-  }, [])
-  return (
-    <Incline tilt={0.62} speed={0.12} live={live}>
-      <Copies geometry={BOX} material={body} matrices={claires} />
-      <Copies geometry={BOX} material={accent} matrices={oranges} />
-    </Incline>
-  )
-}
+// 2029, la carte des fonds marins : un bloc de fond océanique et le drone à voile qui le sonde, modelés dans Blender.
+const Relief = ({ body, live }: SculptureProps) => <Maquette url="/models/abysses.glb" body={body} incline={0.42} tourne={0.14} live={live} />
 
 // 2033, le grille-pain réparable : un vrai modèle, fait dans Blender (tools/blender/pieces/grille_pain.py).
 const GrillePain = ({ body }: SculptureProps) => <Maquette url="/models/grille-pain.glb" rotation={[0.18, -0.5, 0]} body={body} />
@@ -323,86 +138,11 @@ function Eoliennes({ body, accent, live }: SculptureProps) {
   )
 }
 
-// 2040, la couche d'ozone : un globe, son bouclier de points, et une cicatrice qui se referme.
-function Ozone({ body, accent, live }: SculptureProps) {
-  const cicatrice = useRef<Mesh>(null)
-  const trou = 0.42
-  const bouclier = useMemo(() => {
-    const out: Matrix4[] = []
-    const total = 560
-    for (let i = 0; i < total; i++) {
-      const y = 1 - (2 * (i + 0.5)) / total
-      const radius = Math.sqrt(1 - y * y)
-      const theta = i * 2.39996323
-      // Pas de points autour du pôle : c'est le trou.
-      if (Math.acos(y) < trou) continue
-      out.push(place(Math.cos(theta) * radius * 0.64, y * 0.64, Math.sin(theta) * radius * 0.64, 0.011))
-    }
-    return out
-  }, [])
-  const anneau = useMemo(() => new TorusGeometry(0.64 * Math.sin(trou), 0.007, 6, 64), [])
-  useFrame((state) => {
-    if (!live.current || !cicatrice.current) return
-    // La cicatrice se resserre lentement, puis recommence.
-    const cycle = (state.clock.elapsedTime * 0.12) % 1
-    cicatrice.current.scale.setScalar(1 - 0.75 * cycle * cycle)
-  })
-  return (
-    <Incline tilt={0.7} speed={0.1} live={live}>
-      <mesh geometry={SPHERE} material={body} scale={0.42} />
-      <Copies geometry={SPHERE} material={body} matrices={bouclier} />
-      <mesh ref={cicatrice} geometry={anneau} material={accent} position-y={0.64 * Math.cos(trou)} rotation-x={Math.PI / 2} />
-    </Incline>
-  )
-}
+// 2040, le ciel est réparé : la Terre vue du pôle Sud, sa couche d'ozone et le trou refermé par une pièce cousue, modelés dans Blender.
+const Ozone = ({ body }: SculptureProps) => <Maquette url="/models/ozone.glb" rotation={[0, 0, 0]} body={body} />
 
-// 2046, la mémoire : un réseau de neurones dont quelques-uns s'allument.
-function Neurones({ body, accent, live }: SculptureProps) {
-  const eveilles = useRef<InstancedMesh>(null)
-  const { noeuds, liens, actifs } = useMemo(() => {
-    const random = prng(46)
-    const points: Vector3[] = []
-    while (points.length < 46) {
-      const p = new Vector3(random() * 2 - 1, random() * 2 - 1, random() * 2 - 1)
-      if (p.lengthSq() <= 1) points.push(p.multiply(new Vector3(0.66, 0.54, 0.54)))
-    }
-    const noeuds: Matrix4[] = []
-    const actifs: { p: Vector3; size: number; phase: number }[] = []
-    points.forEach((p, i) => {
-      const size = 0.02 + random() * 0.022
-      if (i % 6 === 0) actifs.push({ p, size: size * 1.25, phase: random() * 6.28 })
-      else noeuds.push(place(p.x, p.y, p.z, size))
-    })
-    const liens: Matrix4[] = []
-    for (let i = 0; i < points.length; i++) {
-      for (let j = i + 1; j < points.length; j++) {
-        if (points[i].distanceTo(points[j]) < 0.3) liens.push(entre(points[i], points[j], 0.0045))
-      }
-    }
-    return { noeuds, liens, actifs }
-  }, [])
-  const matrix = useMemo(() => new Matrix4(), [])
-  const dessiner = (t: number) => {
-    const mesh = eveilles.current
-    if (!mesh) return
-    actifs.forEach(({ p, size, phase }, i) => {
-      const pulse = 1 + 0.5 * Math.pow(Math.max(0, Math.sin(t * 1.7 + phase)), 6)
-      mesh.setMatrixAt(i, matrix.compose(p, IDENTITY, new Vector3(size * pulse, size * pulse, size * pulse)))
-    })
-    mesh.instanceMatrix.needsUpdate = true
-  }
-  useLayoutEffect(() => dessiner(0))
-  useFrame((state) => {
-    if (live.current) dessiner(state.clock.elapsedTime)
-  })
-  return (
-    <group>
-      <Copies geometry={SPHERE} material={body} matrices={noeuds} />
-      <Copies geometry={CYLINDER} material={body} matrices={liens} />
-      <instancedMesh ref={eveilles} args={[SPHERE, accent, actifs.length]} frustumCulled={false} />
-    </group>
-  )
-}
+// 2046, la mémoire : des neurones, leurs dendrites et leurs synapses, modelés dans Blender.
+const Neurones = ({ body }: SculptureProps) => <Maquette url="/models/memoire.glb" rotation={[0, 0, 0]} body={body} />
 
 // 2016, la bactérie qui mange le plastique : une bouteille rongée, modelée dans Blender.
 const Plastique = ({ body }: SculptureProps) => <Maquette url="/models/plastique.glb" rotation={[0.1, 0, 0.12]} body={body} />
@@ -433,15 +173,15 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
 export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   graines: { spin: false, lourd: true },
   helice: { spin: true, lourd: true },
-  ondes: { spin: false },
+  ondes: { spin: false, lourd: true },
   plastique: { spin: true, lourd: true },
   trouNoir: { spin: false },
   ingenuity: { spin: true, lourd: true },
   webb: { spin: true, lourd: true },
-  fusion: { spin: true },
-  relief: { spin: false },
+  fusion: { spin: true, lourd: true },
+  relief: { spin: false, lourd: true },
   grillePain: { spin: true, lourd: true },
   eoliennes: { spin: false },
-  ozone: { spin: false },
-  neurones: { spin: true },
+  ozone: { spin: false, lourd: true },
+  neurones: { spin: true, lourd: true },
 }

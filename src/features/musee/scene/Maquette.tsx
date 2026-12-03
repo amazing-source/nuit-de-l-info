@@ -36,10 +36,12 @@ export default function Maquette({ url, rotation = [0, 0, 0], body, incline = 0,
       matiere.roughness = Math.max(matiere.roughness, 0.35)
       matiere.envMapIntensity = 2.2
     }
-    // Sa plus grande dimension remplit presque la sphère de verre (rayon 1,29 à cette échelle).
+    // Le modèle remplit presque la sphère de verre (rayon 1,29 à cette échelle) : sa plus grande dimension
+    // pour un objet allongé, sa diagonale pour un objet trapu, dont les coins dépasseraient sinon.
     const boite = new Box3().setFromObject(scene)
     const taille = boite.getSize(new Vector3())
-    return { echelle: 2.3 / Math.max(taille.x, taille.y, taille.z), centre: boite.getCenter(new Vector3()), matieres: [...matieres] }
+    const echelle = Math.min(2.3 / Math.max(taille.x, taille.y, taille.z), 1.27 / (taille.length() / 2))
+    return { echelle, centre: boite.getCenter(new Vector3()), matieres: [...matieres] }
   }, [scene])
 
   // Un souvenir du futur se troue grain par grain quand sa netteté baisse (voir Exhibit).
@@ -53,7 +55,10 @@ export default function Maquette({ url, rotation = [0, 0, 0], body, incline = 0,
   useFrame((_, delta) => {
     if (tourne && pivot.current && live?.current) pivot.current.rotation.y += Math.min(delta, 0.1) * tourne
     if (!body || !fragile) return
-    for (const matiere of matieres) matiere.opacity = body.opacity
+    // Un modèle détaillé supporte mal d'être troué trop tôt : il reste entier tant que le souvenir est assez net,
+    // puis se défait de plus en plus vite.
+    const opacite = Math.min(1, body.opacity / 0.62)
+    for (const matiere of matieres) matiere.opacity = opacite
   })
 
   return (
