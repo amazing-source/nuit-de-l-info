@@ -77,9 +77,15 @@ export default function Examen() {
         if (useVisit.getState().son) sonFait(i, piece.year)
       }, (DEPART + i * CADENCE) * 1000),
     )
+    const station = useVisit.getState().active
     return () => {
       window.removeEventListener('keydown', onKey)
       notes.forEach((note) => window.clearTimeout(note))
+      // De retour à bord devant la même pièce : le focus revient sur le bouton qui avait ouvert l'examen.
+      requestAnimationFrame(() => {
+        const visit = useVisit.getState()
+        if (visit.active === station && !visit.enRoute) document.querySelector<HTMLButtonElement>('.bouton-examiner')?.focus({ preventScroll: true })
+      })
     }
   }, [ouvert, piece, total, quitter])
 

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { isTouch, useQuality } from '../../lib/quality'
 import { anneeA, STOPS, type Stop } from './data/stops'
-import { musique, musiquePermise, sonDuTrajet } from './sfx'
+import { musique, musiquePermise, sonArrivee, sonDuTrajet } from './sfx'
 import { useVisit } from './state'
 import { useVisiteGuidee } from './tour'
 import { allerA, avancer, gallery, regard, trajet } from './trajet'
@@ -106,7 +106,12 @@ function Trajet() {
       const visit = useVisit.getState()
       const station = Math.round(gallery.focus)
       if (station !== visit.active) visit.setActive(station)
-      if (roule !== visit.enRoute) visit.setEnRoute(roule)
+      if (roule !== visit.enRoute) {
+        visit.setEnRoute(roule)
+        // On vient de s'arrêter devant une pièce : sa note.
+        const arret = STOPS[station]
+        if (!roule && arret.kind === 'piece' && visit.son && !useQuality.getState().paused) sonArrivee(arret.piece.year)
+      }
       // Le roulement et le tic des années suivent l'embarcation ; la pause et le réglage « Son » les coupent.
       sonDuTrajet(Math.abs(trajet.v), anneeA(gallery.focus), visit.son && !useQuality.getState().paused)
       frame = requestAnimationFrame(boucle)
@@ -121,6 +126,13 @@ function Trajet() {
       if (event.ctrlKey || event.metaKey || event.altKey) return
       // Pas quand on écrit dans un champ ou qu'une boîte de dialogue est ouverte.
       if (event.target instanceof Element && event.target.closest('input, textarea, select, dialog')) return
+      // E : examiner la pièce devant laquelle on est arrêté, ou revenir à bord.
+      if (event.key === 'e' || event.key === 'E') {
+        const visit = useVisit.getState()
+        if (visit.examen) visit.quitterExamen()
+        else visit.examiner()
+        return
+      }
       const sens =
         event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'PageDown'
           ? 1
@@ -195,7 +207,7 @@ function Trajet() {
       </main>
 
       <p aria-hidden className="aide-conduite etiquette print:hidden">
-        {isTouch ? 'Glissez pour regarder autour de vous' : 'Flèches ← → pour changer de station · souris pour regarder'}
+        {isTouch ? 'Glissez pour regarder autour de vous · touchez une pièce pour l’examiner' : 'Flèches ← → pour changer de station · E ou un clic sur la pièce pour l’examiner'}
       </p>
 
       <Plan />

@@ -148,7 +148,11 @@ export const useVisit = create<State>((set, get) => ({
         message = `Un souvenir s'est effacé : ${piece.year}, ${piece.title}.`
       }
     })
-    if (changed) set({ nettete, etat, message })
+    if (!changed) return
+    // Si le souvenir qu'on examine vient de s'effacer, il n'y a plus rien à examiner : on revient à bord.
+    const stop = STOPS[state.active]
+    const perdu = state.examen && stop.kind === 'piece' && etat[stop.piece.id] === 'efface'
+    set(perdu ? { nettete, etat, message, examen: false } : { nettete, etat, message })
   },
 
   toggleSansChrono: () => set({ sansChrono: !get().sansChrono }),

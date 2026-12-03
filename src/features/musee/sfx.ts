@@ -3,6 +3,7 @@
 // - le roulement de l'embarcation, un souffle grave qui suit sa vitesse ;
 // - le souffle du départ, quand elle prend de la vitesse ;
 // - un « tic » à chaque année traversée, de plus en plus aigu vers 2046 ;
+// - l'arrivée devant une pièce : les freins qui relâchent, puis la note de verre de cette pièce ;
 // - l'examen d'une pièce : la vitrine qui s'ouvre, une note de verre propre à l'année, une note pincée par fait.
 // La musique, elle, est un fichier : « Weltraum », de Träne (2005), versé au domaine public (CC0)
 // et pris sur archive.org/details/trane-space-ambient.
@@ -205,6 +206,19 @@ export function sonExamen(ouvre: boolean, annee: number) {
     }
   } catch {
     // Pas d'audio disponible : l'examen reste muet.
+  }
+}
+
+// L'arrivée en station : les freins qui relâchent (un souffle bref qui descend), puis la note de verre de la pièce,
+// toute seule et très douce. On sait qu'on est arrivé sans regarder.
+export function sonArrivee(annee: number) {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    glisse(audio, 1400, 260, now, 0.5, 0.045)
+    verre(audio, noteDe(annee) * 2, now + 0.32, 1.6, 0.03)
+  } catch {
+    // Pas d'audio disponible.
   }
 }
 
