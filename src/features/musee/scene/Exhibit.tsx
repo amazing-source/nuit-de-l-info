@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   AdditiveBlending,
@@ -111,12 +111,15 @@ export default function Exhibit({
   useEffect(() => () => Object.values(m).forEach((material) => material.dispose()), [m])
 
   const Sculpture = SCULPTURES[piece.sculpture]
-  const { spin } = META[piece.sculpture]
+  const { spin, lourd } = META[piece.sculpture]
+  // Une vraie maquette est un fichier à télécharger : on attend que le visiteur approche.
+  const [charge, setCharge] = useState(!lourd)
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1)
     // Seules les pièces proches du regard s'animent.
     live.current = Math.abs(index - gallery.focus) < 1.6 && !useQuality.getState().paused
+    if (!charge && Math.abs(index - gallery.focus) < 2.4) setCharge(true)
 
     const a = anim.current
     let cible = 1
@@ -171,7 +174,8 @@ export default function Exhibit({
       <mesh geometry={ANNEAU} material={m.anneau} position-y={0.955} rotation-x={Math.PI / 2} />
       <mesh geometry={HALO} material={m.halo} position-y={0.014} rotation-x={-Math.PI / 2} />
       <group ref={flotte} position-y={SCULPT_Y} scale={0.62}>
-        <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />
+        {/* Le temps qu'une maquette arrive, la sphère reste vide : le reste de la scène ne s'arrête pas. */}
+        <Suspense fallback={null}>{charge && <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />}</Suspense>
       </group>
       <mesh geometry={VERRE} material={m.verre} position-y={SCULPT_Y} />
       {souvenir && tier !== 'low' && <Poussiere key={tier} count={tier === 'high' ? 520 : 240} anim={anim} />}

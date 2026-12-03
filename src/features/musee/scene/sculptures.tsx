@@ -22,12 +22,13 @@ import {
 } from 'three'
 import type { SculptureKey } from '../data/pieces'
 import { PAPER, prng, SIGNAL, type SculptureProps } from './commun'
+import Maquette from './Maquette'
 
 // Les sculptures du musée : des maquettes symboliques, toutes dans le même langage
 // (porcelaine claire + un accent orange), dessinées par le code. Aucun fichier à télécharger.
 // Chacune tient dans une sphère de rayon 0,8 centrée sur l'origine.
 // Pour en ajouter une : écrire un composant ici, l'inscrire dans SCULPTURES et META en bas du fichier.
-// Pour utiliser un vrai modèle 3D à la place : voir ../README.md.
+// Pour utiliser un vrai modèle 3D à la place : poser le .glb dans public/models/ et passer par <Maquette> (voir Ingenuity).
 
 const SPHERE = new SphereGeometry(1, 18, 12)
 const CYLINDER = new CylinderGeometry(1, 1, 1, 8)
@@ -497,11 +498,18 @@ function Neurones({ body, accent, live }: SculptureProps) {
   )
 }
 
+// 2021 et 2022 : de vraies maquettes, publiées par la NASA (github.com/nasa/NASA-3D-Resources).
+const Ingenuity = () => <Maquette url="/models/ingenuity.glb" />
+// Penché vers le visiteur : on voit le miroir doré au-dessus du pare-soleil.
+const Webb = () => <Maquette url="/models/webb.glb" rotation={[0.45, 0, 0]} />
+
 export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   graines: Graines,
   helice: Helice,
   ondes: Ondes,
   trouNoir: TrouNoir,
+  ingenuity: Ingenuity,
+  webb: Webb,
   fusion: Fusion,
   relief: Relief,
   grillePain: GrillePain,
@@ -511,11 +519,14 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
 }
 
 // spin : la sculpture tourne sur elle-même. Sinon, elle garde sa face tournée vers le visiteur.
-export const META: Record<SculptureKey, { spin: boolean }> = {
+// lourd : un fichier à télécharger, qu'on ne charge qu'à l'approche de la pièce.
+export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   graines: { spin: false },
   helice: { spin: true },
   ondes: { spin: false },
   trouNoir: { spin: false },
+  ingenuity: { spin: true, lourd: true },
+  webb: { spin: true, lourd: true },
   fusion: { spin: true },
   relief: { spin: false },
   grillePain: { spin: true },

@@ -17,6 +17,8 @@ export type SculptureKey =
   | 'helice'
   | 'ondes'
   | 'trouNoir'
+  | 'ingenuity'
+  | 'webb'
   | 'fusion'
   | 'relief'
   | 'grillePain'
@@ -102,6 +104,40 @@ export const PIECES: Piece[] = [
       "Il se trouve à 55 millions d'années-lumière et pèse 6,5 milliards de fois le Soleil. Les données étaient si lourdes qu'elles ont voyagé en avion, sur des disques durs. Plus de 200 chercheurs ont travaillé deux ans pour en tirer cet anneau de lumière.",
     who: 'Collaboration Event Horizon Telescope',
     source: { label: 'ESO et Event Horizon Telescope', url: 'https://www.eso.org/public/news/eso1907/' },
+  },
+  {
+    id: 'ingenuity',
+    kind: 'archive',
+    year: 2021,
+    title: "Le premier vol sur une autre planète",
+    theme: 'cosmos',
+    cartel:
+      "Le 19 avril 2021, un hélicoptère de 1,8 kilo décolle du sol de Mars. Il tient 39 secondes en l'air, à 3 mètres : le premier vol motorisé hors de la Terre.",
+    story:
+      "L'air de Mars est cent fois plus fin que le nôtre : ses pales tournent cinq fois plus vite que celles d'un hélicoptère terrestre. Sous son panneau solaire, Ingenuity emporte un morceau de toile de l'avion des frères Wright. Prévu pour cinq vols, il en fera 72.",
+    who: 'NASA, Jet Propulsion Laboratory. Maquette 3D : NASA',
+    sculpture: 'ingenuity',
+    source: {
+      label: 'NASA',
+      url: 'https://www.nasa.gov/news-release/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/',
+    },
+  },
+  {
+    id: 'webb',
+    kind: 'archive',
+    year: 2022,
+    title: "Le télescope qui regarde l'aube de l'Univers",
+    theme: 'cosmos',
+    cartel:
+      "Le 12 juillet 2022, le télescope James Webb livre ses premières images : des galaxies telles qu'elles étaient il y a plus de 13 milliards d'années.",
+    story:
+      "Son miroir de 6,5 mètres, fait de 18 hexagones plaqués or, a voyagé plié dans une fusée Ariane 5, puis s'est déployé seul à 1,5 million de kilomètres de la Terre. À l'abri d'un pare-soleil grand comme un court de tennis, il capte la chaleur d'astres trop lointains pour nos yeux.",
+    who: 'NASA, ESA et Agence spatiale canadienne. Maquette 3D : NASA',
+    sculpture: 'webb',
+    source: {
+      label: 'NASA',
+      url: 'https://www.nasa.gov/news-release/nasa-reveals-webb-telescopes-first-images-of-unseen-universe/',
+    },
   },
   {
     id: 'fusion',

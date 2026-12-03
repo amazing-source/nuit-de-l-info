@@ -98,7 +98,8 @@ export default function Sortie() {
         <footer className="mt-12 space-y-2 border-t border-paper/15 pt-6 text-sm leading-relaxed text-paper/60 print:hidden">
           <p>
             Fait en une nuit, du 3 au 4 décembre 2026, pour la 20<sup>e</sup> Nuit de l'Info. Les archives (2006 → 2026) sont
-            réelles et sourcées. Les souvenirs (2027 → 2046) sont imaginés, à partir de faits réels de 2026.
+            réelles et sourcées. Les souvenirs (2027 → 2046) sont imaginés, à partir de faits réels de 2026. Maquettes de
+            l'hélicoptère Ingenuity et du télescope James Webb : NASA.
           </p>
           <p>
             Ce site ne dépose aucun cookie et ne collecte aucune donnée.{' '}

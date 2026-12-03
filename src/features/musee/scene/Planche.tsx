@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { MeshStandardMaterial, type Group } from 'three'
-import type { SculptureKey } from '../data/pieces'
+import { PIECES, type SculptureKey } from '../data/pieces'
 import { INK, PAPER, SIGNAL } from './commun'
 import { Poussiere } from './Exhibit'
 import { Eclairage } from './Reserve'
@@ -12,6 +12,9 @@ import { META, SCULPTURES } from './sculptures'
 // /?planche=0.4    → la rangée du bas (souvenirs) à 40 % de netteté, avec sa poussière
 const netteteDemandee = Number(new URLSearchParams(window.location.search).get('planche') || '1')
 const CLES = Object.keys(SCULPTURES) as SculptureKey[]
+const PAR_RANGEE = 6
+// Les souvenirs du futur sont montrés à la netteté demandée, les archives toujours nettes.
+const estSouvenir = (cle: SculptureKey) => PIECES.some((piece) => piece.sculpture === cle && piece.kind === 'souvenir')
 
 export default function Planche() {
   return (
@@ -20,7 +23,12 @@ export default function Planche() {
         <color attach="background" args={[INK]} />
         <Eclairage />
         {CLES.map((cle, i) => (
-          <Vignette key={cle} cle={cle} position={[((i % 5) - 2) * 2.35, i < 5 ? 1.35 : -1.35, 0]} nettete={i < 5 ? 1 : netteteDemandee} />
+          <Vignette
+            key={cle}
+            cle={cle}
+            position={[((i % PAR_RANGEE) - (PAR_RANGEE - 1) / 2) * 2.2, 1.35 - Math.floor(i / PAR_RANGEE) * 2.7, 0]}
+            nettete={estSouvenir(cle) ? netteteDemandee : 1}
+          />
         ))}
       </Canvas>
     </div>
@@ -47,7 +55,9 @@ function Vignette({ cle, position, nettete }: { cle: SculptureKey; position: [nu
   return (
     <group position={position}>
       <group ref={ref}>
-        <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />
+        <Suspense fallback={null}>
+          <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />
+        </Suspense>
       </group>
       {nettete < 1 && (
         <group position-y={-1.8}>
