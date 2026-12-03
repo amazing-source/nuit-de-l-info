@@ -45,6 +45,7 @@ export type SculptureKey =
   | 'philae'
   | 'artemis'
   | 'notreDame'
+  | 'nuitInfo'
 
 export type Source = { label: string; url: string }
 
@@ -76,6 +77,31 @@ export type Souvenir = Base & { kind: 'souvenir'; seed: { text: string; source: 
 export type Piece = Archive | Souvenir
 
 export const PIECES: Piece[] = [
+  {
+    id: 'nuit-info',
+    kind: 'archive',
+    year: 2007,
+    theme: 'numerique',
+    famille: 'collectif',
+    sculpture: 'nuitInfo',
+    title: "La première Nuit de l'Info",
+    cartel:
+      "Une nuit de décembre, du coucher au lever du soleil, des étudiants de toute la France construisent un site web sur un sujet tenu secret jusqu'au dernier moment. La première a lieu en 2007 ; celle-ci est la vingtième.",
+    story:
+      "Personne n'y note personne : les enseignants ne surveillent pas, ils apportent le café. Les sujets viennent d'associations : la pollution des plages en 2020, le climat en 2023, l'océan en 2024, l'école face aux géants du numérique en 2025. Vous visitez en ce moment une réponse au sujet de 2026.",
+    who: "Des enseignants bénévoles, puis des milliers d'étudiants chaque année",
+    source: { label: "La Nuit de l'Info", url: 'https://www.nuitdelinfo.com' },
+    faits: [
+      { titre: '16 h 39 → 8 h 01', texte: "La nuit commence au coucher du soleil et finit à son lever. En 2026 : du jeudi 3 décembre, 16 h 39, au vendredi 4, 8 h 01." },
+      { titre: 'Sujet secret', texte: "Personne ne le connaît avant le début de la nuit. Impossible de prendre de l'avance." },
+      {
+        titre: 'Plus de 6 000',
+        texte: "En 2024, plus de 6 000 étudiants y ont participé, répartis en 756 équipes.",
+        source: { label: 'Race for Water', url: 'https://www.raceforwater.org/en/news/nuit-de-l-info-under-the-sign-of-the-ocean/' },
+      },
+      { titre: 'Ce musée', texte: "Il a été construit pendant la vingtième nuit, par neuf étudiants de Nanterre. Vous êtes dedans." },
+    ],
+  },
   {
     id: 'semences',
     kind: 'archive',

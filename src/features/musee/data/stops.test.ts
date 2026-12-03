@@ -64,7 +64,11 @@ describe('le temps le long du parcours', () => {
     // 2026 commence à la première station de cette année : une archive de 2026 s'il y en a, sinon le présent.
     expect(stationDe(MAINTENANT)).toBe(ANNEES.indexOf(MAINTENANT))
     expect(stationDe(MAINTENANT)).toBeLessThanOrEqual(PRESENT)
-    expect(stationDe(2007)).toBeCloseTo(0.5, 6)
+    // Une année sans station tombe entre les deux stations qui l'encadrent, à proportion du temps écoulé.
+    const k = ANNEES.findIndex((annee, i) => i > 0 && annee - ANNEES[i - 1] >= 2)
+    expect(k).toBeGreaterThan(0)
+    const [avant, apres] = [ANNEES[k - 1], ANNEES[k]]
+    expect(stationDe(avant + 1)).toBeCloseTo(k - 1 + 1 / (apres - avant), 6)
     expect(stationDe(1990)).toBe(0)
     expect(stationDe(2100)).toBe(STOPS.length - 1)
     // Aller et retour : chaque année de la frise retombe sur elle-même.
