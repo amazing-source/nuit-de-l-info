@@ -30,7 +30,9 @@ describe('le parcours du musée', () => {
   it('retrouve un arrêt par sa clé et lui donne une ancre', () => {
     expect(stopIndex('seuil')).toBe(0)
     expect(stopIndex('present')).toBe(PRESENT)
-    expect(stopIndex('fusion')).toBe(PRESENT - 1)
+    // La dernière archive est juste avant le présent, quelle qu'elle soit.
+    expect(stopIndex(STOPS[PRESENT - 1].key)).toBe(PRESENT - 1)
+    expect(stopIndex('fusion')).toBe(STOPS.findIndex((stop) => stop.key === 'fusion'))
     expect(stopIndex('inconnu')).toBe(-1)
     expect(anchorId(STOPS[PRESENT])).toBe('present')
     expect(anchorId(STOPS[1])).toBe(`piece-${STOPS[1].key}`)
@@ -59,7 +61,9 @@ describe('le temps le long du parcours', () => {
 
   it('retrouve où se trouve une année sur le parcours', () => {
     expect(stationDe(DEBUT)).toBe(0)
-    expect(stationDe(MAINTENANT)).toBe(PRESENT)
+    // 2026 commence à la première station de cette année : une archive de 2026 s'il y en a, sinon le présent.
+    expect(stationDe(MAINTENANT)).toBe(ANNEES.indexOf(MAINTENANT))
+    expect(stationDe(MAINTENANT)).toBeLessThanOrEqual(PRESENT)
     expect(stationDe(2007)).toBeCloseTo(0.5, 6)
     expect(stationDe(1990)).toBe(0)
     expect(stationDe(2100)).toBe(STOPS.length - 1)

@@ -4,7 +4,19 @@ Dépôt de l'équipe (9 personnes) pour la nuit du **jeudi 3 au vendredi 4 déce
 
 **En ligne : https://nuit-de-l-info-tau.vercel.app** (production = branche `main` ; chaque PR a sa propre preview).
 
-Le code de la nuit s'écrit **pendant** la nuit. Ce dépôt ne contient qu'un starter générique (outillage, qualité adaptative, démo technique) et l'organisation de l'équipe.
+Le starter (outillage, qualité adaptative, organisation de l'équipe) a été préparé avant ; tout le musée a été écrit **pendant** la nuit.
+
+## Ce que nous avons construit : « Souvenirs du futur »
+
+Notre réponse au sujet national : **le musée des réussites de l'Humanité, de 2006 à 2046**. Nous revenons de 2046, et nos souvenirs du futur s'effacent déjà.
+
+- **Une visite sur rails.** On traverse quarante ans à bord d'une embarcation, de station en station, ou directement par la frise du haut de l'écran. Les flèches du clavier, la souris ou le doigt suffisent.
+- **Des archives réelles, toutes sourcées (2006 → 2026)**, et **des souvenirs imaginés (2027 → 2046)**, chacun ancré sur un fait réel de 2026 avec sa source. Le musée dit toujours lequel est lequel.
+- **Des souvenirs qui s'effacent.** Dans l'aile du futur, le temps est compté : un souvenir que l'on n'« ancre » pas se brouille, puis disparaît. Chaque ancrage est compté dans une mémoire collective, partagée entre les visiteurs.
+- **Chaque pièce s'examine de près.** Un clic sur la pièce (ou la touche E) : la caméra quitte l'embarcation et tourne autour d'elle, et ses « faits divers » s'affichent tout autour.
+- **Quatre époques, quatre ambiances** : les archives et les laboratoires, les années du ciel, les années où l'on répare, le monde réparé. Chacune a ses couleurs, son décor et ce qui flotte dans son ciel.
+- **Tout est fait maison** : les modèles 3D sont écrits en scripts Blender, les bruitages sont synthétisés dans le navigateur (chaque année a sa note), la musique est dans le domaine public (voir `docs/ASSETS-3D.md`).
+- **Accessible et sobre** : tout le contenu est dans la page (la 3D est décorative), une version texte existe (`?texte`), la pause arrête tout, et un mode sobre s'active seul sur les petites machines (`?tier=low` pour le voir).
 
 ## Démarrer (5 minutes)
 

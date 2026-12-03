@@ -113,6 +113,15 @@ const Ingenuity = () => <Maquette url="/models/ingenuity.glb" />
 // Vu d'en haut, il pivote sur lui-même : on voit toujours le miroir doré posé sur le pare-soleil, jamais le dessous.
 const Webb = ({ live }: SculptureProps) => <Maquette url="/models/webb.glb" incline={0.8} tourne={0.2} live={live} />
 
+// 2008 : modelé dans Blender (public/models/gendbuntu.glb).
+const Gendbuntu = ({ body, live }: SculptureProps) => <Maquette url="/models/gendbuntu.glb" body={body} incline={0.34} tourne={0.16} live={live} />
+
+// 2016 : modelé dans Blender (public/models/software-heritage.glb).
+const SoftwareHeritage = ({ body, live }: SculptureProps) => <Maquette url="/models/software-heritage.glb" body={body} incline={0.34} tourne={0.16} live={live} />
+
+// 2026 : modelé dans Blender (public/models/riemann.glb).
+const Riemann = ({ body, live }: SculptureProps) => <Maquette url="/models/riemann.glb" body={body} incline={0.34} tourne={0.16} live={live} />
+
 export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   graines: Graines,
   helice: Helice,
@@ -127,6 +136,9 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   eoliennes: Eoliennes,
   ozone: Ozone,
   neurones: Neurones,
+  gendbuntu: Gendbuntu,
+  softwareHeritage: SoftwareHeritage,
+  riemann: Riemann,
 }
 
 // spin : la sculpture tourne sur elle-même. Sinon, elle garde sa face tournée vers le visiteur.
@@ -145,4 +157,7 @@ export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   eoliennes: { spin: false, lourd: true },
   ozone: { spin: false, lourd: true },
   neurones: { spin: true, lourd: true },
+  gendbuntu: { spin: false, lourd: true },
+  softwareHeritage: { spin: false, lourd: true },
+  riemann: { spin: false, lourd: true },
 }

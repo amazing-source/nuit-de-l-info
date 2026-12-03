@@ -39,6 +39,9 @@ export type SculptureKey =
   | 'eoliennes'
   | 'ozone'
   | 'neurones'
+  | 'gendbuntu'
+  | 'softwareHeritage'
+  | 'riemann'
 
 export type Source = { label: string; url: string }
 
@@ -89,6 +92,27 @@ export const PIECES: Piece[] = [
       { titre: '1 300 km', texte: "C'est la distance qui sépare la réserve du pôle Nord. La ville voisine, Longyearbyen, a l'aéroport de ligne le plus au nord du monde." },
       { titre: 'Boîtes scellées', texte: "Chaque pays reste propriétaire de ses graines. Personne d'autre n'a le droit d'ouvrir ses boîtes, pas même la Norvège." },
       { titre: 'Bons voisins', texte: "Les caisses de la Corée du Nord y sont rangées à côté de celles de la Corée du Sud et des États-Unis." },
+    ],
+  },
+  {
+    id: 'gendbuntu',
+    kind: 'archive',
+    year: 2008,
+    theme: 'numerique',
+    famille: 'equipe',
+    sculpture: 'gendbuntu',
+    title: 'Les gendarmes passent à Linux',
+    cartel:
+      "En 2008, la Gendarmerie nationale décide de quitter Windows pour sa propre version d'Ubuntu, un système libre. Plus de 70 000 ordinateurs suivront.",
+    story:
+      "Tout avait commencé par petits pas : la suite bureautique libre dès 2005, puis le navigateur et la messagerie. Quand il a fallu changer de système, les gendarmes connaissaient déjà leurs logiciels. Depuis, les ordinateurs sont achetés sans système d'exploitation, et l'argent des licences reste dans les casernes.",
+    who: 'La Gendarmerie nationale et ses informaticiens',
+    source: { label: 'Wikipédia, GendBuntu', url: 'https://fr.wikipedia.org/wiki/GendBuntu' },
+    faits: [
+      { titre: '73 000 postes', texte: "Ils sont répartis sur 4 300 sites, de la brigade de village à la direction générale." },
+      { titre: "2 millions d'euros", texte: "C'est ce que la gendarmerie a cessé de payer en licences, chaque année." },
+      { titre: 'Livrés nus', texte: "Depuis 2008, neuf ordinateurs sur dix arrivent sans système d'exploitation : on y installe le sien." },
+      { titre: 'GendBuntu', texte: "Le nom dit tout : « Gend » pour gendarmerie, « Buntu » pour Ubuntu." },
     ],
   },
   {
@@ -152,6 +176,27 @@ export const PIECES: Piece[] = [
       { titre: '250 échantillons', texte: "Il a fallu fouiller 250 prélèvements de boue, de terre et d'eau usée pour en trouver une seule." },
       { titre: 'Six semaines', texte: "C'est le temps qu'il lui faut pour digérer un film de plastique fin, à 30 °C." },
       { titre: "Moins d'un siècle", texte: "Le plastique des bouteilles n'existe que depuis les années 1940. La bactérie a appris à s'en nourrir en quelques dizaines d'années." },
+    ],
+  },
+  {
+    id: 'software-heritage',
+    kind: 'archive',
+    year: 2016,
+    theme: 'numerique',
+    famille: 'collectif',
+    sculpture: 'softwareHeritage',
+    title: "La bibliothèque d'Alexandrie du code",
+    cartel:
+      "Le 30 juin 2016, l'institut français Inria ouvre Software Heritage : une archive qui collecte et conserve tout le code source public de l'Humanité.",
+    story:
+      "Un logiciel disparaît vite : un site ferme, un disque casse, et des années de travail s'effacent. L'archive les recopie sans relâche, avec tout leur historique. En 2017, l'UNESCO s'y associe : le code source est un patrimoine, comme les livres.",
+    who: 'Roberto Di Cosmo, Stefano Zacchiroli et Inria',
+    source: { label: 'Wikipédia, Software Heritage', url: 'https://en.wikipedia.org/wiki/Software_Heritage' },
+    faits: [
+      { titre: '9 milliards de fichiers', texte: "En octobre 2020, l'archive gardait déjà plus de 9,1 milliards de fichiers différents, venus de 143 millions de projets." },
+      { titre: 'Un sauvetage', texte: "Quand un hébergeur a annoncé qu'il allait supprimer 250 000 dépôts de code, l'archive les a recopiés à temps." },
+      { titre: "Au siège de l'UNESCO", texte: "C'est là, à Paris, que l'archive a été ouverte au public en juin 2018." },
+      { titre: 'Ce musée aussi', texte: "Son code est public : il a sa place dans l'archive, comme tous les autres." },
     ],
   },
   {
@@ -247,6 +292,31 @@ export const PIECES: Piece[] = [
         titre: '22 minutes',
         texte: "En février 2025, à Cadarache, la machine française WEST a gardé un plasma allumé 1 337 secondes. C'est une autre voie vers la fusion, et un record du monde de durée.",
         source: { label: 'CEA', url: 'https://www.cea.fr/english/Pages/News/nuclear-fusion-west-beats-the-world-record-for-plasma-duration.aspx' },
+      },
+    ],
+  },
+  {
+    id: 'riemann',
+    kind: 'archive',
+    year: 2026,
+    theme: 'numerique',
+    famille: 'savants',
+    sculpture: 'riemann',
+    title: 'La machine démontre, les humains relisent',
+    cartel:
+      "Le 20 novembre 2026, Levent Alpöge publie une démonstration de l'hypothèse de Riemann, une énigme de 1859, écrite avec l'aide d'une intelligence artificielle. Le lendemain, des vérificateurs indépendants confirment que chaque étape est juste.",
+    story:
+      "Elle tient en 17 millions de lignes d'un langage que l'ordinateur contrôle pas à pas. Chaque étape est vérifiée, mais aucun humain ne l'a encore comprise en entier. Les mathématiciens ont commencé à la relire, et le prix promis pour ce problème n'est pas encore attribué. C'est peut-être cela, la nouveauté : savoir qu'une chose est vraie avant de savoir pourquoi.",
+    who: 'Levent Alpöge, une intelligence artificielle, et la communauté Lean qui a tout vérifié',
+    source: { label: 'Communauté Lean, 21 novembre 2026', url: 'https://leanprover-community.github.io/blog/posts/riemann-hypothesis/' },
+    faits: [
+      { titre: '167 ans', texte: "Bernhard Riemann a posé la question en 1859. Elle parle de la façon dont les nombres premiers se répartissent." },
+      { titre: '17 millions de lignes', texte: "Aucun humain ne peut lire une preuve pareille. Des dizaines de personnes l'ont pourtant recompilée chez elles, avec le même résultat." },
+      { titre: 'Plusieurs juges', texte: "La preuve a été contrôlée par des programmes différents, écrits dans des langages différents, pour qu'une erreur de l'un ne passe pas inaperçue." },
+      {
+        titre: 'Navier-Stokes',
+        texte: "En septembre 2026, une autre équipe a annoncé une avancée sur une autre grande énigme, celle des équations des fluides. Celle-là est encore contestée.",
+        source: { label: 'Wikipédia', url: 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_existence_and_smoothness' },
       },
     ],
   },
