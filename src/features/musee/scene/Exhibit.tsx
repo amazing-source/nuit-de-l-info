@@ -22,6 +22,7 @@ import {
 } from 'three'
 import { useQuality } from '../../../lib/quality'
 import type { Stop } from '../data/stops'
+import { epoqueDe } from '../epoques'
 import { gallery } from '../trajet'
 import { useVisit } from '../state'
 import { ecrire, PAPER, prng, SCULPT_Y, SIGNAL, SPHERE, textures } from './commun'
@@ -90,6 +91,8 @@ export default function Exhibit({
 }) {
   const piece = stop.piece
   const souvenir = piece.kind === 'souvenir'
+  // La couleur de l'époque de la pièce : son projecteur et sa flaque de lumière la prennent, adoucie de blanc.
+  const lumiere = useMemo(() => new Color(epoqueDe(piece.year).accent).lerp(PAPER_C, 0.45), [piece.year])
   const tier = useQuality((s) => s.tier)
   const invalidate = useThree((s) => s.invalidate)
   const flotte = useRef<Group>(null)
@@ -181,11 +184,13 @@ export default function Exhibit({
     // Anneau et halo au sol suivent le même code couleur.
     teinte.copy(etat === 'ancre' ? SIGNAL_C : PAPER_C).multiplyScalar(etat === 'efface' ? 0.12 : 1)
     m.anneau.color.lerp(teinte, k)
-    m.halo.color.lerp(teinte, k)
-    m.halo.opacity = (etat === 'ancre' ? 0.3 : 0.16) + a.pop * 0.4
-    m.faisceau.color.lerp(teinte, k)
-    m.faisceau.opacity = (etat === 'efface' ? 0.02 : 0.075) + a.pop * 0.25
     m.plaque.color.lerp(teinte, k)
+    // Le projecteur et sa flaque : orange une fois ancré, sinon à la couleur de l'époque.
+    if (etat !== 'ancre') teinte.copy(lumiere).multiplyScalar(etat === 'efface' ? 0.12 : 1)
+    m.halo.color.lerp(teinte, k)
+    m.halo.opacity = (etat === 'ancre' ? 0.3 : 0.2) + a.pop * 0.4
+    m.faisceau.color.lerp(teinte, k)
+    m.faisceau.opacity = (etat === 'efface' ? 0.02 : 0.09) + a.pop * 0.25
 
     const float = flotte.current
     if (float) {

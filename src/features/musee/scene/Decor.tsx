@@ -16,7 +16,7 @@ import { prng, textures } from './commun'
 // Seules les époques proches du visiteur sont chargées et affichées.
 
 // Combien d'années avant et après une époque son décor reste affiché.
-const MARGE = 3.5
+const MARGE = 4.5
 
 export default function Decors() {
   const [proches, setProches] = useState('')
@@ -41,7 +41,8 @@ export default function Decors() {
           </Suspense>
         </ErrorBoundary>
       ))}
-      {EPOQUES.map((epoque) => (
+      {/* Les lueurs couvrent beaucoup d'écran : on ne dessine que celles des époques proches. */}
+      {EPOQUES.filter((epoque) => proches.split(' ').includes(epoque.cle)).map((epoque) => (
         <Lueurs key={epoque.cle} epoque={epoque} />
       ))}
     </>
@@ -91,13 +92,13 @@ function Kit({ epoque }: { epoque: Epoque }) {
     auSol.forEach(({ pose }, i) => {
       place.copy(pose.position)
       place.y += 0.03
-      mesh.setMatrixAt(i, matrice.compose(place, A_PLAT, echelle.setScalar(4.2 * pose.echelle)))
+      mesh.setMatrixAt(i, matrice.compose(place, A_PLAT, echelle.setScalar(5.2 * pose.echelle)))
     })
     mesh.instanceMatrix.needsUpdate = true
   }, [auSol])
 
   const flaque = useMemo(
-    () => new MeshBasicMaterial({ map: textures().radial, color: epoque.accent, transparent: true, opacity: 0.22, blending: AdditiveBlending, depthWrite: false }),
+    () => new MeshBasicMaterial({ map: textures().radial, color: epoque.accent, transparent: true, opacity: 0.38, blending: AdditiveBlending, depthWrite: false }),
     [epoque],
   )
   useEffect(() => () => flaque.dispose(), [flaque])

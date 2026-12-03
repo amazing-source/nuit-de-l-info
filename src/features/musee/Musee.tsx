@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { isTouch, useQuality } from '../../lib/quality'
 import { anneeA, STOPS, type Stop } from './data/stops'
@@ -62,11 +62,12 @@ function Trajet() {
 
   // La musique démarre au premier geste du visiteur (un navigateur la refuse avant), suit le réglage « Son »,
   // et se met en pause quand l'onglet n'est plus à l'écran.
+  // Le premier geste est retenu d'un rendu à l'autre : sinon, rallumer le son ne relancerait pas la musique.
+  const geste = useRef(false)
   useEffect(() => {
-    let geste = false
-    const accorder = () => musique(geste && useVisit.getState().son && !document.hidden)
+    const accorder = () => musique(geste.current && useVisit.getState().son && !document.hidden)
     const premierGeste = () => {
-      geste = true
+      geste.current = true
       accorder()
     }
     accorder()
