@@ -140,6 +140,9 @@ const Exosquelette = ({ body, live }: SculptureProps) => <Maquette url="/models/
 // 2013 : modelé dans Blender (public/models/plantnet.glb).
 const Plantnet = ({ body, live }: SculptureProps) => <Maquette url="/models/plantnet.glb" body={body} incline={0.34} tourne={0.16} live={live} />
 
+// 2017 : modelé dans Blender (public/models/piscine.glb).
+const Piscine = ({ body, live }: SculptureProps) => <Maquette url="/models/piscine.glb" body={body} incline={0.34} tourne={0.16} live={live} />
+
 export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   graines: Graines,
   helice: Helice,
@@ -163,6 +166,7 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   nuitInfo: NuitInfo,
   exosquelette: Exosquelette,
   plantnet: Plantnet,
+  piscine: Piscine,
 }
 
 // spin : la sculpture tourne sur elle-même. Sinon, elle garde sa face tournée vers le visiteur.
@@ -190,4 +194,5 @@ export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   nuitInfo: { spin: false, lourd: true },
   exosquelette: { spin: false, lourd: true },
   plantnet: { spin: false, lourd: true },
+  piscine: { spin: false, lourd: true },
 }

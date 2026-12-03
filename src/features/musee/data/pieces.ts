@@ -48,6 +48,7 @@ export type SculptureKey =
   | 'nuitInfo'
   | 'exosquelette'
   | 'plantnet'
+  | 'piscine'
 
 export type Source = { label: string; url: string }
 
@@ -270,6 +271,34 @@ export const PIECES: Piece[] = [
       { titre: 'Un sauvetage', texte: "Quand un hébergeur a annoncé qu'il allait supprimer 250 000 dépôts de code, l'archive les a recopiés à temps." },
       { titre: "Au siège de l'UNESCO", texte: "C'est là, à Paris, que l'archive a été ouverte au public en juin 2018." },
       { titre: 'Ce musée aussi', texte: "Son code est public : il a sa place dans l'archive, comme tous les autres." },
+    ],
+  },
+  {
+    id: 'piscine',
+    kind: 'archive',
+    year: 2017,
+    theme: 'energie',
+    famille: 'lepine',
+    sculpture: 'piscine',
+    title: 'La piscine chauffée par des dessins animés',
+    cartel:
+      "À Paris, depuis 2017, des serveurs informatiques installés au sous-sol de la piscine de la Butte-aux-Cailles chauffent une partie de l'eau des bassins.",
+    story:
+      "Un ordinateur change presque toute son électricité en chaleur, qu'il faut d'habitude évacuer à grands frais. Ici, on la récupère : les serveurs calculent les images de films d'animation, et les nageurs en profitent. La même idée chauffe aujourd'hui des logements et des bureaux.",
+    who: 'La jeune entreprise Stimergy et la Ville de Paris',
+    source: {
+      label: 'DatacenterDynamics',
+      url: 'https://www.datacenterdynamics.com/en/news/stimergys-edge-platform-used-to-heat-french-public-pool/',
+    },
+    faits: [
+      { titre: 'Un cinquième', texte: "C'est la part des besoins de chauffage de la piscine que couvrent les serveurs." },
+      { titre: "Dans un bain d'huile", texte: "Les serveurs y sont plongés tout entiers : c'est elle qui emporte leur chaleur vers l'eau des bassins." },
+      {
+        titre: '28 °C',
+        texte: "C'est la température de l'eau, dehors comme dedans, en toute saison.",
+        source: { label: 'Ville de Paris', url: 'https://www.paris.fr/pages/un-bassin-nordique-pour-nager-en-toutes-saisons-3583/' },
+      },
+      { titre: 'Chaleur perdue', texte: "On l'appelle la chaleur fatale : celle qu'une machine produit de toute façon. Autant qu'elle serve." },
     ],
   },
   {
