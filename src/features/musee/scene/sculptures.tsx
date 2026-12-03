@@ -122,6 +122,12 @@ const SoftwareHeritage = ({ body, live }: SculptureProps) => <Maquette url="/mod
 // 2026 : modelé dans Blender (public/models/riemann.glb).
 const Riemann = ({ body, live }: SculptureProps) => <Maquette url="/models/riemann.glb" body={body} incline={0.34} tourne={0.16} live={live} />
 
+// 2014 : modelé dans Blender (public/models/philae.glb).
+const Philae = ({ body, live }: SculptureProps) => <Maquette url="/models/philae.glb" body={body} incline={0.34} tourne={0.16} live={live} />
+
+// 2026 : modelé dans Blender (public/models/artemis.glb).
+const Artemis = ({ body, live }: SculptureProps) => <Maquette url="/models/artemis.glb" body={body} incline={0.34} tourne={0.16} live={live} />
+
 export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   graines: Graines,
   helice: Helice,
@@ -139,6 +145,8 @@ export const SCULPTURES: Record<SculptureKey, ComponentType<SculptureProps>> = {
   gendbuntu: Gendbuntu,
   softwareHeritage: SoftwareHeritage,
   riemann: Riemann,
+  philae: Philae,
+  artemis: Artemis,
 }
 
 // spin : la sculpture tourne sur elle-même. Sinon, elle garde sa face tournée vers le visiteur.
@@ -160,4 +168,6 @@ export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   gendbuntu: { spin: false, lourd: true },
   softwareHeritage: { spin: false, lourd: true },
   riemann: { spin: false, lourd: true },
+  philae: { spin: false, lourd: true },
+  artemis: { spin: false, lourd: true },
 }

@@ -57,13 +57,14 @@ export default function Portiques({ barres: avecBarres = true }: { barres?: bool
       .filter(({ p }) => p.majeur || tier !== 'low')
       .map(({ p, i }) => ({
         portique: i,
-        position: p.position.clone().addScaledVector(HAUT, HAUTEUR + (p.majeur ? 0.42 : 0.28)),
+        // Au-dessus d'une traverse modelée, plus haute que la simple barre, l'année monte d'autant.
+        position: p.position.clone().addScaledVector(HAUT, HAUTEUR + (p.majeur ? 0.42 : 0.28) + (avecBarres ? 0 : 0.32)),
         cap: p.cap,
         largeur: p.majeur ? 1.5 : 0.85,
         matiere: new MeshBasicMaterial({ map: ecrire(String(p.annee)), transparent: true, depthWrite: false, toneMapped: false }),
       }))
     return { portiques, barres, panneaux }
-  }, [tier])
+  }, [tier, avecBarres])
 
   useLayoutEffect(() => {
     const mesh = ref.current

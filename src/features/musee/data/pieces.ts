@@ -42,6 +42,8 @@ export type SculptureKey =
   | 'gendbuntu'
   | 'softwareHeritage'
   | 'riemann'
+  | 'philae'
+  | 'artemis'
 
 export type Source = { label: string; url: string }
 
@@ -134,6 +136,27 @@ export const PIECES: Piece[] = [
       { titre: 'Vingt lettres', texte: "Pour viser un gène, il suffit d'écrire un guide de vingt lettres d'ADN. C'est ce qui rend l'outil si simple à utiliser." },
       { titre: 'Juvisy-sur-Orge', texte: "Emmanuelle Charpentier y est née. Elle a étudié à Paris, puis a cherché en Autriche, en Suède et en Allemagne." },
       { titre: 'Deux femmes', texte: "En 2020, c'est la première fois qu'un prix Nobel de science est partagé par deux femmes, sans aucun homme." },
+    ],
+  },
+  {
+    id: 'philae',
+    kind: 'archive',
+    year: 2014,
+    theme: 'cosmos',
+    famille: 'equipe',
+    sculpture: 'philae',
+    title: 'On se pose sur une comète',
+    cartel:
+      "Le 12 novembre 2014, après dix ans de voyage, le petit robot Philae se pose sur une comète. C'est la première fois qu'une machine humaine en touche une.",
+    story:
+      "Il a rebondi deux fois avant de s'immobiliser de travers, à l'ombre d'une falaise. Ses batteries ont tenu assez longtemps pour qu'il envoie ses mesures. Le CNES, l'agence spatiale française, avait fourni ses batteries, sa radio, plusieurs de ses instruments et son centre de navigation.",
+    who: "Agence spatiale européenne, avec le CNES et l'agence spatiale allemande",
+    source: { label: 'Wikipédia, Philae', url: 'https://en.wikipedia.org/wiki/Philae_(spacecraft)' },
+    faits: [
+      { titre: '3 907 jours', texte: "C'est la durée du voyage, depuis le décollage du 2 mars 2004." },
+      { titre: '38 cm par seconde', texte: "C'est la vitesse de son premier rebond, qui l'a renvoyé à un kilomètre de haut. Un peu plus vite, et il quittait la comète pour toujours." },
+      { titre: '0,3 gramme', texte: "C'est la charge de poudre de chacun des harpons qui devaient l'ancrer au sol." },
+      { titre: 'Retrouvé', texte: "Le 2 septembre 2016, la sonde Rosetta l'a enfin photographié : couché sur le flanc, dans une crevasse sombre." },
     ],
   },
   {
@@ -318,6 +341,30 @@ export const PIECES: Piece[] = [
         texte: "En septembre 2026, une autre équipe a annoncé une avancée sur une autre grande énigme, celle des équations des fluides. Celle-là est encore contestée.",
         source: { label: 'Wikipédia', url: 'https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_existence_and_smoothness' },
       },
+    ],
+  },
+  {
+    id: 'artemis',
+    kind: 'archive',
+    year: 2026,
+    theme: 'cosmos',
+    famille: 'equipe',
+    sculpture: 'artemis',
+    title: 'Des humains refont le tour de la Lune',
+    cartel:
+      "Le 6 avril 2026, quatre astronautes passent derrière la Lune. Personne n'était jamais allé aussi loin de la Terre : plus de 400 000 kilomètres.",
+    story:
+      "Reid Wiseman, Victor Glover, Christina Koch et Jeremy Hansen sont partis le 1er avril et revenus dix jours plus tard. C'est le premier voyage habité au-delà de l'orbite terrestre depuis 1972. Ils n'ont pas aluni : ils ont vérifié que le vaisseau était prêt pour celles et ceux qui le feront.",
+    who: 'NASA et Agence spatiale canadienne, avec un module de service européen',
+    source: {
+      label: 'NASA',
+      url: 'https://www.nasa.gov/news-release/nasas-artemis-ii-crew-eclipses-record-for-farthest-human-spaceflight/',
+    },
+    faits: [
+      { titre: '406 771 km', texte: "C'est la distance atteinte : environ 6 600 kilomètres de plus que le record d'Apollo 13, qui tenait depuis 1970." },
+      { titre: '54 ans', texte: "C'est le temps écoulé depuis le dernier voyage humain vers la Lune, en décembre 1972." },
+      { titre: 'Un moteur européen', texte: "Le module qui propulse le vaisseau et fournit l'air, l'eau et l'électricité est construit en Europe." },
+      { titre: 'Sans se poser', texte: "Le vaisseau a contourné la Lune et la gravité l'a ramené vers la Terre, sans qu'il ait besoin de freiner." },
     ],
   },
   {

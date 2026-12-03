@@ -1,4 +1,4 @@
-import { InstancedMesh, Matrix4, Quaternion, Vector3, type Mesh, type MeshStandardMaterial, type Object3D } from 'three'
+import { DoubleSide, InstancedMesh, Matrix4, Quaternion, Vector3, type Mesh, type MeshStandardMaterial, type Object3D } from 'three'
 import type { Pose } from '../decor'
 import type { Epoque, Modele } from '../epoques'
 
@@ -123,7 +123,10 @@ export function instances(source: Object3D, matrices: Matrix4[]): InstancedMesh[
 export function eclairerTout(scene: Object3D, gain = 2) {
   scene.traverse((objet) => {
     const matiere = (objet as Mesh).material as MeshStandardMaterial | undefined
-    if (matiere?.isMeshStandardMaterial) eclairer(matiere, gain)
+    if (!matiere?.isMeshStandardMaterial) return
+    eclairer(matiere, gain)
+    // Vu de près, le moindre joint entre deux pièces d'un modèle laisse voir à travers : on dessine les deux faces.
+    if (gain <= 1) matiere.side = DoubleSide
   })
 }
 
