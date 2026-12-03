@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { anneeA, MAINTENANT, STOPS, typo, type Stop } from '../data/stops'
+import { epoqueDe } from '../epoques'
 import { useVisit } from '../state'
 import { allerA, gallery } from '../trajet'
 
 // La frise du temps : toutes les stations sur une ligne, de 2006 à 2046.
 // On y voit où est l'embarcation, et on clique une station pour y aller directement, sans suivre l'ordre.
-// Pendant le trajet, un grand compteur affiche l'année que l'on traverse.
+// Pendant le trajet, un grand compteur affiche l'année que l'on traverse, et sous lui le nom de l'époque, à sa couleur.
 
 function etiquette(stop: Stop) {
   if (stop.kind === 'piece') return String(stop.piece.year)
@@ -38,6 +39,7 @@ export default function Frise({ className = '' }: { className?: string }) {
   const enRoute = useVisit((s) => s.enRoute)
   const wagon = useRef<HTMLSpanElement>(null)
   const compteur = useRef<HTMLParagraphElement>(null)
+  const epoque = useRef<HTMLParagraphElement>(null)
 
   // Le repère de l'embarcation et le compteur suivent le trajet image par image, sans passer par React.
   useEffect(() => {
@@ -53,6 +55,11 @@ export default function Frise({ className = '' }: { className?: string }) {
           annee = ici
           compteur.current.textContent = String(ici)
           compteur.current.dataset.futur = String(ici > MAINTENANT)
+          const traversee = epoqueDe(ici)
+          if (epoque.current && epoque.current.textContent !== traversee.nom) {
+            epoque.current.textContent = traversee.nom
+            epoque.current.style.color = traversee.accent
+          }
         }
       }
       image = requestAnimationFrame(suivre)
@@ -84,6 +91,7 @@ export default function Frise({ className = '' }: { className?: string }) {
         ))}
       </nav>
       <p ref={compteur} aria-hidden className={`compteur ${enRoute ? 'visible' : ''}`} />
+      <p ref={epoque} aria-hidden className={`epoque-traversee ${enRoute ? 'visible' : ''}`} />
     </>
   )
 }

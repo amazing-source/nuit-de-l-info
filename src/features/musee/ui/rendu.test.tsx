@@ -120,6 +120,15 @@ describe('la barre et la frise', () => {
     expect(compter(html, /data-genre="souvenir"/g)).toBe(5)
   })
 
+  it('prévoit le compteur d’années et le nom de l’époque pour le trajet, cachés aux lecteurs d’écran', async () => {
+    await charger()
+    const { default: Barre } = await import('./Barre')
+    const html = renderToStaticMarkup(<Barre />)
+    // À l'arrêt, ni l'un ni l'autre n'est visible : ils n'apparaissent que quand l'embarcation roule.
+    expect(html).toMatch(/<p aria-hidden="true" class="compteur ?"><\/p>/)
+    expect(html).toMatch(/<p aria-hidden="true" class="epoque-traversee ?"><\/p>/)
+  })
+
   it('garde le plan, le son et la pause toujours à portée', async () => {
     await charger()
     const { default: Barre } = await import('./Barre')

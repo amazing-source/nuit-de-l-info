@@ -292,6 +292,29 @@ html.trajet body {
 .compteur.visible {
   opacity: 1;
 }
+/* Sous le compteur, le nom de l'époque que l'on traverse, à sa couleur. */
+.epoque-traversee {
+  position: fixed;
+  bottom: 4.6vh;
+  left: 50%;
+  z-index: 12;
+  width: max-content;
+  max-width: 92vw;
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 1.1vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgb(13 13 16 / 0.95);
+  opacity: 0;
+  transition: opacity 0.35s ease, color 0.6s ease;
+  pointer-events: none;
+}
+.epoque-traversee.visible {
+  opacity: 1;
+}
 .compteur[data-futur="true"] {
   color: var(--color-signal);
 }
