@@ -105,7 +105,8 @@ function Trajet() {
       const visit = useVisit.getState()
       // Le visiteur reprend la main : la visite guidée s'arrête.
       if (visit.visite.enCours) visit.arreterVisite()
-      allerA(Math.round(gallery.focus) + sens)
+      // On part de la station déjà visée : plusieurs appuis rapides font avancer d'autant de stations.
+      allerA(trajet.cible + sens)
     }
     let doigt: { x: number; y: number } | null = null
     const onMove = (event: PointerEvent) => {

@@ -7,9 +7,11 @@ import {
   CircleGeometry,
   Color,
   CylinderGeometry,
+  DoubleSide,
   MathUtils,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  PlaneGeometry,
   ShaderMaterial,
   SphereGeometry,
   TorusGeometry,
@@ -20,13 +22,16 @@ import { useQuality } from '../../../lib/quality'
 import type { Stop } from '../data/stops'
 import { gallery } from '../trajet'
 import { useVisit } from '../state'
-import { PAPER, prng, SCULPT_Y, SIGNAL, SPHERE, textures } from './commun'
+import { ecrire, PAPER, prng, SCULPT_Y, SIGNAL, SPHERE, textures } from './commun'
 import { META, SCULPTURES } from './sculptures'
 
 const SOCLE = new CylinderGeometry(0.5, 0.56, 0.95, 48)
 const ANNEAU = new TorusGeometry(0.5, 0.011, 8, 72)
 const HALO = new CircleGeometry(1.7, 48)
 const VERRE = new SphereGeometry(SPHERE, 48, 32)
+// Le faisceau d'un projecteur : un cône ouvert, étroit en haut, qui s'élargit jusqu'au socle.
+const FAISCEAU = new CylinderGeometry(0.1, 1.05, 4.4, 40, 1, true)
+const PLAQUE = new PlaneGeometry(0.44, 0.165)
 const socleMaterial = new MeshStandardMaterial({ color: '#131317', roughness: 0.5, metalness: 0.3 })
 const PAPER_C = new Color(PAPER)
 const SIGNAL_C = new Color(SIGNAL)
@@ -105,10 +110,27 @@ export default function Exhibit({
         blending: AdditiveBlending,
         depthWrite: false,
       }),
+      // Lumineux en haut, il s'éteint en descendant vers la pièce.
+      faisceau: new MeshBasicMaterial({
+        map: textures().vertical,
+        color: PAPER,
+        transparent: true,
+        opacity: 0.07,
+        blending: AdditiveBlending,
+        depthWrite: false,
+        side: DoubleSide,
+      }),
+      plaque: new MeshBasicMaterial({ map: ecrire(String(piece.year), true), transparent: true, toneMapped: false }),
     }),
-    [souvenir],
+    [souvenir, piece.year],
   )
-  useEffect(() => () => Object.values(m).forEach((material) => material.dispose()), [m])
+  useEffect(
+    () => () => {
+      m.plaque.map?.dispose()
+      Object.values(m).forEach((material) => material.dispose())
+    },
+    [m],
+  )
 
   const Sculpture = SCULPTURES[piece.sculpture]
   const { spin, lourd } = META[piece.sculpture]
@@ -154,6 +176,9 @@ export default function Exhibit({
     m.anneau.color.lerp(teinte, k)
     m.halo.color.lerp(teinte, k)
     m.halo.opacity = (etat === 'ancre' ? 0.3 : 0.16) + a.pop * 0.4
+    m.faisceau.color.lerp(teinte, k)
+    m.faisceau.opacity = (etat === 'efface' ? 0.02 : 0.075) + a.pop * 0.25
+    m.plaque.color.lerp(teinte, k)
 
     const float = flotte.current
     if (float) {
@@ -173,6 +198,9 @@ export default function Exhibit({
       <mesh geometry={SOCLE} material={socleMaterial} position-y={0.475} />
       <mesh geometry={ANNEAU} material={m.anneau} position-y={0.955} rotation-x={Math.PI / 2} />
       <mesh geometry={HALO} material={m.halo} position-y={0.014} rotation-x={-Math.PI / 2} />
+      {/* La plaque de l'année, face à l'embarcation, et le faisceau du projecteur (sauf en mode sobre). */}
+      <mesh geometry={PLAQUE} material={m.plaque} position={[0, 0.6, 0.545]} rotation-x={-0.063} />
+      {tier !== 'low' && <mesh geometry={FAISCEAU} material={m.faisceau} position-y={0.95 + 2.2} />}
       <group ref={flotte} position-y={SCULPT_Y} scale={0.62}>
         {/* Le temps qu'une maquette arrive, la sphère reste vide : le reste de la scène ne s'arrête pas. */}
         <Suspense fallback={null}>{charge && <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />}</Suspense>

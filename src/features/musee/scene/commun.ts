@@ -27,7 +27,7 @@ export type SculptureProps = {
 // Hasard reproductible : une sculpture a la même forme à chaque visite.
 export function prng(seed: number) {
   return () => {
-    seed = (seed + 0x6d2b79f5) | 0
+    seed = Math.trunc(seed + 0x6d2b79f5) % 0x100000000
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
@@ -49,6 +49,31 @@ function gradient(kind: 'radial' | 'vertical') {
   context.fillRect(0, 0, size, size)
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
+  return texture
+}
+
+// Un mot ou une année écrits sur une texture, en blanc : la couleur vient ensuite de la matière.
+// `cadre` : un fond sombre et un filet, comme une plaque vissée sur un socle.
+export function ecrire(texte: string, cadre = false) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 96
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  const context = canvas.getContext('2d')
+  if (!context) return texture
+  if (cadre) {
+    context.fillStyle = 'rgba(13,13,16,0.92)'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.strokeStyle = 'rgba(255,255,255,0.55)'
+    context.lineWidth = 3
+    context.strokeRect(5, 5, canvas.width - 10, canvas.height - 10)
+  }
+  context.font = '600 58px ui-monospace, "Cascadia Code", "SF Mono", Menlo, monospace'
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillStyle = '#fff'
+  context.fillText(texte, canvas.width / 2, 52)
   return texture
 }
 

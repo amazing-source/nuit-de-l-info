@@ -36,6 +36,15 @@ def parse_args():
     return p.parse_args(argv)
 
 
+def inside_project(value, extensions):
+    """Refuse un chemin qui sort du dossier où la commande est lancée, ou qui n'a pas la bonne extension."""
+    root = os.path.realpath(os.getcwd())
+    path = os.path.realpath(os.path.join(root, value))
+    if not path.startswith(root + os.sep) or not path.lower().endswith(extensions):
+        raise SystemExit(f"[bake] chemin refusé : {value} (attendu : un fichier {' ou '.join(extensions)} dans {root})")
+    return path
+
+
 def select_only(objects, active=None):
     for o in bpy.context.view_layer.objects:
         o.select_set(o in objects)
@@ -137,7 +146,7 @@ def main():
     if args.src:
         for ob in list(bpy.data.objects):
             bpy.data.objects.remove(ob, do_unlink=True)
-        bpy.ops.import_scene.gltf(filepath=os.path.abspath(args.src))
+        bpy.ops.import_scene.gltf(filepath=inside_project(args.src, (".glb", ".gltf")))
 
     meshes = [o for o in scene.objects if o.type == "MESH" and o.visible_get()]
     if not meshes:
@@ -173,7 +182,7 @@ def main():
     for ob in meshes:
         swap_to_unlit(ob, images[ob.name])
 
-    out = os.path.abspath(args.out)
+    out = inside_project(args.out, (".glb",))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     select_only(meshes)
     bpy.ops.export_scene.gltf(

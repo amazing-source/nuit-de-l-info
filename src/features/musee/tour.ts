@@ -71,15 +71,22 @@ export function useVisiteGuidee() {
       }
       allerA(arret.index)
       const texte = texteDe(arret.stop)
-      // On laisse la caméra arriver avant de parler.
-      minuteur = window.setTimeout(() => {
+      // On attend que l'embarcation soit arrivée avant de parler (au plus vingt secondes, si elle n'arrive jamais).
+      const depart = Date.now()
+      const attendre = () => {
         if (annule) return
+        const { active, enRoute } = useVisit.getState()
+        if ((enRoute || active !== arret.index) && Date.now() - depart < 20000) {
+          minuteur = window.setTimeout(attendre, 200)
+          return
+        }
         const suivant = () => {
           minuteur = window.setTimeout(etape, 900)
         }
         if (voix && parler(texte, suivant)) return
         minuteur = window.setTimeout(etape, lecture(texte))
-      }, 1800)
+      }
+      minuteur = window.setTimeout(attendre, 400)
     }
     etape()
 

@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { BoxGeometry, CanvasTexture, Color, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, Vector3, type InstancedMesh } from 'three'
+import { BoxGeometry, Color, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, type InstancedMesh } from 'three'
 import { useQuality } from '../../../lib/quality'
 import { ANNEES, DEBUT, FIN, MAINTENANT, SOUVENIRS, stationDe, STOPS } from '../data/stops'
 import { useVisit, type Etat } from '../state'
 import { trajet } from '../trajet'
 import { distanceDe, DISTANCES, droiteA, poseA } from '../voie'
-import { PAPER, prng, SIGNAL } from './commun'
+import { ecrire, PAPER, prng, SIGNAL } from './commun'
 
 // Les portiques : un par année, de 2006 à 2046. L'embarcation les traverse un à un, on sent le temps défiler.
 // Ceux des stations sont plus lumineux. Après 2026, il leur manque des morceaux : le futur s'efface.
@@ -64,24 +64,6 @@ function construire(): Portique[] {
   return portiques
 }
 
-// L'année, écrite en blanc sur fond transparent : la couleur vient de la matière.
-function ecrire(annee: number) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 96
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    ctx.font = '600 58px ui-monospace, "Cascadia Code", "SF Mono", Menlo, monospace'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillStyle = '#fff'
-    ctx.fillText(String(annee), 128, 52)
-  }
-  return texture
-}
-
 // La couleur d'un portique : orange pour le présent et pour un souvenir ancré, éteint pour un souvenir effacé.
 function couleurDe(portique: Portique, etat: Etat | undefined, sortie: Color) {
   if (portique.annee === MAINTENANT || etat === 'ancre') return sortie.copy(SIGNAL_C).multiplyScalar(0.95)
@@ -120,7 +102,7 @@ export default function Portiques() {
         position: p.position.clone().addScaledVector(HAUT, HAUTEUR + (p.majeur ? 0.42 : 0.28)),
         cap: p.cap,
         largeur: p.majeur ? 1.5 : 0.85,
-        matiere: new MeshBasicMaterial({ map: ecrire(p.annee), transparent: true, depthWrite: false, toneMapped: false }),
+        matiere: new MeshBasicMaterial({ map: ecrire(String(p.annee)), transparent: true, depthWrite: false, toneMapped: false }),
       }))
     return { portiques, barres, panneaux }
   }, [tier])
