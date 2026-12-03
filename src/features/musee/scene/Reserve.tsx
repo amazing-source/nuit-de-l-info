@@ -3,8 +3,6 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, RoundedBox } from '@react-three/drei'
 import {
   AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
   CatmullRomCurve3,
   Color,
   MathUtils,
@@ -12,7 +10,6 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   Quaternion,
-  ShaderMaterial,
   TubeGeometry,
   Vector3,
   type Group,
@@ -25,6 +22,7 @@ import { useVisit } from '../state'
 import { gallery, regard, surMouvement, trajet } from '../trajet'
 import { AVANT, DISTANCES, droiteA, LATERAL, LONGUEUR, placeDe, poseA } from '../voie'
 import { INK, layout, PAPER, prng, SIGNAL, textures } from './commun'
+import { Airs, Etoiles, Teinte } from './Ciel'
 import Exhibit from './Exhibit'
 import Portiques from './Portiques'
 
@@ -68,7 +66,9 @@ export default function Reserve() {
       <Wagon />
       <Rails />
       <Etageres key={tier} />
-      <Lointain key={`lointain-${tier}`} />
+      <Etoiles key={`etoiles-${tier}`} />
+      <Airs key={`airs-${tier}`} />
+      <Teinte />
       <Portiques key={`portiques-${tier}`} />
       {STOPS.map((stop, index) => {
         const place = places[index]
@@ -356,105 +356,8 @@ function Etageres() {
         <sphereGeometry args={[1, 10, 8]} />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
-      {tier !== 'low' && <Oubli />}
     </>
   )
-}
-
-// Le lointain : des milliers de souvenirs minuscules, très loin autour de la voie. La réserve paraît sans fin,
-// et ils glissent lentement quand l'embarcation avance. Ils ne prennent pas le brouillard.
-function Lointain() {
-  const tier = useQuality((s) => s.tier)
-  const geometry = useMemo(() => {
-    const random = prng(2006)
-    const total = tier === 'low' ? 900 : 2600
-    const positions = new Float32Array(total * 3)
-    for (let i = 0; i < total; i++) {
-      // Un grand manchon autour de la voie : jamais à moins de 35 mètres.
-      const angle = random() * Math.PI * 2
-      const rayon = 35 + 90 * Math.sqrt(random())
-      positions.set([Math.cos(angle) * rayon, Math.sin(angle) * rayon * 0.6 + 8, 40 - random() * (LONGUEUR + 90)], i * 3)
-    }
-    const geometry = new BufferGeometry()
-    geometry.setAttribute('position', new BufferAttribute(positions, 3))
-    return geometry
-  }, [tier])
-  useEffect(() => () => geometry.dispose(), [geometry])
-  return (
-    <points geometry={geometry} frustumCulled={false}>
-      <pointsMaterial color={PAPER} size={1.6} sizeAttenuation={false} transparent opacity={0.3} depthWrite={false} fog={false} toneMapped={false} />
-    </points>
-  )
-}
-
-// L'oubli : la poussière des souvenirs du futur, qui tombe le long de la voie après 2026.
-function Oubli() {
-  const dpr = useThree((s) => s.viewport.dpr)
-  const { geometry, material } = useMemo(() => {
-    const random = prng(2046)
-    const total = 700
-    const positions = new Float32Array(total * 3)
-    const seed = new Float32Array(total)
-    const position = new Vector3()
-    const direction = new Vector3()
-    const droite = new Vector3()
-    for (let i = 0; i < total; i++) {
-      // Plus dense vers 2046.
-      const d = D_PRESENT + (LONGUEUR - D_PRESENT) * Math.sqrt(random())
-      poseA(d, position, direction)
-      droiteA(d, droite)
-      position.addScaledVector(droite, (random() * 2 - 1) * 11)
-      positions.set([position.x, random() * 9 - 2, position.z], i * 3)
-      seed[i] = random()
-    }
-    const geometry = new BufferGeometry()
-    geometry.setAttribute('position', new BufferAttribute(positions, 3))
-    geometry.setAttribute('aSeed', new BufferAttribute(seed, 1))
-    const material = new ShaderMaterial({
-      uniforms: { uTime: { value: 0 }, uScale: { value: 40 }, uColor: { value: new Color(PAPER) } },
-      transparent: true,
-      depthWrite: false,
-      blending: AdditiveBlending,
-      vertexShader: /* glsl */ `
-        uniform float uTime;
-        uniform float uScale;
-        attribute float aSeed;
-        varying float vAlpha;
-        void main() {
-          vec3 p = position;
-          // Chaque grain tombe lentement, puis repart d'en haut.
-          p.y = mod(position.y + 2.0 - uTime * (0.12 + 0.3 * aSeed), 9.0) - 2.0;
-          p.x += sin(uTime * 0.4 + aSeed * 30.0) * 0.12;
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          gl_Position = projectionMatrix * mv;
-          gl_PointSize = uScale * (0.5 + aSeed) / -mv.z;
-          vAlpha = smoothstep(-2.0, -0.6, p.y) * (0.25 + 0.5 * aSeed) * (1.0 - smoothstep(30.0, 60.0, -mv.z));
-        }`,
-      fragmentShader: /* glsl */ `
-        uniform vec3 uColor;
-        varying float vAlpha;
-        void main() {
-          vec2 c = gl_PointCoord - 0.5;
-          float d = dot(c, c);
-          if (d > 0.25) discard;
-          gl_FragColor = vec4(uColor, vAlpha * (1.0 - smoothstep(0.02, 0.25, d)));
-          #include <colorspace_fragment>
-        }`,
-    })
-    return { geometry, material }
-  }, [])
-  useEffect(
-    () => () => {
-      geometry.dispose()
-      material.dispose()
-    },
-    [geometry, material],
-  )
-  useFrame((state) => {
-    material.uniforms.uScale.value = 40 * dpr
-    if (!useQuality.getState().paused) material.uniforms.uTime.value = state.clock.elapsedTime
-  })
-  return <points geometry={geometry} material={material} frustumCulled={false} />
 }
 
 // La plaque tournante de 2026 : le présent, d'où partent les voies du futur.
