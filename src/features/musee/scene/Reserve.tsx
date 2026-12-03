@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, RoundedBox } from '@react-three/drei'
 import {
@@ -14,8 +14,10 @@ import {
   Vector3,
   type Group,
   type InstancedMesh,
+  type Object3D,
   type PerspectiveCamera,
 } from 'three'
+import ErrorBoundary from '../../../components/ErrorBoundary'
 import { useQuality } from '../../../lib/quality'
 import { PRESENT, STOPS } from '../data/stops'
 import { useVisit } from '../state'
@@ -25,6 +27,7 @@ import { INK, layout, PAPER, prng, SCULPT_Y, SIGNAL, SPHERE, textures } from './
 import { Airs, Etoiles, Teinte } from './Ciel'
 import Decors from './Decor'
 import Exhibit from './Exhibit'
+import { Mobilier, Voie } from './Mobilier'
 import Portiques from './Portiques'
 
 // Bloom et vignette : un chunk à part, chargé seulement en qualité haute.
@@ -58,23 +61,37 @@ export default function Reserve() {
   }, [invalidate])
 
   const places = useMemo(() => STOPS.map((stop, index) => (stop.kind === 'piece' ? placeDe(index) : null)), [])
+  // Le mobilier modelé dans Blender remplace les formes simples dès qu'il est chargé ; s'il manque, elles restent.
+  const [wagon, setWagon] = useState<Object3D | null>(null)
+  const [mobilier, setMobilier] = useState(false)
+  const mobilierPret = useCallback(() => setMobilier(true), [])
 
   return (
     <>
       <color attach="background" args={[INK]} />
       <fog attach="fog" args={[INK, 12, 62]} />
       <Eclairage />
-      <Wagon />
-      <Rails />
+      <Wagon modele={wagon} />
+      {!wagon && <Rails />}
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <Voie onWagon={setWagon} />
+        </Suspense>
+      </ErrorBoundary>
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <Mobilier places={places} onPret={mobilierPret} />
+        </Suspense>
+      </ErrorBoundary>
       <Decors />
       <Etoiles key={`etoiles-${tier}`} />
       <Airs key={`airs-${tier}`} />
       <Teinte />
-      <Portiques key={`portiques-${tier}`} />
+      <Portiques key={`portiques-${tier}`} barres={!mobilier} />
       {STOPS.map((stop, index) => {
         const place = places[index]
         return stop.kind === 'piece' && place ? (
-          <Exhibit key={stop.key} stop={stop} index={index} position={place.position} rotationY={place.rotationY} />
+          <Exhibit key={stop.key} stop={stop} index={index} position={place.position} rotationY={place.rotationY} socle={!mobilier} />
         ) : null
       })}
       <Plaque />
@@ -108,7 +125,8 @@ const ANGLE_PIECE = Math.atan2(LATERAL, AVANT)
 // L'embarcation et le regard du visiteur.
 // L'embarcation suit les rails ; la tête, elle, tourne librement (souris ou doigt),
 // et se tourne d'elle-même vers la pièce quand on arrive à une station.
-function Wagon() {
+// `modele` : l'embarcation modelée dans Blender, quand elle est arrivée. Sinon, une coque faite de quelques boîtes.
+function Wagon({ modele }: { modele: Object3D | null }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const coque = useRef<Group>(null)
   const etat = useRef({ cap: new Quaternion(), yaw: 0, pitch: 0, roulis: 0, pret: false, examen: 0, orbite: 0 })
@@ -252,14 +270,20 @@ function Wagon() {
   return (
     // Repère de l'embarcation : -z = vers l'avant, comme une caméra.
     <group ref={coque}>
-      <RoundedBox args={[1.5, 0.5, 2.5]} radius={0.12} smoothness={3} material={m.coque} position={[0, 0.3, 0.1]} />
-      {/* La proue, visible en bas de l'image : on sent qu'on est à bord. */}
-      <RoundedBox args={[1.5, 0.3, 0.14]} radius={0.06} smoothness={3} material={m.coque} position={[0, 0.5, -1.2]} />
-      <mesh material={m.lisere} position={[0, 0.655, -1.265]}>
-        <boxGeometry args={[1.38, 0.008, 0.012]} />
-      </mesh>
-      <RoundedBox args={[0.1, 0.22, 2.3]} radius={0.04} smoothness={3} material={m.coque} position={[-0.74, 0.55, 0.05]} />
-      <RoundedBox args={[0.1, 0.22, 2.3]} radius={0.04} smoothness={3} material={m.coque} position={[0.74, 0.55, 0.05]} />
+      {modele ? (
+        <primitive object={modele} />
+      ) : (
+        <>
+          <RoundedBox args={[1.5, 0.5, 2.5]} radius={0.12} smoothness={3} material={m.coque} position={[0, 0.3, 0.1]} />
+          {/* La proue, visible en bas de l'image : on sent qu'on est à bord. */}
+          <RoundedBox args={[1.5, 0.3, 0.14]} radius={0.06} smoothness={3} material={m.coque} position={[0, 0.5, -1.2]} />
+          <mesh material={m.lisere} position={[0, 0.655, -1.265]}>
+            <boxGeometry args={[1.38, 0.008, 0.012]} />
+          </mesh>
+          <RoundedBox args={[0.1, 0.22, 2.3]} radius={0.04} smoothness={3} material={m.coque} position={[-0.74, 0.55, 0.05]} />
+          <RoundedBox args={[0.1, 0.22, 2.3]} radius={0.04} smoothness={3} material={m.coque} position={[0.74, 0.55, 0.05]} />
+        </>
+      )}
     </group>
   )
 }
