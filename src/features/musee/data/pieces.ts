@@ -47,6 +47,7 @@ export type SculptureKey =
   | 'notreDame'
   | 'nuitInfo'
   | 'exosquelette'
+  | 'plantnet'
 
 export type Source = { label: string; url: string }
 
@@ -164,6 +165,27 @@ export const PIECES: Piece[] = [
       { titre: 'Vingt lettres', texte: "Pour viser un gène, il suffit d'écrire un guide de vingt lettres d'ADN. C'est ce qui rend l'outil si simple à utiliser." },
       { titre: 'Juvisy-sur-Orge', texte: "Emmanuelle Charpentier y est née. Elle a étudié à Paris, puis a cherché en Autriche, en Suède et en Allemagne." },
       { titre: 'Deux femmes', texte: "En 2020, c'est la première fois qu'un prix Nobel de science est partagé par deux femmes, sans aucun homme." },
+    ],
+  },
+  {
+    id: 'plantnet',
+    kind: 'archive',
+    year: 2013,
+    theme: 'vivant',
+    famille: 'collectif',
+    sculpture: 'plantnet',
+    title: 'Une photo, et la plante a un nom',
+    cartel:
+      "En 2013, quatre instituts de recherche français et un réseau de botanistes amateurs lancent Pl@ntNet : on photographie une fleur, l'application propose son nom.",
+    story:
+      "Chaque photo envoyée aide à reconnaître la suivante, et sert aux chercheurs qui suivent la flore sauvage. Le projet avait commencé en 2009. Dix ans plus tard, l'application avait été téléchargée dix millions de fois, dans plus de 180 pays.",
+    who: 'Cirad, Inria, Inrae, IRD et le réseau Tela Botanica',
+    source: { label: 'Wikipédia, Pl@ntNet', url: 'https://en.wikipedia.org/wiki/Pl@ntNet' },
+    faits: [
+      { titre: '77 000 espèces', texte: "C'est le nombre de plantes que l'application sait reconnaître." },
+      { titre: 'Un milliard de photos', texte: "Les utilisateurs en ont envoyé plus d'un milliard. Chacune rend la suivante plus facile à identifier." },
+      { titre: 'Science participative', texte: "Les observations des promeneurs servent aux chercheurs : n'importe qui devient un peu botaniste." },
+      { titre: 'Prix Inria 2020', texte: "L'Académie des sciences a récompensé l'équipe pour ce travail." },
     ],
   },
   {
