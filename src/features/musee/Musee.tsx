@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect } from 'react'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { isTouch, useQuality } from '../../lib/quality'
-import { STOPS, type Stop } from './data/stops'
+import { anneeA, STOPS, type Stop } from './data/stops'
+import { sonDuTrajet } from './sfx'
 import { useVisit } from './state'
 import { useVisiteGuidee } from './tour'
-import { allerA, avancer, gallery, regard } from './trajet'
+import { allerA, avancer, gallery, regard, trajet } from './trajet'
 import Barre from './ui/Barre'
 import Cartel from './ui/Cartel'
 import Plan from './ui/Plan'
@@ -79,6 +80,8 @@ function Trajet() {
       const station = Math.round(gallery.focus)
       if (station !== visit.active) visit.setActive(station)
       if (roule !== visit.enRoute) visit.setEnRoute(roule)
+      // Le roulement et le tic des années suivent l'embarcation ; la pause et le réglage « Son » les coupent.
+      sonDuTrajet(Math.abs(trajet.v), anneeA(gallery.focus), visit.son && !useQuality.getState().paused)
       frame = requestAnimationFrame(boucle)
     }
     frame = requestAnimationFrame(boucle)

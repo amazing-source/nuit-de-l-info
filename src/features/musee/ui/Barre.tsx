@@ -12,6 +12,8 @@ export default function Barre() {
   const guidee = useVisit((s) => s.visite.enCours)
   const arreterVisite = useVisit((s) => s.arreterVisite)
   const setPlan = useVisit((s) => s.setPlan)
+  const son = useVisit((s) => s.son)
+  const toggleSon = useVisit((s) => s.toggleSon)
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-4 wide:px-14 wide:py-6 print:hidden">
@@ -34,6 +36,16 @@ export default function Barre() {
             Arrêter la visite
           </button>
         )}
+        {/* Sur téléphone, ce réglage est dans le plan : la barre n'a pas la place. */}
+        <button
+          type="button"
+          onClick={toggleSon}
+          aria-pressed={son}
+          aria-label={son ? 'Couper le son' : 'Remettre le son'}
+          className="bouton-barre hidden wide:inline-flex wide:items-center"
+        >
+          {son ? 'Son' : 'Muet'}
+        </button>
         <button type="button" onClick={() => setPlan(true)} className="bouton-barre">
           Plan
         </button>
