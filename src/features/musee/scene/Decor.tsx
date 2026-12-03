@@ -49,6 +49,32 @@ export default function Decors() {
   )
 }
 
+// La réserve est sombre et n'a presque pas de lampes : un modèle de décor y resterait noir.
+// Chaque matière rayonne donc un peu de sa propre couleur, comme une maquette éclairée dans sa vitrine.
+// Les ombres cuites dans Blender (la couleur par sommet) assombrissent aussi cette lumière : le relief reste lisible.
+// Ce qui brillait déjà (lampes, écrans, voyants) brille plus fort, assez pour rayonner en qualité haute.
+function eclairer(matiere: MeshStandardMaterial) {
+  if (matiere.userData.eclairee) return
+  matiere.userData.eclairee = true
+  matiere.metalness = Math.min(matiere.metalness, 0.5)
+  matiere.envMapIntensity = 2.4
+  if (matiere.emissive.getHex() === 0) {
+    matiere.emissive.copy(matiere.color)
+    matiere.emissiveIntensity = 0.5
+  } else {
+    matiere.emissiveIntensity = 2.6
+  }
+  matiere.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      #ifdef USE_COLOR
+        totalEmissiveRadiance *= vColor.rgb;
+      #endif`,
+    )
+  }
+}
+
 const HALO = new CircleGeometry(1, 32)
 const A_PLAT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2)
 
@@ -61,12 +87,8 @@ function Kit({ epoque }: { epoque: Epoque }) {
     const sources = new Map<string, Object3D>()
     scene.traverse((objet) => {
       if (objet.name.startsWith('prop_') && !sources.has(objet.name)) sources.set(objet.name, objet)
-      // La réserve est sombre : on rend les matières un peu plus sensibles à l'éclairage.
       const matiere = (objet as Mesh).material as MeshStandardMaterial | undefined
-      if (matiere?.isMeshStandardMaterial) {
-        matiere.metalness = Math.min(matiere.metalness, 0.5)
-        matiere.envMapIntensity = 2.4
-      }
+      if (matiere?.isMeshStandardMaterial) eclairer(matiere)
     })
     const poses = planDuDecor(epoque, tier === 'low' ? 0.5 : 1)
     const copies = poses.flatMap((pose) => {

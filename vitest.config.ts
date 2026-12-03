@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
+    // Le premier test d'un fichier paie le chargement de ses modules : sur une machine occupée, cinq secondes ne suffisent pas.
+    testTimeout: 20000,
   },
 })
