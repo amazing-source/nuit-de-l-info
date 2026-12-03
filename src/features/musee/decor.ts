@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import { DEBUT, FIN, stationDe, STOPS } from './data/stops'
 import type { Epoque } from './epoques'
 import { prng } from './scene/commun'
-import { AVANT, distanceDe, DISTANCES, droiteA, LONGUEUR, poseA } from './voie'
+import { AVANT, distanceDe, DISTANCES, droiteA, LONGUEUR, placeDe, poseA } from './voie'
 
 // Le plan du décor : où poser chaque modèle d'une époque, de part et d'autre de la voie.
 // Ce fichier ne contient que de la géométrie, comme voie.ts : la scène 3D charge les modèles et les pose.
@@ -21,6 +21,8 @@ export type Pose = {
 const PAS = 6.5
 // À droite de la voie, on laisse la place aux pièces du musée et à leur projecteur.
 const DEGAGEMENT = 7
+// Ce qui flotte reste au moins à cette distance de la voie, sur le côté.
+const ECART_EN_VOL = 4.5
 
 // Le tronçon de voie d'une époque, en mètres : [début, fin]. Les époques se touchent au milieu du trajet
 // entre deux années, et à elles toutes elles couvrent la voie d'un bout à l'autre.
@@ -64,15 +66,23 @@ export function planDuDecor(epoque: Epoque, densite = 1): Pose[] {
     })
   }
 
-  // Ce qui flotte : réparti au hasard dans le ciel de l'époque, des deux côtés et au-dessus de la voie.
+  // Ce qui flotte : réparti au hasard dans le ciel de l'époque, des deux côtés de la voie.
+  // Jamais juste au-dessus des rails : une lanterne à hauteur de visage boucherait la vue.
+  const pieces = STOPS.flatMap((stop, index) => (stop.kind === 'piece' ? [placeDe(index).position] : []))
+  const total = Math.round(26 * densite)
   for (const modele of enVol) {
-    for (let i = 0; i < Math.round(26 * densite); i++) {
+    // Quelques tirages tombent trop près d'une pièce du musée : on les rejette et on retire, sans jamais boucler sans fin.
+    for (let i = 0, essais = 0; i < total && essais < total * 8; essais++) {
       const d = debut + (fin - debut) * random()
       poseA(d, position, direction)
       droiteA(d, droite)
-      const place = position.clone().addScaledVector(droite, (random() * 2 - 1) * 17)
+      const cote = essais % 2 === 0 ? -1 : 1
+      const place = position.clone().addScaledVector(droite, cote * (ECART_EN_VOL + random() * 13))
       place.y = position.y + 3.5 + random() * 7.5
-      poses.push({ modele: modele.nom, position: place, rotationY: random() * Math.PI * 2, echelle: 0.8 + random() * 0.9, vol: true })
+      const pose = { modele: modele.nom, position: place, rotationY: random() * Math.PI * 2, echelle: 0.7 + random() * 0.6, vol: true }
+      if (pieces.some((piece) => Math.hypot(piece.x - place.x, piece.z - place.z) < DEGAGEMENT)) continue
+      poses.push(pose)
+      i++
     }
   }
   return poses

@@ -62,7 +62,8 @@ function eclairer(matiere: MeshStandardMaterial) {
     matiere.emissive.copy(matiere.color)
     matiere.emissiveIntensity = 0.5
   } else {
-    matiere.emissiveIntensity = 2.6
+    // On garde les écarts voulus dans Blender (une lampe brille plus qu'un voyant), en doublant le tout.
+    matiere.emissiveIntensity = Math.min(3.2, matiere.emissiveIntensity * 2)
   }
   matiere.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(

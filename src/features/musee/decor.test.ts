@@ -89,6 +89,26 @@ describe('le plan du décor', () => {
     }
   })
 
+  it('ne fait passer aucune lanterne dans le visage du visiteur', () => {
+    const futur = EPOQUES[EPOQUES.length - 1]
+    for (const lanterne of planDuDecor(futur).filter((pose) => pose.vol)) {
+      // Au moins trois mètres sur le côté de la voie, et pas plus grosse qu'une personne.
+      expect(versLaVoie(lanterne.position).ecart).toBeGreaterThan(3)
+      expect(lanterne.echelle).toBeLessThanOrEqual(1.3)
+    }
+  })
+
+  it('ne fait flotter aucune lanterne devant une pièce du musée', () => {
+    const pieces = STOPS.map((stop, index) => (stop.kind === 'piece' ? placeDe(index).position : null)).filter((p): p is Vector3 => p !== null)
+    const futur = EPOQUES[EPOQUES.length - 1]
+    const lanternes = planDuDecor(futur).filter((pose) => pose.vol)
+    for (const lanterne of lanternes) {
+      for (const piece of pieces) expect(Math.hypot(piece.x - lanterne.position.x, piece.z - lanterne.position.z)).toBeGreaterThan(6)
+    }
+    // Les écarter des pièces n'en retire aucune.
+    expect(lanternes).toHaveLength(26)
+  })
+
   it('donne le même décor à chaque visite, et un décor plus léger en mode sobre', () => {
     const epoque = EPOQUES[2]
     expect(planDuDecor(epoque).map((p) => p.position.toArray())).toEqual(planDuDecor(epoque).map((p) => p.position.toArray()))
