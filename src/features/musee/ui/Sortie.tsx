@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { lireAncrages } from '../collectif'
 import { SOUVENIRS, stopIndex, typo } from '../data/stops'
 import { allerA } from '../trajet'
 import { useVisit } from '../state'
@@ -9,6 +11,13 @@ export default function Sortie() {
   const billet = useVisit((s) => s.billet)
   const saisie = useVisit((s) => s.saisie)
   const recommencer = useVisit((s) => s.recommencer)
+  const collectif = useVisit((s) => s.collectif)
+  // La mémoire collective : ce que tous les visiteurs ont ancré, lu à l'arrivée à la sortie.
+  useEffect(() => {
+    void lireAncrages().then((totaux) => {
+      if (totaux) useVisit.getState().setCollectif(totaux)
+    })
+  }, [])
 
   const ancres = SOUVENIRS.filter((p) => etat[p.id] === 'ancre').length
   const total = SOUVENIRS.length
@@ -50,6 +59,11 @@ export default function Sortie() {
                 ) : (
                   <>
                     <p className="mt-1 font-display text-xl wide:text-2xl">{typo(piece.title)}</p>
+                    {collectif[piece.id] ? (
+                      <p className="etiquette mt-1 text-paper/55 print:hidden">
+                        Ancré {collectif[piece.id]} fois par les visiteurs du musée
+                      </p>
+                    ) : null}
                     {e === 'ancre' ? (
                       <p className="mt-1 leading-relaxed text-paper/75">Premier pas, déjà réel : {typo(piece.seed.text)}</p>
                     ) : (
@@ -102,7 +116,8 @@ export default function Sortie() {
             l'hélicoptère Ingenuity et du télescope James Webb : NASA.
           </p>
           <p>
-            Ce site ne dépose aucun cookie et ne collecte aucune donnée.{' '}
+            Ce site ne dépose aucun cookie et ne sait rien de vous. Quand vous ancrez un souvenir, il ajoute seulement 1
+            à un compteur commun.{' '}
             <a
               href="https://github.com/amazing-source/nuit-de-l-info"
               target="_blank"

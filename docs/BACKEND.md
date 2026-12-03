@@ -12,6 +12,16 @@
 
 Personne n'a besoin d'un compte Supabase ou Vercel pour coder : `npm ci && npm run dev` suffit, le `.env` est dans le dépôt.
 
+## Ce que la base contient
+
+| Table | À quoi elle sert | Qui peut quoi |
+|---|---|---|
+| `ancrages` | La mémoire collective du musée : combien de visiteurs ont ancré chaque souvenir du futur | Tout le monde lit. Personne n'écrit dans la table : on appelle la fonction `ancrer(p_piece)`, qui ajoute 1 au compteur d'un souvenir connu et renvoie le nouveau total |
+
+Limite connue : rien n'empêche quelqu'un d'appeler `ancrer` en boucle pour gonfler un compteur. Ce n'est qu'un nombre (aucun texte libre, aucune donnée personnelle), donc on l'accepte pour cette nuit.
+
+Côté code : `src/features/musee/collectif.ts`. Sans base, ou hors ligne, il renvoie `null` et le musée n'affiche simplement pas les compteurs.
+
 ## La règle qui protège tout
 
 La clé `publishable` est **publique** (elle est dans le JavaScript du site). Ce qui protège les données, ce sont les **politiques RLS** de chaque table :

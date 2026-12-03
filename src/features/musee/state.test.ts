@@ -198,6 +198,14 @@ describe('la visite', () => {
     expect(useVisit.getState().visite.enCours).toBe(false)
   })
 
+  it('retient la mémoire collective au fil des réponses de la base', async () => {
+    const { useVisit } = await charger()
+    expect(useVisit.getState().collectif).toEqual({})
+    useVisit.getState().setCollectif({ ozone: 12, memoire: 3 })
+    useVisit.getState().setCollectif({ ozone: 13 })
+    expect(useVisit.getState().collectif).toEqual({ ozone: 13, memoire: 3 })
+  })
+
   it('repart de zéro quand on recommence', async () => {
     const { useVisit, SOUVENIRS, PRESENT, DUREES } = await charger()
     useVisit.getState().entrer('obscura')

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { m } from 'motion/react'
 import { THEMES } from '../data/pieces'
+import { compterAncrage, rang } from '../collectif'
 import { anchorId, STOPS, typo, type Stop } from '../data/stops'
 import { allerA } from '../trajet'
 import { useVisit } from '../state'
@@ -25,6 +26,14 @@ export default function Cartel({ stop, index, numero }: { stop: Extract<Stop, { 
   const nettete = useVisit((s) => (souvenir ? s.nettete[piece.id] : 1))
   const etat = useVisit((s) => (souvenir ? s.etat[piece.id] : null))
   const ancrer = useVisit((s) => s.ancrer)
+  const collectif = useVisit((s) => s.collectif[piece.id])
+  // Ancrer, puis l'ajouter à la mémoire collective : la base répond avec le nombre de visiteurs qui l'ont fait.
+  const ancrerIci = () => {
+    ancrer(piece.id)
+    void compterAncrage(piece.id).then((total) => {
+      if (total) useVisit.getState().setCollectif({ [piece.id]: total })
+    })
+  }
   // Sur grand écran l'histoire est dépliée ; sur téléphone elle reste repliée pour laisser voir la sculpture.
   const [histoire, setHistoire] = useState(estLarge)
   const [reel, setReel] = useState(estLarge)
@@ -138,10 +147,17 @@ export default function Cartel({ stop, index, numero }: { stop: Extract<Stop, { 
 
                 <m.div variants={ligne} className="mt-5 flex min-h-12 flex-wrap items-center gap-x-5 gap-y-3">
                   {etat === 'ancre' ? (
-                    <p className="tampon">Souvenir ancré</p>
+                    <>
+                      <p className="tampon">Souvenir ancré</p>
+                      {collectif ? (
+                        <p className="text-sm text-paper/75">
+                          Vous êtes la <strong className="font-semibold text-signal">{rang(collectif)}</strong> personne à l'ancrer dans ce musée.
+                        </p>
+                      ) : null}
+                    </>
                   ) : (
                     <>
-                      <button type="button" onClick={() => ancrer(piece.id)} className="bouton-ancrer">
+                      <button type="button" onClick={ancrerIci} className="bouton-ancrer">
                         Ancrer ce souvenir
                       </button>
                       <div className="flex items-center gap-3">

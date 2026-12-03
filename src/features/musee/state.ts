@@ -26,6 +26,8 @@ type State = {
   nettete: Record<string, number>
   etat: Record<string, Etat>
   futurOuvert: boolean
+  // La mémoire collective : combien de visiteurs ont ancré chaque souvenir (vide tant que la base n'a pas répondu).
+  collectif: Record<string, number>
   // WCAG 2.2.1 : la limite de temps se désactive.
   sansChrono: boolean
   son: boolean
@@ -35,6 +37,7 @@ type State = {
   visite: Visite
   setActive: (index: number) => void
   setEnRoute: (enRoute: boolean) => void
+  setCollectif: (totaux: Record<string, number>) => void
   entrer: (saisie: string) => void
   ancrer: (id: string) => void
   tick: (dt: number) => void
@@ -70,6 +73,7 @@ export const useVisit = create<State>((set, get) => ({
   saisie: '',
   billet: null,
   ...neuf(),
+  collectif: {},
   sansChrono: false,
   son: true,
   plan: false,
@@ -83,6 +87,7 @@ export const useVisit = create<State>((set, get) => ({
   },
 
   setEnRoute: (enRoute) => set({ enRoute }),
+  setCollectif: (totaux) => set({ collectif: { ...get().collectif, ...totaux } }),
 
   entrer: (saisie) => set({ saisie, billet: numeroDeBillet(saisie) }),
 
