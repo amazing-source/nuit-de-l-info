@@ -68,6 +68,7 @@ export default function Reserve() {
       <Wagon />
       <Rails />
       <Etageres key={tier} />
+      <Lointain key={`lointain-${tier}`} />
       <Portiques key={`portiques-${tier}`} />
       {STOPS.map((stop, index) => {
         const place = places[index]
@@ -357,6 +358,32 @@ function Etageres() {
       </instancedMesh>
       {tier !== 'low' && <Oubli />}
     </>
+  )
+}
+
+// Le lointain : des milliers de souvenirs minuscules, très loin autour de la voie. La réserve paraît sans fin,
+// et ils glissent lentement quand l'embarcation avance. Ils ne prennent pas le brouillard.
+function Lointain() {
+  const tier = useQuality((s) => s.tier)
+  const geometry = useMemo(() => {
+    const random = prng(2006)
+    const total = tier === 'low' ? 900 : 2600
+    const positions = new Float32Array(total * 3)
+    for (let i = 0; i < total; i++) {
+      // Un grand manchon autour de la voie : jamais à moins de 35 mètres.
+      const angle = random() * Math.PI * 2
+      const rayon = 35 + 90 * Math.sqrt(random())
+      positions.set([Math.cos(angle) * rayon, Math.sin(angle) * rayon * 0.6 + 8, 40 - random() * (LONGUEUR + 90)], i * 3)
+    }
+    const geometry = new BufferGeometry()
+    geometry.setAttribute('position', new BufferAttribute(positions, 3))
+    return geometry
+  }, [tier])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return (
+    <points geometry={geometry} frustumCulled={false}>
+      <pointsMaterial color={PAPER} size={1.6} sizeAttenuation={false} transparent opacity={0.3} depthWrite={false} fog={false} toneMapped={false} />
+    </points>
   )
 }
 

@@ -133,6 +133,33 @@ html.trajet body {
     opacity: 0;
   }
 }
+/* À la sortie, on est ébloui un instant par la porte de lumière, puis la vue revient. */
+.etape[data-genre="sortie"]:not(.en-route)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: radial-gradient(circle at 50% 45%, #fff 0%, rgb(255 244 232 / 0.9) 45%, rgb(255 244 232 / 0) 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: eblouir 1.6s ease-out both;
+}
+@keyframes eblouir {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .etape[data-genre="sortie"]:not(.en-route)::before {
+    animation: none;
+  }
+}
 .aide-conduite {
   position: fixed;
   right: 0;

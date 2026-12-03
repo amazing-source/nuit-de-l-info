@@ -157,7 +157,7 @@ function Trajet() {
 
       <main className="relative z-10">
         {/* Une station à la fois. Pendant le trajet, le cartel s'efface pour laisser voir la voie. */}
-        <div key={active} className={`etape ${enRoute ? 'en-route' : ''}`}>
+        <div key={active} data-genre={STOPS[active].kind} className={`etape ${enRoute ? 'en-route' : ''}`}>
           <Etape stop={STOPS[active]} index={active} />
         </div>
       </main>
