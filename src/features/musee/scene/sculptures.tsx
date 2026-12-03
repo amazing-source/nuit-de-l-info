@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, type ComponentType, type ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { RoundedBox } from '@react-three/drei'
 import {
   AdditiveBlending,
   BoxGeometry,
@@ -334,42 +333,8 @@ function Relief({ body, accent, live }: SculptureProps) {
   )
 }
 
-// 2033, le grille-pain réparable : une vue éclatée, chaque pièce accessible, quatre vis.
-function GrillePain({ body, accent, live }: SculptureProps) {
-  const gauche = useRef<Mesh>(null)
-  const droite = useRef<Mesh>(null)
-  const tartines = useRef<Group>(null)
-  const { resistances, vis } = useMemo(() => {
-    const resistances: Matrix4[] = []
-    for (const x of [-0.13, 0.13]) for (let k = 0; k < 5; k++) resistances.push(place(x, -0.02, -0.22 + k * 0.11, 0.012, 0.4, 0.012))
-    const couche = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 2)
-    const vis: Matrix4[] = []
-    for (const x of [-0.3, 0.3]) for (const y of [-0.18, 0.2]) for (const z of [-0.26, 0.26]) vis.push(place(x, y, z, 0.02, 0.09, 0.02, couche))
-    return { resistances, vis }
-  }, [])
-  useFrame((state) => {
-    if (!live.current) return
-    const t = state.clock.elapsedTime
-    const ecart = 0.44 + 0.05 * Math.sin(t * 0.9)
-    if (gauche.current) gauche.current.position.x = -ecart
-    if (droite.current) droite.current.position.x = ecart
-    if (tartines.current) tartines.current.position.y = 0.44 + 0.05 * Math.sin(t * 1.5)
-  })
-  return (
-    <group position-y={-0.04}>
-      <RoundedBox ref={gauche} args={[0.15, 0.6, 0.74]} radius={0.06} smoothness={3} material={body} position={[-0.44, 0, 0]} />
-      <RoundedBox ref={droite} args={[0.15, 0.6, 0.74]} radius={0.06} smoothness={3} material={body} position={[0.44, 0, 0]} />
-      <RoundedBox args={[0.92, 0.06, 0.8]} radius={0.025} smoothness={3} material={body} position={[0, -0.5, 0]} />
-      <mesh geometry={BOX} material={body} scale={[0.09, 0.46, 0.6]} position={[0, -0.04, 0]} />
-      <Copies geometry={BOX} material={accent} matrices={resistances} />
-      <Copies geometry={CYLINDER} material={accent} matrices={vis} />
-      <group ref={tartines} position-y={0.44}>
-        <RoundedBox args={[0.06, 0.4, 0.42]} radius={0.028} smoothness={3} material={body} position={[-0.13, 0, 0]} rotation-z={0.07} />
-        <RoundedBox args={[0.06, 0.4, 0.42]} radius={0.028} smoothness={3} material={body} position={[0.13, 0.05, 0]} rotation-z={-0.05} />
-      </group>
-    </group>
-  )
-}
+// 2033, le grille-pain réparable : un vrai modèle, fait dans Blender (tools/blender/pieces/grille_pain.py).
+const GrillePain = ({ body }: SculptureProps) => <Maquette url="/models/grille-pain.glb" rotation={[0.18, -0.5, 0]} body={body} />
 
 // 2036, la fin du charbon : trois éoliennes, face au visiteur.
 function Eoliennes({ body, accent, live }: SculptureProps) {
@@ -529,7 +494,7 @@ export const META: Record<SculptureKey, { spin: boolean; lourd?: boolean }> = {
   webb: { spin: true, lourd: true },
   fusion: { spin: true },
   relief: { spin: false },
-  grillePain: { spin: true },
+  grillePain: { spin: true, lourd: true },
   eoliennes: { spin: false },
   ozone: { spin: false },
   neurones: { spin: true },
