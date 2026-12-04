@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { prefersReducedMotion } from '../../../lib/quality'
-import { ATTENTE, ATTENTE_REQUETE, piloterFrappe, sansRisque, veillerFin, type Veille } from '../frappe'
-import { demandeDe, nettoyer, RANGEES, REPONSE, requeteDe } from '../intro'
+import { piloterIntro, sansRisque, type Intro as Pilote } from '../frappe'
+import { RANGEES, REPONSE } from '../intro'
 import { gesteFait, noterGeste, ouvertureIntro, sonAnnee, sonBrouillage, sonCalcul, sonEnvoi, sonFissure, sonLigne, sonMontee, sonPlongee, sonTouche } from '../sfx'
 import { useVisit } from '../state'
 import Brouillage from './Brouillage'
@@ -30,16 +30,6 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
   const [panne, setPanne] = useState(false)
   const [fissure, setFissure] = useState(false)
   const geste = useRef(false)
-  const envoyee = useRef<string | null>(null)
-  const fini = useRef(false)
-  const veille = useRef<Veille | null>(null)
-  // La fin de l'intro, une seule fois, quel que soit le chemin : fin du défilé, Échap, « Passer », ou un filet.
-  const finir = () => {
-    if (fini.current) return
-    fini.current = true
-    veille.current?.arreter()
-    onFin(envoyee.current)
-  }
 
   // Le son n'est permis qu'après un geste du visiteur (le navigateur l'exige), et si le réglage « Son » est activé.
   // Ce geste a pu avoir lieu avant l'intro : le clic sur « Entrer », à la fin du chargement.
@@ -63,16 +53,20 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
     if (id) setTouche((avant) => ({ id, n: (avant?.n ?? 0) + 1 }))
   }
 
-  // La requête part : la suite démarre d'abord, le son ensuite (il ne peut donc rien empêcher).
-  const envoyer = (requete: string) => {
-    if (envoyee.current !== null) return
-    envoyee.current = nettoyer(requete)
-    setPhase('reponse')
-    setTexte(envoyee.current)
-    veille.current?.envoye()
-    allumer('entree')
-    jouer(sonEnvoi)
-  }
+  // Qui tape quoi, quand la requête part, et la fin unique : tout est dans frappe.ts, testé sans navigateur.
+  const pilote = useRef<Pilote | null>(null)
+  pilote.current ??= piloterIntro({
+    recherche: window.location.search,
+    minute: new Date().getMinutes(),
+    onFin,
+    repondre: () => setPhase('reponse'),
+    ecrire: setTexte,
+    allumer,
+    jouer,
+    sonTouche,
+    sonEnvoi,
+  })
+  const { finir, envoyee } = pilote.current
 
   // Pendant que la main tape, les images du défilé se chargent.
   useEffect(() => {
@@ -93,28 +87,8 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
   }, [])
 
   // La main : une seconde après l'ouverture, une demande banale s'écrit toute seule, au rythme d'une vraie frappe,
-  // puis part. Une requête venue de l'adresse (un lien donné par le serveur MCP à une IA) est tapée à sa place.
-  // Les filets : le musée s'ouvre au plus tard FIN_SECOURS après l'envoi, et l'intro ne dure jamais plus de ULTIME.
-  useEffect(() => {
-    const venue = requeteDe(window.location.search)
-    veille.current = veillerFin(finir)
-    const main = piloterFrappe({
-      demande: venue ?? demandeDe(new Date().getMinutes()),
-      attente: venue ? ATTENTE_REQUETE : ATTENTE,
-      taper: (tape, touche) => {
-        setTexte(tape)
-        allumer(touche)
-        jouer(() => sonTouche([...tape].at(-1) ?? ''))
-      },
-      envoyer,
-    })
-    return () => {
-      main.arreter()
-      veille.current?.arreter()
-    }
-    // La main ne démarre qu'une fois, à l'ouverture.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // puis part. Les filets : le musée s'ouvre au plus tard 25 s après l'envoi, et l'intro ne dure jamais plus de 2 min.
+  useEffect(() => pilote.current?.demarrer(), [])
 
   // La réponse, puis le voyage : 2026 → 2046 → 2026, et la plongée dans l'écran.
   useGSAP(
@@ -212,7 +186,7 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
                 </div>
               ) : (
                 <>
-                  <p className="intro-bulle">{envoyee.current || '…'}</p>
+                  <p className="intro-bulle">{envoyee() || '…'}</p>
                   <p className="intro-ligne intro-ligne-1">
                     <span className="text-signal">obscura ›</span> {REPONSE[0]}
                   </p>

@@ -1,5 +1,19 @@
-import { describe, expect, it } from 'vitest'
-import { ATTENTE, ATTENTE_REQUETE, calendrier, FIN_SECOURS, MARGE, piloterFrappe, POSE, sansRisque, ULTIME, veillerFin, type Minuteries } from './frappe'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  ATTENTE,
+  ATTENTE_REQUETE,
+  calendrier,
+  FIN_SECOURS,
+  MARGE,
+  minuteriesDuNavigateur,
+  piloterFrappe,
+  piloterIntro,
+  POSE,
+  sansRisque,
+  ULTIME,
+  veillerFin,
+  type Minuteries,
+} from './frappe'
 import { DEMANDES, rythme } from './intro'
 import { prng } from './hasard'
 
@@ -248,5 +262,115 @@ describe('un effet sans risque', () => {
       ),
     ).not.toThrow()
     expect(erreurs).toHaveLength(1)
+  })
+})
+
+// L'intro entière, sans son décor : ce que l'écran recevrait.
+function intro({ recherche = '', minute = 0, sonTouche = () => {} }: { recherche?: string; minute?: number; sonTouche?: (c: string) => void } = {}) {
+  const h = horloge()
+  const ecrits: string[] = []
+  const allumees: (string | null)[] = []
+  const fins: (string | null)[] = []
+  const sons: string[] = []
+  let reponses = 0
+  const pilote = piloterIntro({
+    recherche,
+    minute,
+    onFin: (saisie) => fins.push(saisie),
+    repondre: () => (reponses += 1),
+    ecrire: (texte) => ecrits.push(texte),
+    allumer: (touche) => allumees.push(touche),
+    jouer: (son) => sansRisque(son, () => sons.push('raté')),
+    sonTouche: (c) => {
+      sons.push(c)
+      sonTouche(c)
+    },
+    sonEnvoi: () => sons.push('envoi'),
+    minuteries: h.minuteries,
+  })
+  return { ...h, pilote, ecrits, allumees, fins, sons, reponses: () => reponses }
+}
+
+describe('l’intro, sans son décor', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('tape une demande de l’intro, l’envoie, passe à la réponse d’Obscura, et se termine une seule fois', () => {
+    const i = intro({ minute: 1 })
+    const arreter = i.pilote.demarrer()
+    const plan = calendrier(DEMANDES[1])
+    i.avancer(plan.envoi)
+    expect(i.ecrits.at(-1)).toBe(DEMANDES[1])
+    expect(i.pilote.envoyee()).toBe(DEMANDES[1])
+    expect(i.reponses()).toBe(1)
+    expect(i.allumees.at(-1)).toBe('entree')
+    expect(i.sons.at(-1)).toBe('envoi')
+    expect(i.sons).toHaveLength([...DEMANDES[1]].length + 1)
+    i.pilote.finir()
+    i.pilote.finir()
+    expect(i.fins).toEqual([DEMANDES[1]])
+    arreter()
+    expect(i.enAttente()).toBe(0)
+  })
+
+  it('tape à la place une requête venue de l’adresse, nettoyée, presque aussitôt', () => {
+    const i = intro({ recherche: '?requete=%20%20la%20raclette%20%20' })
+    i.pilote.demarrer()
+    i.avancer(calendrier('la raclette', ATTENTE_REQUETE).envoi)
+    expect(i.pilote.envoyee()).toBe('la raclette')
+  })
+
+  it('passée avant l’envoi (Échap, « Passer l’intro ») : se termine sans requête, et la main se tait', () => {
+    const i = intro()
+    i.pilote.demarrer()
+    i.avancer(ATTENTE + 400)
+    const tapees = i.ecrits.length
+    i.pilote.finir()
+    expect(i.fins).toEqual([null])
+    i.avancer(ULTIME * 2)
+    expect(i.ecrits).toHaveLength(tapees)
+    expect(i.pilote.envoyee()).toBeNull()
+    expect(i.fins).toEqual([null])
+    // Redémarrer une intro finie ne relance rien.
+    i.pilote.demarrer()()
+    i.avancer(ULTIME)
+    expect(i.ecrits).toHaveLength(tapees)
+  })
+
+  it('ouvre le musée au plus tard FIN_SECOURS après l’envoi, si l’animation ne finit jamais', () => {
+    const i = intro()
+    i.pilote.demarrer()
+    const envoi = calendrier(DEMANDES[0]).envoi
+    i.avancer(envoi + FIN_SECOURS - 1)
+    expect(i.fins).toEqual([])
+    i.avancer(1)
+    expect(i.fins).toEqual([DEMANDES[0]])
+  })
+
+  it('va au bout même si chaque son de touche plante', () => {
+    const i = intro({
+      sonTouche: () => {
+        throw new Error('pas de son')
+      },
+    })
+    i.pilote.demarrer()
+    i.avancer(calendrier(DEMANDES[0]).envoi)
+    expect(i.pilote.envoyee()).toBe(DEMANDES[0])
+    expect(i.sons.filter((son) => son === 'raté')).toHaveLength([...DEMANDES[0]].length)
+  })
+
+  it('utilise les vraies minuteries du navigateur par défaut, et avertit dans la console si rien n’est précisé', () => {
+    vi.useFakeTimers()
+    let appels = 0
+    const minuterie = minuteriesDuNavigateur.poser(() => (appels += 1), 100)
+    minuteriesDuNavigateur.annuler(minuteriesDuNavigateur.poser(() => (appels += 10), 100))
+    vi.advanceTimersByTime(100)
+    expect(appels).toBe(1)
+    expect(minuterie).toBeDefined()
+    const avertissement = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    sansRisque(() => {
+      throw new Error('son indisponible')
+    })
+    expect(avertissement).toHaveBeenCalledOnce()
+    avertissement.mockRestore()
   })
 })
