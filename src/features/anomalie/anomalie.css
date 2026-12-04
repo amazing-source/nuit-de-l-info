@@ -1,0 +1,283 @@
+/* ANOMALIE 2046, aux couleurs de Capgemini : bleu nuit, bleu Capgemini (#0070ad), bleu vif (#12abdb),
+   un vert acide pour ce qui est imaginé, une sans-serif nette. Ni logo ni marque : seulement la palette et le ton. */
+.anomalie {
+  --cg-nuit: #061a33;
+  --cg-bleu: #0070ad;
+  --cg-vif: #12abdb;
+  --cg-vert: #95e616;
+  --cg-texte: #d9e8f3;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--cg-nuit);
+  color: #fff;
+  font-family: 'Ubuntu', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+.anomalie[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.anomalie::backdrop {
+  background: rgb(6 26 51 / 0.9);
+}
+
+.anomalie-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
+  padding: 0.9rem 1.4rem 0.75rem;
+  background: linear-gradient(100deg, var(--cg-bleu) 0%, #0a3d6b 45%, var(--cg-nuit) 100%);
+  border-bottom: 2px solid var(--cg-vif);
+}
+.anomalie-sur {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cg-vif);
+}
+.anomalie-tete .anomalie-sur {
+  color: rgb(255 255 255 / 0.78);
+}
+.anomalie-titre {
+  margin: 0.1rem 0 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.anomalie-titre span {
+  color: var(--cg-vif);
+}
+.anomalie-etape {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+}
+.anomalie-etape-annees {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.anomalie-etape-nom {
+  font-size: 0.9rem;
+  color: var(--cg-texte);
+}
+.anomalie-compteurs {
+  display: flex;
+  gap: 1.4rem;
+  margin: 0;
+}
+.anomalie-compteurs div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.anomalie-compteurs dt {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.7);
+}
+.anomalie-compteurs dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.anomalie-compteurs dd[data-pret] {
+  color: var(--cg-vert);
+}
+
+.anomalie-scene {
+  position: relative;
+  min-height: 0;
+}
+.anomalie-toile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: none;
+}
+
+.anomalie-carte {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: 1.4rem 1.5rem 1.3rem;
+  background: rgb(6 26 51 / 0.95);
+  border-top: 4px solid var(--cg-vif);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
+  line-height: 1.55;
+  color: var(--cg-texte);
+}
+.anomalie-carte-titre {
+  margin: 0.35rem 0 0.6rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+}
+.anomalie-carte p {
+  margin: 0 0 0.8rem;
+}
+.anomalie-regles {
+  margin: 0 0 1.1rem;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+}
+.anomalie-regles li::marker {
+  color: var(--cg-vif);
+}
+.anomalie-credit {
+  margin: 1rem 0 0 !important;
+  font-size: 0.78rem;
+  color: rgb(217 232 243 / 0.65);
+}
+
+.anomalie-bouton {
+  min-height: 2.6rem;
+  padding: 0.55rem 1.3rem;
+  border: 2px solid var(--cg-vif);
+  border-radius: 999px;
+  background: var(--cg-bleu);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.anomalie-bouton:hover {
+  background: var(--cg-vif);
+  color: var(--cg-nuit);
+}
+.anomalie-bouton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.anomalie-bouton-clair {
+  background: transparent;
+}
+.anomalie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.anomalie-bilan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0 0 1rem;
+}
+.anomalie-bilan dt {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.7);
+}
+.anomalie-bilan dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+.anomalie-archives,
+.anomalie-manques {
+  margin: 0.4rem 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+.anomalie-archives li,
+.anomalie-manques li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgb(18 171 219 / 0.18);
+}
+.anomalie-archives a {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--cg-vif);
+}
+.anomalie-archive-etiquette {
+  font-weight: 700;
+  color: var(--cg-vif);
+}
+.anomalie-archive-etiquette[data-reel='false'] {
+  color: var(--cg-vert);
+}
+.anomalie-manques {
+  color: rgb(217 232 243 / 0.6);
+}
+
+.anomalie-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1.4rem;
+  border-top: 1px solid rgb(18 171 219 / 0.3);
+}
+.anomalie-aide {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(217 232 243 / 0.7);
+}
+
+@media (max-width: 719px) {
+  .anomalie-tete {
+    gap: 0.35rem 1rem;
+    padding: 0.6rem 0.8rem 0.5rem;
+  }
+  .anomalie-titre {
+    font-size: 1.2rem;
+  }
+  .anomalie-etape-annees {
+    font-size: 1rem;
+  }
+  .anomalie-etape-nom {
+    font-size: 0.75rem;
+  }
+  .anomalie-compteurs {
+    gap: 0.9rem;
+    width: 100%;
+  }
+  .anomalie-compteurs dd {
+    font-size: 0.95rem;
+  }
+  .anomalie-aide {
+    display: none;
+  }
+  .anomalie-pied {
+    justify-content: flex-end;
+    padding: 0.45rem 0.8rem;
+  }
+  .anomalie-carte {
+    padding: 1.1rem 1.1rem 1rem;
+  }
+  .anomalie-carte-titre {
+    font-size: 1.2rem;
+  }
+}
