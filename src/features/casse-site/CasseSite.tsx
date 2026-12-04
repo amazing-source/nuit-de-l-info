@@ -17,7 +17,7 @@ export default function CasseSite() {
   return (
     <button type="button" onClick={demander} className="casse-entree" title="Casser cette page (touche B)">
       <span aria-hidden className="casse-entree-balle" />
-      Casser cette page
+      <span className="casse-entree-nom">Casser cette page</span>
     </button>
   )
 }
