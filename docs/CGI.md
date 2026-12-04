@@ -13,18 +13,20 @@ Notre sujet national est un musée en 3D des réussites de l'Humanité, de 2006 
 ## 1. Où trouver la salle, et comment s'en servir
 
 - **Lien direct** : https://nuit-de-l-info-tau.vercel.app/?sansintro&salle. Cliquez sur « Entrer » à la fin du chargement, et la salle s'ouvre.
-- **Pendant la visite** : la porte « Salle des jeux » est en bas à droite de l'écran. Le plan du musée a aussi un lien vers la salle.
+- **Pendant la visite** : la porte « Salle des jeux » est en bas à droite de l'écran, une plaque sombre traversée d'un filet de lumière, comme une porte entrouverte. Le plan du musée a aussi un lien vers la salle.
 - **Obscura vous fait signe d'elle-même** quand la visite accroche : trois clics à côté d'un bouton, un bouton martelé, ou un souvenir du futur effacé par le chrono du musée.
 
-La salle a cinq coins, tous au clavier comme à la souris :
+La salle est un écran de jeu. Au centre, la table d'Obscura en 3D, modelée dans Blender et éclairée par sa lampe dans le noir du musée. Par-dessus, de vraies cartes et de vrais boutons, en cinq parties, toutes au clavier comme à la souris :
 
-| Coin | Ce qu'on y fait |
-|---|---|
-| **La donne** | Obscura pose trois cartes. Pour chacune : la garder ou se coucher. « Tapis » garde toute la main d'un seul geste. Si elle annonce un bluff, on peut l'appeler. |
-| **Votre jeu** | Les cartes gardées. Chacune se retire d'un clic. |
-| **La roulette de l'empathie** | La bille tombe sur une pièce du musée, et un dé tire une déficience visuelle. On passe vingt secondes devant cette pièce avec les yeux d'un autre visiteur, puis la salle pose une question. |
-| **Cartes sur table** | Tout ce qu'Obscura a compté, ce qu'elle a appris de chacun de vos choix, et la cote de chacune des dix cartes. |
-| **La caisse** | Un ticket de caisse emporte vos réglages sur un autre appareil, sans compte ni serveur. |
+| Partie | Où | Ce qu'on y fait |
+|---|---|---|
+| **La donne** | au centre, devant la table | Obscura pose trois cartes (sur la table, elles sortent du sabot et se retournent en se posant). Pour chacune : la garder ou se coucher. « Tapis » garde toute la main d'un seul geste. Si elle annonce un bluff, on l'appelle avec le tampon « Bluff ! » posé sur la carte. |
+| **Votre jeu** | panneau de gauche | Les cartes gardées (sur la table, elles glissent en éventail vers le visiteur). Chacune se retire d'un clic. |
+| **La roulette de l'empathie** | panneau de droite | La roue de la table tourne et la bille tombe sur une pièce du musée, un dé tire une déficience visuelle. On passe vingt secondes devant cette pièce avec les yeux d'un autre visiteur, puis la salle pose une question. |
+| **Cartes sur table** | tiroir | Tout ce qu'Obscura a compté, ce qu'elle a appris de chacun de vos choix, et la cote de chacune des dix cartes. |
+| **La caisse** | tiroir | Un ticket de caisse emporte vos réglages sur un autre appareil, sans compte ni serveur. |
+
+Les deux tiroirs s'ouvrent depuis la barre du haut et se referment par leur bouton « Fermer » ou par Échap. Sur la table, les jetons suivent votre solde et la lampe passe à l'or au jackpot.
 
 Pour voir l'effet tout de suite, gardez « Cartel géant », « Contraste royal » ou « Pleine lumière », puis quittez la salle : tout le musée a changé.
 
@@ -72,10 +74,10 @@ Pourquoi pas un grand modèle de langage ? Ces signaux touchent au handicap. Un 
 ## 4. Les références casino en plus
 
 1. **La porte « Salle des jeux »** et sa croupière, Obscura.
-2. **Le tapis de jeu**, avec sa devise imprimée comme sur une vraie table : « Aucune mise · toutes les cartes sont offertes · la Maison s'adapte toujours ».
+2. **La table de jeu en 3D**, modelée dans Blender : le tapis et son bourrelet de cuir, la roulette (cuve, rotor, cases, bille), les jetons, le sabot, la lampe et les cartes. Sa devise est imprimée comme sur une vraie table : « Aucune mise · toutes les cartes sont offertes · la Maison s'adapte toujours ».
 3. **Les couleurs du jeu** deviennent les familles d'adaptations : ♠ Lecture, ♦ Vue, ♣ Mouvement, ♥ Navigation, plus une cinquième couleur, ★ Écoute.
 4. **Les mains de poker** : Paire (+10 jetons), Brelan (+15), Double paire (+25), et la **Quinte royale**, une carte de chaque famille, qui déclenche le **jackpot** (+100, avec son effet et son son).
-5. **Le sabot** : « Le sabot est vide », « Le sabot est remis à zéro : j'ai tout oublié de vous ».
+5. **Le sabot**, d'où sortent les cartes de la table : « Le sabot est vide », « Le sabot est remis à zéro : j'ai tout oublié de vous ».
 6. **Les annonces de la croupière** : « Faites vos jeux », « Rien ne va plus ».
 7. **Se coucher, faire tapis, appeler un bluff** : le vocabulaire du poker, chacun avec son effet.
 8. **Les cotes affichées** sur chaque carte, comme à une table de jeu.
@@ -96,8 +98,8 @@ npm ci
 npm run dev   # puis http://localhost:5173/?salle
 ```
 
-- **Les tests de la salle** : `npx vitest run src/features/cgi` (88 tests : l'IA, les signaux, la mémoire, le ticket, les vues).
+- **Les tests de la salle** : `npx vitest run src/features/cgi` (104 tests : l'IA, les signaux, la mémoire, le ticket, les vues, les tiroirs, la table en 3D).
 
-La salle elle-même suit les règles d'accessibilité qu'elle propose : focus visible sur tous les fonds, tout au clavier, liens explicites, champs étiquetés, erreurs écrites en clair et liées à leur champ, un lien d'évitement qui déplace le focus. Elle respecte le son, la pause et le réglage « moins d'animations » du musée. Elle ne coûte rien tant qu'elle reste fermée : la salle se charge à part, à l'ouverture (environ 13 ko de script et 4 ko de styles, compressés).
+La salle elle-même suit les règles d'accessibilité qu'elle propose : focus visible sur tous les fonds, tout au clavier, liens explicites, champs étiquetés, erreurs écrites en clair et liées à leur champ, un lien d'évitement qui déplace le focus, des tiroirs qui prennent le focus et le rendent en se fermant. La table en 3D est décorative, cachée aux lecteurs d'écran : tout ce qu'elle montre est écrit dans la page. Elle respecte le son, la pause, le réglage « moins d'animations » et le niveau de qualité du musée : en qualité basse, la table est dessinée en CSS, sans deuxième scène 3D. Elle ne coûte rien tant qu'elle reste fermée : la salle se charge à part, à l'ouverture (environ 14 ko de script et 6 ko de styles, compressés), puis la table en 3D (4 ko de script et un modèle de 640 ko, compressé en Draco).
 
-L'idée de départ, les dix cartes, le score du bandit, la roulette de l'empathie et le ticket de caisse viennent de Loubna, de notre équipe (pull request #25). La salle a ensuite été reconstruite dans le musée (pull request #77).
+L'idée de départ, les dix cartes, le score du bandit, la roulette de l'empathie et le ticket de caisse viennent de Loubna, de notre équipe (pull request #25). La salle a ensuite été reconstruite dans le musée (pull request #77), puis transformée en écran de jeu autour d'une table modelée dans Blender.

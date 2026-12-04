@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { useQuality } from '../../lib/quality'
 import { useVisit } from '../musee/state'
 import { useDoor, watch } from './entrance'
 import './door.css'
@@ -13,6 +14,7 @@ export default function Door() {
   const sign = useDoor((s) => s.sign)
   const busy = useDoor((s) => s.busy)
   const enter = useDoor((s) => s.enter)
+  const paused = useQuality((s) => s.paused)
   // La porte apparaît quand le visiteur a quitté l'entrée du musée, ou dès qu'Obscura a quelque chose à lui dire.
   const inside = useVisit((s) => s.active > 0)
   useEffect(() => watch(), [])
@@ -20,10 +22,13 @@ export default function Door() {
   return (
     <div className="cgi">
       {(inside || sign) && !busy && (
-        <button type="button" className="cgi-porte" data-signe={sign || undefined} onClick={enter}>
-          <span aria-hidden className="cgi-porte-jeton" />
-          <span className="cgi-porte-nom">Salle des jeux</span>
-          {sign && <span className="cgi-porte-signe">Obscura a une carte pour vous</span>}
+        // Une porte entrouverte au fond du musée sombre : un filet de lumière chaude passe par l'entrebâillement.
+        <button type="button" className="cgi-porte" data-signe={sign || undefined} data-calme={paused || undefined} onClick={enter}>
+          <span aria-hidden className="cgi-porte-fente" />
+          <span className="cgi-porte-texte">
+            <span className="cgi-porte-nom">Salle des jeux</span>
+            {sign ? <span className="cgi-porte-signe">Obscura a une carte pour vous</span> : <span className="cgi-porte-sous">Cartes, roulette, Obscura</span>}
+          </span>
         </button>
       )}
       <p aria-live="polite" className="sr-only">

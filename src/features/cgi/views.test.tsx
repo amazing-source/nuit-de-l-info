@@ -3,13 +3,16 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
 import { click, enter, fakeWindow, find, read, sequence, spyOnElements } from './test/salle'
 
+// La table en 3D (three.js) a ses propres tests : ici, la salle se rend sans elle.
+vi.mock('./scene/Casino', () => ({ default: () => null }))
+
 // Ce que la salle des jeux affiche, et ce que font ses boutons. La page est rendue en HTML, comme le ferait
 // un serveur : tout son contenu doit s'y trouver, lisible sans animation et sans souris.
 
 async function open(machine: Parameters<typeof enter>[0] = {}) {
   const room = await enter(machine)
   const elements = spyOnElements()
-  const stores = [room.useVisit, room.useQuality, room.useDoor, room.useGame, room.useWheel, room.useDesk]
+  const stores = [room.useVisit, room.useQuality, room.useDoor, room.useGame, room.useWheel, room.useDesk, room.useDrawer]
   const render = (node: ReactNode) => {
     elements.length = 0
     // Un rendu serveur lit l'état de départ des magasins : on y recopie l'état du moment.
@@ -46,13 +49,16 @@ describe('la porte, dans le musée', () => {
   })
 
   it('fait signe quand Obscura a remarqué quelque chose, et s’efface pendant la roulette de l’empathie', async () => {
-    const { render, useDoor } = await open()
+    const { render, useDoor, useQuality } = await open()
     const { default: Door } = await import('./Door')
     useDoor.setState({ sign: true })
     const html = render(<Door />)
     expect(html).toContain('data-signe="true"')
     expect(read(html)).toContain('Obscura a une carte pour vous')
     expect(html).toMatch(/<p aria-live="polite" class="sr-only">Obscura a remarqué quelque chose/)
+    // La pause du musée arrête aussi la lumière qui bat derrière la porte.
+    useQuality.setState({ paused: true })
+    expect(render(<Door />)).toContain('data-calme="true"')
     useDoor.setState({ busy: true })
     expect(render(<Door />)).not.toContain('cgi-porte')
   })
@@ -120,6 +126,71 @@ describe('la salle', () => {
     const html = render(<Room />)
     expect(html).toContain('data-calme="true"')
     expect(html).toContain('data-jackpot="true"')
+  })
+})
+
+describe('les tiroirs et la table en 3D', () => {
+  it('Cartes sur table et La caisse s’ouvrent en tiroir, prennent le focus, et se referment par Échap ou par leur bouton', async () => {
+    const { render, elements, useDoor, useDrawer, escape, cancel, sync, page } = await open()
+    const { default: Room } = await import('./Room')
+    useDoor.getState().enter()
+    let html = render(<Room />)
+    // Fermés, les tiroirs sont hors de portée du clavier et des lecteurs d'écran.
+    expect(html).toContain('<section id="cgi-table" aria-labelledby="cgi-table-titre" class="cgi-bande cgi-tiroir" inert="">')
+    expect(html).toContain('<section id="cgi-caisse" aria-labelledby="cgi-caisse-titre" class="cgi-bande cgi-tiroir" inert="">')
+    expect(html).not.toContain('data-tiroir')
+
+    click(elements, 'Cartes sur table', 'a')
+    expect(useDrawer.getState().open).toBe('cgi-table')
+    expect(page.state.focused).toEqual(['cgi-table h2'])
+    html = render(<Room />)
+    expect(html).toContain('data-tiroir="cgi-table"')
+    expect(html).toContain('<section id="cgi-table" aria-labelledby="cgi-table-titre" class="cgi-bande cgi-tiroir" data-ouvert="true">')
+    expect(html).toContain('<a href="#cgi-table" aria-current="true">')
+    expect(html).toContain('<section id="cgi-caisse" aria-labelledby="cgi-caisse-titre" class="cgi-bande cgi-tiroir" inert="">')
+
+    // Échap referme le tiroir, pas la salle, et rend le focus au lien qui l'avait ouvert.
+    const key = { key: 'Escape', preventDefault: vi.fn() }
+    escape({ key: 'Enter', preventDefault: key.preventDefault })
+    expect(useDrawer.getState().open).toBe('cgi-table')
+    escape(key)
+    expect(key.preventDefault).toHaveBeenCalledTimes(1)
+    expect(useDrawer.getState().open).toBeNull()
+    expect(page.state.focused.at(-1)).toBe('.cgi-nav a[href="#cgi-table"]')
+    // Sans tiroir, Échap ferme la salle comme toute boîte de dialogue.
+    const plain = { key: 'Escape', preventDefault: vi.fn() }
+    escape(plain)
+    cancel(plain)
+    expect(plain.preventDefault).not.toHaveBeenCalled()
+
+    // La caisse se referme par son bouton ; la fermeture native de la boîte (cancel) referme d'abord le tiroir.
+    click(elements, 'La caisse', 'a')
+    expect(page.state.focused.at(-1)).toBe('cgi-caisse h2')
+    render(<Room />)
+    click(elements, 'Fermer')
+    expect(useDrawer.getState().open).toBeNull()
+    click(elements, 'La caisse', 'a')
+    const native = { preventDefault: vi.fn() }
+    cancel(native)
+    expect(native.preventDefault).toHaveBeenCalled()
+    expect(useDrawer.getState().open).toBeNull()
+    // Aller à une autre partie referme le tiroir ouvert ; quitter la salle aussi.
+    click(elements, 'Cartes sur table', 'a')
+    click(elements, 'Votre jeu', 'a')
+    expect(useDrawer.getState().open).toBeNull()
+    click(elements, 'La caisse', 'a')
+    sync({ open: true, close: vi.fn(), showModal: vi.fn(), focus: vi.fn(), querySelector: () => null }, false, { querySelector: () => null })
+    expect(useDrawer.getState().open).toBeNull()
+  })
+
+  it('ne charge la table en 3D qu’aux niveaux de qualité moyen et haut, et seulement salle ouverte', async () => {
+    const { render, useDoor, useQuality } = await open()
+    const { default: Room } = await import('./Room')
+    expect(render(<Room />)).not.toContain('data-scene')
+    useDoor.getState().enter()
+    expect(render(<Room />)).toContain('data-scene="true"')
+    useQuality.setState({ tier: 'low' })
+    expect(render(<Room />)).not.toContain('data-scene')
   })
 })
 
