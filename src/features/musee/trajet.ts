@@ -1,11 +1,13 @@
 import { prefersReducedMotion } from '../../lib/quality'
+import { D_AU_DELA, D_SORTIE } from './porte'
 import { DISTANCES, ECART, indexContinu } from './voie'
 
 // Le trajet de l'embarcation sur la voie. C'est la page qui pilote (boutons, clavier, plan) ;
 // la scène 3D ne fait que lire `trajet` à chaque image. Le musée se visite donc aussi sans WebGL.
 
 // d = distance parcourue le long des rails (mètres), v = vitesse (m/s), cible = station visée.
-export const trajet = { d: DISTANCES[0], v: 0, cible: 0 }
+// franchit = l'embarcation a quitté la dernière station pour passer la porte du présent.
+export const trajet = { d: DISTANCES[0], v: 0, cible: 0, franchit: false }
 
 // Station courante en valeur continue, lue par la scène et par l'interface.
 export const gallery = { focus: 0 }
@@ -28,6 +30,8 @@ export const surMouvement = (rappel: (() => void) | null) => {
 export function allerA(index: number, immediat = false) {
   const cible = Math.max(0, Math.min(DISTANCES.length - 1, Math.round(index)))
   trajet.cible = cible
+  // Repartir vers une station, c'est revenir de ce côté-ci de la porte.
+  trajet.franchit = false
   if (immediat || prefersReducedMotion) {
     trajet.d = DISTANCES[cible]
     trajet.v = 0
@@ -42,10 +46,49 @@ export const partirVers = (index: number | null) => {
 }
 
 const ACCELERATION = 7
+const DERNIERE = DISTANCES.length - 1
+
+// Franchit la porte du présent : l'embarcation repart de la dernière station et passe l'anneau.
+// Sans animation pour qui en veut moins : on est tout de suite de l'autre côté.
+export function franchir() {
+  trajet.cible = DERNIERE
+  trajet.franchit = true
+  if (prefersReducedMotion) {
+    trajet.d = D_AU_DELA
+    trajet.v = 0
+  }
+  redessiner?.()
+}
+
+// Un pas en avant ou en arrière (les flèches du clavier). Arrêté à la dernière station, un pas en avant franchit la porte.
+export function pas(sens: number) {
+  const auBout = trajet.cible === DERNIERE && Math.abs(trajet.d - D_SORTIE) < 0.5
+  if (sens > 0 && (auBout || trajet.franchit)) {
+    if (!trajet.franchit) franchir()
+    return
+  }
+  allerA(trajet.cible + sens)
+}
+
+// La traversée : pas de freinage, l'embarcation prend son élan jusqu'à l'anneau et s'arrête juste derrière.
+// Elle part doucement : un peu plus de deux secondes pour passer, le temps de voir la porte venir.
+function traverser(dt: number): boolean {
+  if (trajet.d >= D_AU_DELA) {
+    trajet.d = D_AU_DELA
+    trajet.v = 0
+    return false
+  }
+  trajet.v = Math.max(trajet.v, 0) + ACCELERATION * 0.5 * dt
+  trajet.d = Math.min(D_AU_DELA, trajet.d + trajet.v * dt)
+  gallery.focus = DERNIERE
+  redessiner?.()
+  return true
+}
 
 // Fait avancer l'embarcation pendant dt secondes. Renvoie true tant qu'elle roule.
 // Elle accélère, file, puis freine pour s'arrêter pile à la station ; plus la station est loin, plus elle va vite.
 export function avancer(dt: number): boolean {
+  if (trajet.franchit) return traverser(dt)
   const but = DISTANCES[trajet.cible]
   const reste = but - trajet.d
   if (Math.abs(reste) < 0.02 && Math.abs(trajet.v) < 0.4) {
