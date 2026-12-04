@@ -5,6 +5,7 @@ import { compterAncrage, rang } from '../collectif'
 import { anchorId, STOPS, typo, type Stop } from '../data/stops'
 import { allerA } from '../trajet'
 import { useVisit } from '../state'
+import { ereTypo } from '../polices'
 
 // Les lignes du cartel arrivent l'une après l'autre quand la section entre à l'écran.
 export const apparition = { hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } } }
@@ -63,6 +64,7 @@ export default function Cartel({ stop, index, numero }: { stop: Extract<Stop, { 
         data-etat={etat ?? 'archive'}
         style={{ '--nettete': nettete } as CSSProperties}
         className="cartel relative w-full max-w-[34rem]"
+        data-ere={ereTypo(piece.year)}
       >
         <m.p variants={ligne} className="etiquette flex flex-wrap items-center gap-x-3 gap-y-1 text-paper/65">
           <span>N° {String(numero).padStart(2, '0')}</span>

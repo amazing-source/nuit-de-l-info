@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type CSSProperties } from 'react'
 import { PIECES } from '../data/pieces'
 import { jouerDefile, planDefile } from '../defile'
+import { ereTypo } from '../polices'
 
 // Après la plongée dans l'écran : un tunnel. Tous les souvenirs du musée arrivent du fond et nous frôlent,
 // de 2007 à 2046, de plus en plus vite, comme une vie devant les yeux. Le tunnel prend la couleur de chaque époque ;
@@ -34,7 +35,7 @@ export default function Defile({ sonPermis, onFin }: { sonPermis: () => boolean;
       ))}
       <p className="defile-compteur">
         {plan.vols.map((vol) => (
-          <span key={vol.id} style={reglages({ '--t': `${vol.t}ms`, '--d': `${vol.suivant}ms` })}>
+          <span key={vol.id} data-ere={ereTypo(vol.annee)} className="police-ere" style={reglages({ '--t': `${vol.t}ms`, '--d': `${vol.suivant}ms` })}>
             {vol.annee}
           </span>
         ))}
@@ -60,8 +61,12 @@ export default function Defile({ sonPermis, onFin }: { sonPermis: () => boolean;
               {vol.id === 'trou-noir' ? <div className="defile-trou-noir" /> : <img src={image(vol.id)} alt="" decoding="async" />}
             </div>
             <figcaption>
-              <span className="defile-vol-annee">{vol.annee}</span>
-              <span className="defile-vol-titre">{vol.titre}</span>
+              <span className="defile-vol-annee police-ere" data-ere={ereTypo(vol.annee)}>
+                {vol.annee}
+              </span>
+              <span className="defile-vol-titre police-ere" data-ere={ereTypo(vol.annee)}>
+                {vol.titre}
+              </span>
               {vol.partiel && <span className="defile-vol-reste">souvenir partiel · {vol.reste} %</span>}
             </figcaption>
           </figure>
