@@ -10,6 +10,9 @@ import { useVisit } from '../state'
 // vous vous êtes retrouvé projeté vingt ans dans le futur ». Le visiteur refait le voyage.
 export default function Seuil() {
   const entrer = useVisit((s) => s.entrer)
+  // Après l'intro, la requête est déjà faite : on monte directement à bord.
+  const billet = useVisit((s) => s.billet)
+  const saisieFaite = useVisit((s) => s.saisie)
   // null = pas de projection en cours ; sinon, le texte saisi.
   const [projection, setProjection] = useState<string | null>(null)
 
@@ -18,7 +21,9 @@ export default function Seuil() {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const saisie = String(new FormData(event.currentTarget).get('saisie') ?? '').trim().slice(0, 80)
+    const saisie = String(new FormData(event.currentTarget).get('saisie') ?? '')
+      .trim()
+      .slice(0, 80)
     entrer(saisie)
     // Sans animation : on entre directement.
     if (prefersReducedMotion) arriver()
@@ -45,47 +50,61 @@ export default function Seuil() {
           Le musée des réussites de l'Humanité, 2006 → 2046
         </p>
         <p className="mt-5 max-w-xl leading-relaxed text-paper/80 wide:text-lg">
-          Nous revenons de 2046. Nous y avons vu ce que l'Humanité a réussi, et nos souvenirs s'effacent déjà. Ce musée a
-          été bâti en une nuit pour les transmettre avant qu'ils ne disparaissent.
+          Nous revenons de 2046. Nous y avons vu ce que l'Humanité a réussi, et nos souvenirs s'effacent déjà. Ce musée a été bâti
+          en une nuit pour les transmettre avant qu'ils ne disparaissent.
         </p>
 
-        <form
-          onSubmit={onSubmit}
-          className="mt-8 flex max-w-xl items-center gap-3 border-b border-paper/40 pb-2 transition-colors focus-within:border-signal"
-        >
-          <label htmlFor="saisie" className="sr-only">
-            Votre requête à l'IA Obscura : saisissez n'importe quoi
-          </label>
-          <span aria-hidden className="font-mono text-sm whitespace-nowrap text-signal">
-            obscura ›
-          </span>
-          <input
-            id="saisie"
-            name="saisie"
-            type="text"
-            autoComplete="off"
-            maxLength={80}
-            placeholder="n'importe quoi…"
-            className="min-w-0 flex-1 bg-transparent py-2 font-mono text-base placeholder:text-paper/45 focus:outline-none"
-          />
-          <button type="submit" className="bouton-ancrer shrink-0">
-            Partir <span aria-hidden>→</span>
-          </button>
-        </form>
-        <p className="mt-3 text-sm text-paper/65">
-          Une obscure IA vous projettera vingt ans plus loin.{' '}
-          <a
-            href="#galerie"
-            onClick={(event) => {
-              event.preventDefault()
-              arriver()
-            }}
-            className="underline underline-offset-4 hover:text-paper"
-          >
-            Ou entrez directement
-          </a>
-          .
-        </p>
+        {billet ? (
+          <div className="mt-8 flex max-w-xl flex-wrap items-center gap-x-5 gap-y-3">
+            <button type="button" onClick={arriver} className="bouton-ancrer">
+              Monter à bord <span aria-hidden>→</span>
+            </button>
+            <p className="font-mono text-sm text-paper/70">
+              <span className="text-signal">obscura ›</span> {saisieFaite || '…'}{' '}
+              <span className="text-paper/45">· billet {billet}</span>
+            </p>
+          </div>
+        ) : (
+          <>
+            <form
+              onSubmit={onSubmit}
+              className="mt-8 flex max-w-xl items-center gap-3 border-b border-paper/40 pb-2 transition-colors focus-within:border-signal"
+            >
+              <label htmlFor="saisie" className="sr-only">
+                Votre requête à l'IA Obscura : saisissez n'importe quoi
+              </label>
+              <span aria-hidden className="font-mono text-sm whitespace-nowrap text-signal">
+                obscura ›
+              </span>
+              <input
+                id="saisie"
+                name="saisie"
+                type="text"
+                autoComplete="off"
+                maxLength={80}
+                placeholder="n'importe quoi…"
+                className="min-w-0 flex-1 bg-transparent py-2 font-mono text-base placeholder:text-paper/45 focus:outline-none"
+              />
+              <button type="submit" className="bouton-ancrer shrink-0">
+                Partir <span aria-hidden>→</span>
+              </button>
+            </form>
+            <p className="mt-3 text-sm text-paper/65">
+              Une obscure IA vous projettera vingt ans plus loin.{' '}
+              <a
+                href="#galerie"
+                onClick={(event) => {
+                  event.preventDefault()
+                  arriver()
+                }}
+                className="underline underline-offset-4 hover:text-paper"
+              >
+                Ou entrez directement
+              </a>
+              .
+            </p>
+          </>
+        )}
       </div>
 
       {projection !== null && (

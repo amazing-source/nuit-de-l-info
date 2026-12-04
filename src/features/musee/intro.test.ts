@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest'
+import { cadenceDefile, CLE_INTRO, DEMANDES, demandeDe, introVoulue, nettoyer, RANGEES, REPONSE, rythme, toucheDe } from './intro'
+
+const stockage = (valeur: string | null) => ({ getItem: (cle: string) => (cle === CLE_INTRO ? valeur : null) })
+
+describe('la demande tapée pour le visiteur', () => {
+  it('change avec la minute et reste toujours une des demandes prévues', () => {
+    for (const minute of [0, 1, 7, 59, -3, 12.6]) expect(DEMANDES).toContain(demandeDe(minute))
+    expect(demandeDe(0)).not.toBe(demandeDe(1))
+    expect(demandeDe(DEMANDES.length)).toBe(demandeDe(0))
+  })
+
+  it('est banale : n’importe quoi, comme le dit le sujet, et tient dans le champ', () => {
+    for (const demande of DEMANDES) expect(nettoyer(demande)).toBe(demande)
+    expect(REPONSE[0]).toContain('incomprise')
+    expect(REPONSE[1]).toContain('20 ans')
+  })
+})
+
+describe('le rythme de la frappe', () => {
+  it('donne un délai par caractère, toujours le même pour la même demande', () => {
+    const demande = 'il fera beau demain ?'
+    expect(rythme(demande)).toHaveLength([...demande].length)
+    expect(rythme(demande)).toEqual(rythme(demande))
+    expect(rythme(demande, 1)).not.toEqual(rythme(demande, 2))
+  })
+
+  it('reste humain : ni trop vite ni trop lent, et marque un temps après une ponctuation', () => {
+    const lettres = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    const simples = rythme(lettres)
+    for (const delai of simples) {
+      expect(delai).toBeGreaterThanOrEqual(55)
+      expect(delai).toBeLessThanOrEqual(55 + 70 + 220)
+    }
+    // Après une virgule, le délai moyen est nettement plus long qu'après une lettre.
+    const apresVirgule = Array.from({ length: 40 }, (_, graine) => rythme('a,b', graine)[2])
+    const apresLettre = Array.from({ length: 40 }, (_, graine) => rythme('aab', graine)[2])
+    const moyenne = (valeurs: number[]) => valeurs.reduce((somme, v) => somme + v, 0) / valeurs.length
+    expect(moyenne(apresVirgule) - moyenne(apresLettre)).toBeGreaterThan(120)
+    // Et un peu plus long après une espace.
+    const apresEspace = Array.from({ length: 40 }, (_, graine) => rythme('a b', graine)[2])
+    expect(moyenne(apresEspace) - moyenne(apresLettre)).toBeGreaterThan(25)
+  })
+
+  it('compte les caractères accentués pour un seul caractère', () => {
+    expect(rythme('écris')).toHaveLength(5)
+  })
+})
+
+describe('les touches du clavier dessiné', () => {
+  it('allume la lettre tapée, sans accent ni majuscule', () => {
+    expect(toucheDe('a')).toBe('a')
+    expect(toucheDe('Z')).toBe('z')
+    expect(toucheDe('é')).toBe('e')
+    expect(toucheDe('ç')).toBe('c')
+    for (const rangee of RANGEES) for (const lettre of rangee) expect(toucheDe(lettre)).toBe(lettre)
+  })
+
+  it('connaît l’espace, Entrée, l’effacement, la majuscule et la ponctuation d’un clavier AZERTY', () => {
+    expect(toucheDe(' ')).toBe('espace')
+    expect(toucheDe('Enter')).toBe('entree')
+    expect(toucheDe('Backspace')).toBe('effacer')
+    expect(toucheDe('Shift')).toBe('maj')
+    expect(toucheDe('?')).toBe(',')
+    expect(toucheDe('.')).toBe(';')
+  })
+
+  it('n’allume rien pour une touche qui n’est pas dessinée', () => {
+    expect(toucheDe('7')).toBeNull()
+    expect(toucheDe('ArrowLeft')).toBeNull()
+    expect(toucheDe('’')).toBeNull()
+  })
+})
+
+describe('quand jouer l’intro', () => {
+  it('une fois par onglet', () => {
+    expect(introVoulue('', stockage(null))).toBe(true)
+    expect(introVoulue('', stockage('vue'))).toBe(false)
+  })
+
+  it('se rejoue avec ?intro et se saute avec ?sansintro, ou dans la version texte', () => {
+    expect(introVoulue('?intro', stockage('vue'))).toBe(true)
+    expect(introVoulue('?sansintro', stockage(null))).toBe(false)
+    expect(introVoulue('?texte', stockage(null))).toBe(false)
+    expect(introVoulue('?intro&sansintro', stockage(null))).toBe(false)
+  })
+
+  it('sans stockage, ne se joue que si on la demande ; avec un stockage qui refuse, se joue', () => {
+    expect(introVoulue('', undefined)).toBe(false)
+    expect(introVoulue('?intro', undefined)).toBe(true)
+    const refuse = {
+      getItem: () => {
+        throw new Error('stockage interdit')
+      },
+    }
+    expect(introVoulue('', refuse)).toBe(true)
+  })
+
+  it('nettoie la requête : sans espaces autour, 80 caractères au plus', () => {
+    expect(nettoyer('  bonjour  ')).toBe('bonjour')
+    expect(nettoyer('x'.repeat(200))).toHaveLength(80)
+  })
+})
+
+describe('le défilé des souvenirs', () => {
+  it('accélère : chaque image dure moins longtemps que la précédente, de 330 à 85 ms', () => {
+    const durees = cadenceDefile(23)
+    expect(durees).toHaveLength(23)
+    expect(durees[0]).toBe(330)
+    expect(durees[22]).toBe(85)
+    for (let i = 1; i < durees.length; i++) expect(durees[i]).toBeLessThan(durees[i - 1])
+  })
+
+  it('tient en quelques secondes pour tout le musée', () => {
+    const total = cadenceDefile(23).reduce((somme, d) => somme + d, 0)
+    expect(total).toBeGreaterThan(3000)
+    expect(total).toBeLessThan(5500)
+  })
+
+  it('ne casse pas avec une ou zéro image', () => {
+    expect(cadenceDefile(1)).toEqual([330])
+    expect(cadenceDefile(0)).toEqual([])
+  })
+})

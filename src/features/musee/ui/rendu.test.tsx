@@ -140,6 +140,58 @@ describe('la barre et la frise', () => {
   })
 })
 
+describe('l’intro', () => {
+  it('assoit le visiteur devant l’écran d’Obscura : une question, un champ étiqueté, le clavier, et un moyen de passer', async () => {
+    await charger()
+    const { default: Intro } = await import('./Intro')
+    const html = renderToStaticMarkup(<Intro onFin={() => {}} />)
+    expect(html).toContain('role="dialog"')
+    expect(html).toContain('Que voulez-vous voir')
+    expect(html).toContain('Écrivez n’importe quoi.')
+    expect(html).toMatch(/<label for="intro-champ"[^>]*>Votre requête à l’IA Obscura/)
+    expect(html).toContain('id="intro-champ"')
+    expect(html).toContain('maxLength="80"')
+    expect(html).toContain('Passer l’intro')
+    // Le clavier est dessiné en AZERTY, caché aux lecteurs d'écran.
+    expect(html).toMatch(/aria-hidden="true" class="intro-clavier"/)
+    expect(compter(html, /class="intro-touche ?"/g)).toBe(30)
+  })
+
+  it('ouvre le musée sur l’intro quand on la demande, et la page n’apparaît qu’après', async () => {
+    await charger('?intro')
+    const { default: Musee } = await import('../Musee')
+    const html = renderToStaticMarkup(<Musee />)
+    expect(html).toContain('class="intro"')
+    expect(html).not.toContain('Frise du temps')
+  })
+})
+
+describe('l’écran de chargement', () => {
+  it('dessine la nuit en pixels, le titre, le wagon sur ses rails et une barre de progression lisible', async () => {
+    await charger()
+    const { default: Chargement } = await import('./Chargement')
+    const html = renderToStaticMarkup(<Chargement onFin={() => {}} />)
+    expect(html).toContain('role="progressbar"')
+    expect(html).toContain('aria-label="Chargement du musée"')
+    expect(html).toContain('aria-valuenow="0"')
+    expect(html).toContain('Souvenirs')
+    expect(html).toContain('shape-rendering="crispEdges"')
+    for (const annee of [2006, 2016, 2026, 2036, 2046]) expect(html).toContain(`>${annee}<`)
+    expect(compter(html, /class="chargement-etoile/g)).toBe(70)
+    expect(html).toContain('Réveil de l’équipe')
+  })
+})
+
+describe('le défilé des souvenirs', () => {
+  it('commence par l’éclair blanc de la plongée', async () => {
+    await charger()
+    const { default: Defile } = await import('./Defile')
+    const html = renderToStaticMarkup(<Defile sonPermis={() => false} onFin={() => {}} />)
+    expect(html).toContain('class="defile"')
+    expect(html).toContain('class="defile-eclair"')
+  })
+})
+
 describe('le plan du musée', () => {
   it('liste toutes les stations et les réglages', async () => {
     const { STOPS, PIECES } = await charger()

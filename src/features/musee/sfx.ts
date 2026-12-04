@@ -245,11 +245,126 @@ export function sonFait(rang: number, annee: number) {
   }
 }
 
+// --- L'intro : le clavier, l'envoi de la requête, les lignes d'Obscura, les années qui défilent et la plongée dans l'écran.
+
+// Une touche : un éclat de bruit très bref, filtré, et un petit « toc » dont la hauteur varie selon la touche.
+// L'espace sonne plus grave, comme une grande touche.
+export function sonTouche(caractere: string) {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    const code = caractere.codePointAt(0) ?? 0
+    const grave = caractere === ' '
+    const source = audio.createBufferSource()
+    source.buffer = bruit(audio)
+    const filtre = audio.createBiquadFilter()
+    filtre.type = 'bandpass'
+    filtre.frequency.value = grave ? 1300 : 2400 + (code % 7) * 190
+    const gain = audio.createGain()
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(0.085, now + 0.002)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035)
+    source.connect(filtre).connect(gain).connect(audio.destination)
+    source.start(now, (code % 20) * 0.02)
+    source.stop(now + 0.05)
+    const toc = audio.createOscillator()
+    const corps = audio.createGain()
+    toc.type = 'sine'
+    toc.frequency.setValueAtTime(grave ? 120 : 185 + (code % 5) * 14, now)
+    toc.frequency.exponentialRampToValueAtTime(grave ? 70 : 110, now + 0.04)
+    corps.gain.setValueAtTime(0.0001, now)
+    corps.gain.linearRampToValueAtTime(grave ? 0.07 : 0.05, now + 0.003)
+    corps.gain.exponentialRampToValueAtTime(0.0001, now + 0.06)
+    toc.connect(corps).connect(audio.destination)
+    toc.start(now)
+    toc.stop(now + 0.07)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// L'envoi : la touche Entrée, puis une note de verre, celle de 2026.
+export function sonEnvoi() {
+  try {
+    sonTouche('\n')
+    const audio = contexte()
+    verre(audio, noteDe(2026) * 2, audio.currentTime + 0.06, 1.2, 0.045)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// Une ligne de réponse d'Obscura : un bip court et doux.
+export function sonLigne() {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    osc.type = 'triangle'
+    osc.frequency.value = 1320
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(0.035, now + 0.006)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09)
+    osc.connect(gain).connect(audio.destination)
+    osc.start(now)
+    osc.stop(now + 0.1)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// Une année qui défile pendant la projection : un tic très bref, à la note de cette année (comme pendant le trajet).
+export function sonAnnee(annee: number) {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    osc.type = 'sine'
+    osc.frequency.value = noteDe(annee) * 2
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(0.03, now + 0.004)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07)
+    osc.connect(gain).connect(audio.destination)
+    osc.start(now)
+    osc.stop(now + 0.08)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// La plongée dans l'écran : un souffle qui monte de très bas à très haut, un grave qui tombe,
+// puis, à l'arrivée, la note de verre de 2046.
+export function sonPlongee() {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    glisse(audio, 160, 5200, now, 1.4, 0.09)
+    const grave = audio.createOscillator()
+    const gain = audio.createGain()
+    grave.type = 'sine'
+    grave.frequency.setValueAtTime(95, now)
+    grave.frequency.exponentialRampToValueAtTime(38, now + 1.3)
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.25)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4)
+    grave.connect(gain).connect(audio.destination)
+    grave.start(now)
+    grave.stop(now + 1.45)
+    verre(audio, noteDe(2046) * 2, now + 1.15, 2.6, 0.06)
+    verre(audio, noteDe(2046) * 3, now + 1.3, 2.2, 0.03)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
 // La musique n'a le droit de jouer que si le visiteur a déjà fait un geste (un navigateur la refuse avant),
 // s'il n'a pas coupé le son, s'il n'a pas mis la visite en pause, et si l'onglet est à l'écran.
 // Sur téléphone, le bouton « Pause » est le moyen le plus direct de la faire taire.
-export function musiquePermise({ geste, son, pause, cache }: { geste: boolean; son: boolean; pause: boolean; cache: boolean }) {
-  return geste && son && !pause && !cache
+// Pendant l'intro, elle attend : on y entend le clavier et Obscura, la musique arrive avec le musée.
+export function musiquePermise({ geste, son, pause, cache, intro = false }: { geste: boolean; son: boolean; pause: boolean; cache: boolean; intro?: boolean }) {
+  return geste && son && !pause && !cache && !intro
 }
 
 let piste: HTMLAudioElement | null = null

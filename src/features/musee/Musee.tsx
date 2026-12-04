@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { isTouch, useQuality } from '../../lib/quality'
 import { anneeA, STOPS, type Stop } from './data/stops'
@@ -10,6 +10,9 @@ import Barre from './ui/Barre'
 import Cartel from './ui/Cartel'
 import Plan from './ui/Plan'
 import Examen, { Viseur } from './ui/Examen'
+import Intro from './ui/Intro'
+import Chargement from './ui/Chargement'
+import { CLE_INTRO, introVoulue } from './intro'
 import Present from './ui/Present'
 import Seuil from './ui/Seuil'
 import Sortie from './ui/Sortie'
@@ -63,13 +66,42 @@ function Trajet() {
   useVisiteGuidee()
   useHorloge()
 
+  // D'abord l'écran de chargement, à chaque visite (sans navigateur, pour les tests, il n'y en a pas).
+  const [chargement, setChargement] = useState(
+    () => typeof document !== 'undefined' && !new URLSearchParams(window.location.search).has('sanschargement'),
+  )
+  const finChargement = useCallback(() => setChargement(false), [])
+  // Puis l'intro : on tape une requête à Obscura, qui nous projette à l'entrée du musée. Une fois par onglet.
+  const [intro, setIntro] = useState(() =>
+    introVoulue(window.location.search, typeof sessionStorage === 'undefined' ? undefined : sessionStorage),
+  )
+  const introOuverte = useRef(intro)
+  introOuverte.current = intro || chargement
+  const finIntro = useCallback((saisie: string | null) => {
+    if (saisie !== null) useVisit.getState().entrer(saisie)
+    try {
+      sessionStorage.setItem(CLE_INTRO, 'vue')
+    } catch {
+      // Pas de stockage : l'intro se rejouera au prochain chargement, rien de grave.
+    }
+    setIntro(false)
+  }, [])
+
   // La musique démarre au premier geste du visiteur (un navigateur la refuse avant), suit le réglage « Son »,
   // et se tait pendant une pause ou quand l'onglet n'est plus à l'écran.
   // Le premier geste est retenu d'un rendu à l'autre : sinon, rallumer le son ne relancerait pas la musique.
   const geste = useRef(false)
   useEffect(() => {
     const accorder = () =>
-      musique(musiquePermise({ geste: geste.current, son: useVisit.getState().son, pause: useQuality.getState().paused, cache: document.hidden }))
+      musique(
+        musiquePermise({
+          geste: geste.current,
+          son: useVisit.getState().son,
+          pause: useQuality.getState().paused,
+          cache: document.hidden,
+          intro: introOuverte.current,
+        }),
+      )
     const premierGeste = () => {
       geste.current = true
       accorder()
@@ -84,7 +116,7 @@ function Trajet() {
       document.removeEventListener('visibilitychange', accorder)
       musique(false)
     }
-  }, [son, paused])
+  }, [son, paused, intro, chargement])
 
   // Le CSS s'adapte au niveau de qualité (le grain disparaît en mode sobre), et la page ne défile pas pendant le trajet.
   useEffect(() => {
@@ -123,6 +155,8 @@ function Trajet() {
   // Clavier : flèches pour passer d'une station à l'autre. Souris ou doigt : tourner la tête.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // Pendant l'intro, le clavier sert à écrire à Obscura, pas à conduire.
+      if (introOuverte.current) return
       if (event.ctrlKey || event.metaKey || event.altKey) return
       // Pas quand on écrit dans un champ ou qu'une boîte de dialogue est ouverte.
       if (event.target instanceof Element && event.target.closest('input, textarea, select, dialog')) return
@@ -194,23 +228,39 @@ function Trajet() {
       </div>
       <div aria-hidden className="grain print:hidden" />
 
-      <Barre />
+      {/* La scène 3D se charge derrière l'intro ; la page du musée n'apparaît qu'à la fin de la plongée. */}
+      {chargement ? (
+        <Chargement onFin={finChargement} />
+      ) : intro ? (
+        <Intro onFin={finIntro} />
+      ) : (
+        <>
+          <Barre />
 
-      <main className="relative z-10">
-        {/* Une station à la fois. Pendant le trajet, le cartel s'efface pour laisser voir la voie. */}
-        <div key={active} data-genre={STOPS[active].kind} className={`etape ${enRoute ? 'en-route' : ''} ${examen ? 'en-examen' : ''}`} inert={examen}>
-          <Etape stop={STOPS[active]} index={active} />
-        </div>
-        {/* Cliquer la pièce, ou le bouton du cartel, pour l'examiner de près avec ses faits divers. */}
-        <Viseur />
-        <Examen />
-      </main>
+          <main className="relative z-10">
+            {/* Une station à la fois. Pendant le trajet, le cartel s'efface pour laisser voir la voie. */}
+            <div
+              key={active}
+              data-genre={STOPS[active].kind}
+              className={`etape ${enRoute ? 'en-route' : ''} ${examen ? 'en-examen' : ''}`}
+              inert={examen}
+            >
+              <Etape stop={STOPS[active]} index={active} />
+            </div>
+            {/* Cliquer la pièce, ou le bouton du cartel, pour l'examiner de près avec ses faits divers. */}
+            <Viseur />
+            <Examen />
+          </main>
 
-      <p aria-hidden className="aide-conduite etiquette print:hidden">
-        {isTouch ? 'Glissez pour regarder autour de vous · touchez une pièce pour l’examiner' : 'Flèches ← → pour changer de station · E ou un clic sur la pièce pour l’examiner'}
-      </p>
+          <p aria-hidden className="aide-conduite etiquette print:hidden">
+            {isTouch
+              ? 'Glissez pour regarder autour de vous · touchez une pièce pour l’examiner'
+              : 'Flèches ← → pour changer de station · E ou un clic sur la pièce pour l’examiner'}
+          </p>
 
-      <Plan />
+          <Plan />
+        </>
+      )}
       <p aria-live="polite" className="sr-only">
         {message}
       </p>
