@@ -184,6 +184,12 @@ export default function Plan() {
             </a>
           </p>
           <p className="text-sm text-paper/55">
+            Envie de tout casser&nbsp;?{' '}
+            <a href="#casse-site" className="underline underline-offset-4 hover:text-paper">
+              Jouer au casse-site&nbsp;: cette page devient les briques
+            </a>
+          </p>
+          <p className="text-sm text-paper/55">
             Qualité d'affichage : {QUALITE[tier]}.{' '}
             {tier !== 'low' && (
               <a href="?tier=low" className="underline underline-offset-4 hover:text-paper">
