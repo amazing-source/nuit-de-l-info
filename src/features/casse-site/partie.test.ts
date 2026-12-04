@@ -429,9 +429,9 @@ describe('la date, pièce maîtresse', () => {
     expect(p.raquette.x).toBe(100)
   })
 
-  // BUG dans partie.ts (jouer) : la boucle des balles continue après que l'effondrement a vidé `p.balles`,
-  // et `voler` reçoit `undefined`. Une fois corrigé, remplacer `it.fails` par `it`.
-  it.fails('cède sous n’importe quelle balle, même quand ce n’est pas la première', () => {
+  // Avec plusieurs balles (après des éclats), celle qui fait céder la date n'est pas forcément la dernière que la
+  // boucle fait voler : l'effondrement vide `p.balles`, et la boucle doit s'arrêter là.
+  it('cède sous n’importe quelle balle, même quand ce n’est pas la première', () => {
     const date = brique('date', 170, 100, { pv: 1 })
     const p = partie([date])
     tirer(p, 100, 400, 0, -1)
