@@ -1,0 +1,43 @@
+# À lancer une fois, à la main : marque « acceptée » l'alerte githubactions:S7637 du fichier d'appel imposé par le
+# défi Toyota, avec sa raison. Ce fichier est vérifié par empreinte à chaque exécution et le modifier disqualifie :
+# sa référence @v1 ne peut pas être épinglée sur un SHA. Décision de Dilan, nuit du 3 au 4 décembre 2026 (docs/QUALITE.md).
+name: Accepter l'alerte du fichier d'appel imposé
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  accepter:
+    name: Accepter l'alerte S7637 du fichier d'appel imposé
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Commenter puis accepter l'alerte dans SonarCloud
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          PROJET: amazing-source_nuit-de-l-info
+          FICHIER: .github/workflows/appeler-tps-challenge.yml
+          RAISON: >-
+            Fichier d'appel imposé par le défi Toyota « Développez façon TPS » : son contenu est vérifié par empreinte
+            à chaque exécution et toute modification disqualifie l'équipe. La référence @v1 ne peut donc pas être
+            épinglée sur un SHA ; elle pointe vers le dépôt officiel du défi, Haingue/nuitdelinfo2026.
+        run: |
+          set -euo pipefail
+          api=https://sonarcloud.io/api
+          cles=$(curl -sSf -G -H "Authorization: Bearer $SONAR_TOKEN" "$api/issues/search" \
+            --data-urlencode "componentKeys=$PROJET" --data-urlencode "rules=githubactions:S7637" \
+            --data-urlencode "issueStatuses=OPEN,CONFIRMED" --data-urlencode "ps=100" \
+            | jq -r --arg composant "$PROJET:$FICHIER" '.issues[] | select(.component == $composant) | .key')
+          if [ -z "$cles" ]; then
+            echo "Aucune alerte S7637 ouverte sur $FICHIER."
+            exit 0
+          fi
+          for cle in $cles; do
+            curl -sSf -X POST -H "Authorization: Bearer $SONAR_TOKEN" "$api/issues/add_comment" \
+              --data-urlencode "issue=$cle" --data-urlencode "text=$RAISON" > /dev/null
+            curl -sSf -X POST -H "Authorization: Bearer $SONAR_TOKEN" "$api/issues/do_transition" \
+              --data-urlencode "issue=$cle" --data-urlencode "transition=accept" > /dev/null
+            echo "Alerte $cle acceptée."
+          done

@@ -1,0 +1,47 @@
+# Jidoka : le Quality Gate SonarCloud de chaque PR. La protection de main l'exige : une PR au gate rouge ne fusionne pas.
+# Paramétrage identique à celui imposé par le défi Toyota (quality_factory/sonar.py de Haingue/nuitdelinfo2026) :
+# mêmes sources, même liste d'exclusions (la leur, aucune à nous), même chemin de couverture. Voir docs/QUALITE.md.
+name: Quality Gate SonarCloud
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Quality Gate SonarCloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # SonarCloud compare la PR à main ligne par ligne
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Comme chez Toyota, la couverture va dans coverage-artifacts/, que leur liste exclut de l'analyse.
+      - run: npx vitest run --coverage --coverage.reporter=lcov --coverage.reportsDirectory=coverage-artifacts/node/app
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=amazing-source
+            -Dsonar.projectKey=amazing-source_nuit-de-l-info
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.sources=.
+            -Dsonar.exclusions=**/*.min.js,**/vendor/**,**/dist/**,**/node_modules/**,coverage-artifacts/**,**/dto/**,**/entity/**,**/model/**
+            -Dsonar.coverage.exclusions=**/*.test.*,**/*.spec.*,**/test/**,**/tests/**,coverage-artifacts/**,**/dto/**,**/entity/**,**/model/**
+            -Dsonar.javascript.lcov.reportPaths=coverage-artifacts/node/app/lcov.info
+            -Dsonar.python.version=3.11
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
