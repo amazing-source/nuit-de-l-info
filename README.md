@@ -99,7 +99,6 @@ src/
   App.tsx              page HTML (contenu accessible) + scène 3D chargée en différé
   components/Stage.tsx toile 3D commune : qualité adaptative, pause, arrêt hors écran
   lib/quality.ts       niveaux low / medium / high, pause des animations
-  scenes/              scènes 3D (DemoScene = démo technique à remplacer)
   features/            un dossier par piste (sujet national, chaque défi)
 public/models/         modèles .glb déjà optimisés
 tools/blender/bake.py  cuisson de l'éclairage + export GLB
