@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { anneeA, MAINTENANT, STOPS, typo, type Stop } from '../data/stops'
+import { MAINTENANT, STOPS, typo, type Stop } from '../data/stops'
 import { epoqueDe } from '../epoques'
 import { useVisit } from '../state'
-import { allerA, gallery } from '../trajet'
+import { anneeDuTrajet } from '../porte'
+import { allerA, gallery, trajet } from '../trajet'
 
 // La frise du temps : toutes les stations sur une ligne, de 2006 à 2046.
 // On y voit où est l'embarcation, et on clique une station pour y aller directement, sans suivre l'ordre.
@@ -50,16 +51,17 @@ export default function Frise({ className = '' }: { className?: string }) {
       if (gallery.focus !== vu) {
         vu = gallery.focus
         if (wagon.current) wagon.current.style.left = `${(vu / (STOPS.length - 1)) * 100}%`
-        const ici = Math.round(anneeA(vu))
-        if (ici !== annee && compteur.current) {
-          annee = ici
-          compteur.current.textContent = String(ici)
-          compteur.current.dataset.futur = String(ici > MAINTENANT)
-          const traversee = epoqueDe(ici)
-          if (epoque.current && epoque.current.textContent !== traversee.nom) {
-            epoque.current.textContent = traversee.nom
-            epoque.current.style.color = traversee.accent
-          }
+      }
+      // L'année de la voie ; pendant la traversée de la porte, elle redescend jusqu'au présent.
+      const ici = anneeDuTrajet(gallery.focus, trajet.d, trajet.franchit)
+      if (ici !== annee && compteur.current) {
+        annee = ici
+        compteur.current.textContent = String(ici)
+        compteur.current.dataset.futur = String(ici > MAINTENANT)
+        const traversee = epoqueDe(ici)
+        if (epoque.current && epoque.current.textContent !== traversee.nom) {
+          epoque.current.textContent = traversee.nom
+          epoque.current.style.color = traversee.accent
         }
       }
       image = requestAnimationFrame(suivre)

@@ -5,7 +5,9 @@ import { anneeA, stationDemandee, STOPS, type Stop } from './data/stops'
 import { musique, musiquePermise, noterGeste, sonArrivee, sonDuTrajet } from './sfx'
 import { useVisit } from './state'
 import { useVisiteGuidee } from './tour'
-import { allerA, avancer, gallery, partirVers, regard, trajet } from './trajet'
+import { avancer, gallery, partirVers, pas, regard, trajet } from './trajet'
+import { dansLePresent } from './porte'
+import { suivreEblouissement } from './traversee'
 import Barre from './ui/Barre'
 import Cartel from './ui/Cartel'
 import Plan from './ui/Plan'
@@ -23,6 +25,14 @@ const Galerie3D = lazy(() => import('./scene/Galerie3D'))
 // /?texte : tout le musée sur une seule page à lire, sans 3D et sans chrono.
 const versionTexte = new URLSearchParams(window.location.search).has('texte')
 
+// L'écran qui blanchit quand on franchit la porte du présent. Il vit hors du panneau de la station,
+// qui s'efface pendant le trajet : c'est justement là qu'on doit le voir.
+function Eblouissement() {
+  const voile = useRef<HTMLDivElement>(null)
+  useEffect(() => suivreEblouissement(() => voile.current), [])
+  return <div ref={voile} aria-hidden className="eblouissement print:hidden" />
+}
+
 // Le musée se visite à bord d'une embarcation sur rails (Trajet). Tout son contenu existe aussi
 // en version texte : le même HTML, les mêmes cartels, sans rien avoir à piloter.
 export default function Musee() {
@@ -37,7 +47,8 @@ function Etape({ stop, index }: { stop: Stop; index: number }) {
   }
   if (stop.kind === 'seuil') return <Seuil />
   if (stop.kind === 'present') return <Present />
-  return <Sortie />
+  // En version texte, il n'y a pas de porte à franchir : on lit tout de suite ce qu'on rapporte.
+  return <Sortie directe={versionTexte} />
 }
 
 // L'horloge des souvenirs. Elle vit dans la page, pas dans la scène 3D : le musée marche aussi sans WebGL.
@@ -142,6 +153,9 @@ function Trajet() {
       const visit = useVisit.getState()
       const station = Math.round(gallery.focus)
       if (station !== visit.active) visit.setActive(station)
+      // La porte du présent est franchie quand l'embarcation s'est arrêtée derrière l'anneau.
+      const present = dansLePresent(trajet.franchit, roule)
+      if (present !== visit.franchi) visit.setFranchi(present)
       if (roule !== visit.enRoute) {
         visit.setEnRoute(roule)
         // On vient de s'arrêter devant une pièce : sa note.
@@ -185,7 +199,8 @@ function Trajet() {
       // Le visiteur reprend la main : la visite guidée s'arrête.
       if (visit.visite.enCours) visit.arreterVisite()
       // On part de la station déjà visée : plusieurs appuis rapides font avancer d'autant de stations.
-      allerA(trajet.cible + sens)
+      // Arrêté à la sortie, un pas de plus franchit la porte.
+      pas(sens)
     }
     let doigt: { x: number; y: number } | null = null
     const onMove = (event: PointerEvent) => {
@@ -254,6 +269,7 @@ function Trajet() {
             {/* Cliquer la pièce, ou le bouton du cartel, pour l'examiner de près avec ses faits divers. */}
             <Viseur />
             <Examen />
+            <Eblouissement />
           </main>
 
           <p aria-hidden className="aide-conduite etiquette print:hidden">

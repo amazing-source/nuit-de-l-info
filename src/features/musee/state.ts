@@ -28,6 +28,8 @@ type State = {
   enRoute: boolean
   // Vrai quand le visiteur examine de près la pièce de la station : la caméra quitte l'embarcation et tourne autour.
   examen: boolean
+  // Vrai quand la porte du présent est franchie : on est rentré en 2026.
+  franchi: boolean
   saisie: string
   billet: string | null
   nettete: Record<string, number>
@@ -44,6 +46,7 @@ type State = {
   visite: Visite
   setActive: (index: number) => void
   setEnRoute: (enRoute: boolean) => void
+  setFranchi: (franchi: boolean) => void
   examiner: () => void
   quitterExamen: () => void
   setCollectif: (totaux: Record<string, number>) => void
@@ -70,6 +73,7 @@ export const useVisit = create<State>((set, get) => ({
   active: 0,
   enRoute: false,
   examen: false,
+  franchi: false,
   saisie: '',
   billet: null,
   ...neuf(),
@@ -88,6 +92,8 @@ export const useVisit = create<State>((set, get) => ({
 
   // Dès que l'embarcation repart, on est de nouveau à bord.
   setEnRoute: (enRoute) => set(enRoute ? { enRoute, examen: false } : { enRoute }),
+
+  setFranchi: (franchi) => set({ franchi }),
 
   // On n'examine qu'une pièce, à l'arrêt devant elle, et pas un souvenir déjà effacé : il n'en reste rien à voir.
   examiner: () => {
@@ -155,5 +161,5 @@ export const useVisit = create<State>((set, get) => ({
   arreterVisite: () => set({ visite: { ...get().visite, enCours: false } }),
   setVisite: (patch) => set({ visite: { ...get().visite, ...patch } }),
 
-  recommencer: () => set({ ...neuf(), saisie: '', billet: null }),
+  recommencer: () => set({ ...neuf(), saisie: '', billet: null, franchi: false }),
 }))
