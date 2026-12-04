@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { isTouch, prefersReducedMotion } from '../../../lib/quality'
 import { demandeDe, nettoyer, RANGEES, REPONSE, rythme, toucheDe } from '../intro'
-import { gesteFait, sonAnnee, sonBrouillage, sonEnvoi, sonFissure, sonLigne, sonPlongee, sonTouche } from '../sfx'
+import { gesteFait, noterGeste, ouvertureIntro, sonAnnee, sonBrouillage, sonCalcul, sonEnvoi, sonFissure, sonLigne, sonMontee, sonPlongee, sonTouche } from '../sfx'
 import { useVisit } from '../state'
 import Brouillage from './Brouillage'
 import Defile, { precharger } from './Defile'
@@ -37,6 +37,17 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
   // Le son n'est permis qu'après un geste du visiteur (le navigateur l'exige), et si le réglage « Son » est activé.
   // Ce geste a pu avoir lieu avant l'intro : le clic sur « Entrer », à la fin du chargement.
   const sonPermis = () => (geste.current || gesteFait()) && useVisit.getState().son
+  // Le fond sonore de l'intro démarre dès qu'un geste le permet, une seule fois ; on garde de quoi l'éteindre à la plongée.
+  const ambiance = useRef<(() => void) | null>(null)
+  const sonner = () => {
+    geste.current = true
+    noterGeste()
+    ambiance.current ??= ouvertureIntro(useVisit.getState().son)
+  }
+  useEffect(() => {
+    if (gesteFait()) sonner()
+    return () => ambiance.current?.()
+  }, [])
   const allumer = (id: string | null) => {
     if (id) setTouche((avant) => ({ id, n: (avant?.n ?? 0) + 1 }))
   }
@@ -116,11 +127,11 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
       const ligne = () => sonPermis() && sonLigne()
       const tl = gsap
         .timeline({ onComplete: () => prefersReducedMotion && onFin(envoyee.current) })
-        .from('.intro-bulle', { autoAlpha: 0, y: 10, duration: 0.3 })
+        .from('.intro-bulle', { autoAlpha: 0, y: 10, duration: 0.3, onComplete: () => void (sonPermis() && sonCalcul(0.4)) })
         .from('.intro-ligne-1', { autoAlpha: 0, duration: 0.15, onStart: ligne }, '+=0.4')
         .from('.intro-ligne-2', { autoAlpha: 0, duration: 0.15, onStart: ligne }, '+=0.35')
         .from('.intro-projection', { autoAlpha: 0, duration: 0.3 }, '+=0.25')
-        .to(compteur, { v: 2046, duration: 1.6, ease: 'power3.in', onUpdate: defiler })
+        .to(compteur, { v: 2046, duration: 1.6, ease: 'power3.in', onUpdate: defiler, onStart: () => void (sonPermis() && sonMontee(1.6)) })
       if (prefersReducedMotion) {
         tl.to(root.current, { autoAlpha: 0, duration: 0.5 }, '+=1')
         return
@@ -143,7 +154,14 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
           '>0.35',
         )
         // La plongée : le clavier tombe, l'écran nous avale par ses fissures, un éclair blanc, et les souvenirs défilent.
-        .call(() => void (sonPermis() && sonPlongee()), [], '+=0.55')
+        .call(
+          () => {
+            ambiance.current?.()
+            if (sonPermis()) sonPlongee()
+          },
+          [],
+          '+=0.55',
+        )
         .to('.intro-clavier', { y: '45vh', autoAlpha: 0, duration: 0.8, ease: 'power2.in' }, '<')
         .to('.intro-ecran', { scale: 6.5, duration: 1.25, ease: 'power3.in' }, '<0.1')
         .to('.intro-flash', { autoAlpha: 1, duration: 0.35 }, '<0.85')
@@ -157,7 +175,7 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
     envoyer(texte)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    geste.current = true
+    sonner()
     main.current = false
     allumer(toucheDe(event.key))
     if (event.key.length === 1 && sonPermis()) sonTouche(event.key)
@@ -178,7 +196,7 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
       aria-modal="true"
       aria-label="Introduction : une requête à l’IA Obscura"
       onPointerMove={onPointerMove}
-      onPointerDown={() => (geste.current = true)}
+      onPointerDown={sonner}
     >
       <div className="intro-scene">
         <div className="intro-ecran">

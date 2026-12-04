@@ -1601,13 +1601,12 @@ body:has(.examen) .aide-conduite {
   color: var(--color-signal);
 }
 
-/* --- Le défilé des souvenirs, après la plongée : une vie qui passe devant les yeux. --- */
+/* --- Le défilé des souvenirs, après la plongée : on tombe dans un tunnel, et toute une vie nous frôle. --- */
+/* Chaque élément reçoit son départ (--t) et sa durée (--d) du plan de vol (defile.ts) : tout est animé par le navigateur. */
 .defile {
   position: absolute;
   inset: 0;
   z-index: 1;
-  display: grid;
-  place-items: center;
   overflow: hidden;
   background: #050507;
 }
@@ -1625,6 +1624,260 @@ body:has(.examen) .aide-conduite {
     scale: 1.08;
   }
 }
+/* La couleur de l'époque traversée gagne les bords de l'image, puis laisse la place à la suivante. */
+.defile-teinte {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 28%, color-mix(in srgb, var(--c) 30%, transparent) 100%);
+  opacity: 0;
+  animation: defile-teinte var(--d) linear var(--t) both;
+}
+@keyframes defile-teinte {
+  0% {
+    opacity: 0;
+  }
+  14%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* L'année traversée, en très grand au fond du tunnel : une par souvenir, chacune visible le temps de son créneau. */
+.defile-compteur {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: min(36vmin, 24rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgb(242 239 233 / 0.17);
+  font-variant-numeric: tabular-nums;
+}
+/* Chaque année n'est visible que pendant son animation : avant et après, elle retombe à l'opacité de base, zéro.
+   (Ne pas compter sur un saut à la dernière image : une erreur d'arrondi du navigateur la manque parfois.) */
+.defile-compteur span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: defile-an var(--d) linear var(--t);
+}
+@keyframes defile-an {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+/* Le tunnel : une vraie perspective. Ce qui part du fond grossit et s'écarte du centre en approchant, tout seul. */
+.defile-tunnel {
+  position: absolute;
+  inset: 0;
+  perspective: 720px;
+}
+/* Les portiques du musée, qui nous passent autour en boucle : deux montants et une traverse. */
+.defile-portique {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 76vmin;
+  height: 46vmin;
+  margin: -23vmin 0 0 -38vmin;
+  border: 2px solid rgb(242 239 233 / 0.2);
+  border-bottom: 0;
+  opacity: 0;
+  animation: defile-portique 1.5s linear calc(var(--i) * -0.25s) infinite;
+}
+@keyframes defile-portique {
+  0% {
+    opacity: 0;
+    transform: translateZ(-2600px);
+  }
+  22%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(640px);
+  }
+}
+/* Un souvenir, décalé du centre (--x, --y) : il arrive vite du fond, ralentit le temps qu'on le reconnaisse,
+   puis accélère et nous frôle en sortant de l'image. Avec une perspective de 720px, une profondeur z donne
+   une taille apparente de 720 / (720 - z) : -1680px = 0,3 ; 0 = 1 ; 514px = 3,5. */
+.defile-vol {
+  --largeur: min(40vmin, 23rem);
+  --px: var(--x);
+  --py: var(--y);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--largeur);
+  margin: calc(var(--largeur) * -0.6) 0 0 calc(var(--largeur) / -2);
+  opacity: 0;
+  animation: defile-vol var(--d) linear var(--t) both;
+  will-change: transform, opacity;
+}
+/* Sur un écran en portrait, les souvenirs passent surtout en haut et en bas. */
+@media (orientation: portrait) {
+  .defile-vol {
+    --px: var(--y);
+    --py: var(--x);
+  }
+}
+@keyframes defile-vol {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--px), var(--py), -1680px) rotate(var(--a));
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+  12% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(var(--px), var(--py), -180px) rotate(calc(var(--a) * 0.6));
+    animation-timing-function: linear;
+  }
+  64% {
+    transform: translate3d(var(--px), var(--py), 20px) rotate(calc(var(--a) * 0.2));
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--px), var(--py), 514px) rotate(calc(var(--a) * -0.5));
+  }
+}
+/* La vignette : la maquette de la pièce dans un cadre à la couleur de son époque. */
+.defile-vignette {
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--c) 75%, transparent);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--c) 18%, #0b0b10), #060609 78%);
+  box-shadow: 0 0 46px color-mix(in srgb, var(--c) 38%, transparent);
+}
+/* Le fond carré de chaque vignette se fond dans le cadre : on ne garde que la maquette. */
+.defile-vignette img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(-2px 0 0 rgb(255 60 60 / 0.45)) drop-shadow(2px 0 0 rgb(80 200 255 / 0.45));
+  mask-image: radial-gradient(circle, #000 50%, transparent 72%);
+}
+/* Le trou noir n'a pas de maquette : un anneau de lumière autour d'une ombre. */
+.defile-trou-noir {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #000 0 26%, #ffb070 31%, #ff5a1f 37%, rgb(255 90 31 / 0.25) 46%, transparent 60%);
+}
+.defile-vol figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7em;
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.defile-vol-annee {
+  font-size: clamp(1rem, 2.6vmin, 1.5rem);
+  font-weight: 800;
+  color: var(--c);
+}
+.defile-vol-titre {
+  font-size: clamp(0.6rem, 1.5vmin, 0.85rem);
+  color: rgb(242 239 233 / 0.85);
+}
+/* Les souvenirs du futur arrivent à moitié effacés : cadre en pointillés, image trouée, floue, qui saute. */
+.defile-vol.partiel .defile-vignette {
+  border: 1px dashed var(--color-signal);
+}
+.defile-vol.partiel .defile-vignette img {
+  filter: blur(1.2px) saturate(0.55);
+  mask-image: repeating-linear-gradient(0deg, #000 0 5px, transparent 5px 9px);
+  animation: defile-saute 0.09s steps(2) infinite;
+}
+.defile-vol-reste {
+  flex-basis: 100%;
+  font-size: clamp(0.55rem, 1.3vmin, 0.72rem);
+  color: var(--color-signal);
+}
+@keyframes defile-saute {
+  50% {
+    translate: 4px -2px;
+    opacity: 0.6;
+  }
+}
+/* Le passage du présent : une onde part du centre, et un mot le dit. Après, ce ne sont plus que des souvenirs du futur. */
+.defile-present {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.defile-present::before {
+  width: 12vmin;
+  aspect-ratio: 1;
+  border: 3px solid var(--color-signal);
+  border-radius: 50%;
+  content: "";
+  opacity: 0;
+  animation: defile-onde 0.9s ease-out var(--t) both;
+}
+@keyframes defile-onde {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    scale: 16;
+  }
+}
+.defile-present span {
+  position: absolute;
+  top: 9%;
+  background: rgb(5 5 7 / 0.72);
+  padding: 0.35em 1em 0.35em 1.3em;
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 1.7vmin, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-signal);
+  opacity: 0;
+  animation: defile-mot 1.3s linear var(--t) both;
+}
+/* Le mot clignote deux fois, tient, puis s'éteint. */
+@keyframes defile-mot {
+  0% {
+    opacity: 0;
+  }
+  3%,
+  11% {
+    opacity: 1;
+  }
+  12%,
+  19% {
+    opacity: 0.2;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* L'éclair blanc de la plongée, au tout début. */
 .defile-eclair {
   position: absolute;
   inset: 0;
@@ -1636,79 +1889,52 @@ body:has(.examen) .aide-conduite {
     opacity: 0;
   }
 }
-.defile-souvenir {
-  position: relative;
-  display: grid;
-  place-items: center;
-  animation: defile-flash 0.32s ease-out both;
+/* La fin : tout est aspiré vers le centre dans un éclat blanc, puis le noir, et le retour au présent. */
+.defile-implosion {
+  position: absolute;
+  inset: -25%;
+  background: radial-gradient(circle, #fff8ef 0 32%, rgb(255 248 239 / 0) 70%);
+  opacity: 0;
+  animation: defile-implosion 0.55s ease-in var(--t) both;
 }
-@keyframes defile-flash {
-  from {
-    opacity: 0.2;
-    scale: 1.18;
-    filter: brightness(1.8) blur(3px);
+@keyframes defile-implosion {
+  0% {
+    opacity: 0;
+    scale: 2.4;
   }
-}
-.defile-annee {
-  position: absolute;
-  font-family: var(--font-display);
-  font-size: min(38vmin, 26rem);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: rgb(242 239 233 / 0.1);
-  font-variant-numeric: tabular-nums;
-}
-.defile-image {
-  width: min(52vmin, 30rem);
-  aspect-ratio: 1;
-}
-/* Le fond carré de chaque vignette se fond dans le noir : on ne garde que la maquette. */
-.defile-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(-3px 0 0 rgb(255 60 60 / 0.5)) drop-shadow(3px 0 0 rgb(80 200 255 / 0.5));
-  mask-image: radial-gradient(circle, #000 48%, transparent 70%);
-}
-/* Le trou noir n'a pas de maquette : un anneau de lumière autour d'une ombre. */
-.defile-trou-noir {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #000 0 26%, #ffb070 31%, #ff5a1f 37%, rgb(255 90 31 / 0.25) 46%, transparent 60%);
-}
-.defile-titre {
-  position: absolute;
-  bottom: -2.2rem;
-  font-family: var(--font-mono);
-  font-size: clamp(0.7rem, 1.3vw, 0.95rem);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: rgb(242 239 233 / 0.8);
-}
-/* Les souvenirs du futur passent à moitié effacés : flous, troués, qui sautent. */
-.defile-souvenir.partiel .defile-image {
-  filter: blur(1.5px) saturate(0.6);
-  mask-image: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 9px);
-  animation: defile-saute 0.09s steps(2) infinite;
-}
-.defile-souvenir.partiel .defile-titre {
-  color: var(--color-signal);
-}
-@keyframes defile-saute {
-  50% {
-    translate: 4px -2px;
-    opacity: 0.6;
+  55% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.02;
   }
 }
 .defile-retour {
+  position: absolute;
+  inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
   gap: 1rem;
+  background: #050507;
+  padding: 0 1.5rem;
   text-align: center;
-  animation: defile-flash 0.8s ease-out both;
+  opacity: 0;
+  animation: defile-retour 0.9s ease-out var(--t) both;
+}
+@keyframes defile-retour {
+  from {
+    opacity: 0;
+    scale: 1.14;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
 }
 .defile-retour-annee {
   font-family: var(--font-display);
@@ -1732,8 +1958,8 @@ body:has(.examen) .aide-conduite {
   .intro-alerte-titre,
   .intro-ecran:has(.intro-brouillage),
   .defile-traits,
-  .defile-souvenir,
-  .defile-souvenir.partiel .defile-image {
+  .defile-portique,
+  .defile-vol.partiel .defile-vignette img {
     animation: none;
   }
 }

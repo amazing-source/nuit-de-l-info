@@ -153,7 +153,7 @@ function bruit(audio: AudioContext) {
 }
 
 // Une note de verre : trois partiels qui ne sont pas des multiples exacts, comme une cloche ou un verre qu'on effleure.
-function verre(audio: AudioContext, frequence: number, debut: number, duree: number, force: number) {
+function verre(audio: AudioContext, frequence: number, debut: number, duree: number, force: number, vers: AudioNode = audio.destination) {
   ;[1, 2.76, 5.4].forEach((partiel, i) => {
     const osc = audio.createOscillator()
     const gain = audio.createGain()
@@ -162,14 +162,14 @@ function verre(audio: AudioContext, frequence: number, debut: number, duree: num
     gain.gain.setValueAtTime(0.0001, debut)
     gain.gain.linearRampToValueAtTime(force / (1 + i * 1.6), debut + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree / (1 + i * 0.7))
-    osc.connect(gain).connect(audio.destination)
+    osc.connect(gain).connect(vers)
     osc.start(debut)
     osc.stop(debut + duree)
   })
 }
 
 // Un souffle filtré dont la hauteur glisse : la vitrine qui s'ouvre (vers l'aigu) ou se referme (vers le grave).
-function glisse(audio: AudioContext, de: number, vers: number, debut: number, duree: number, force: number) {
+function glisse(audio: AudioContext, de: number, vers: number, debut: number, duree: number, force: number, sortie: AudioNode = audio.destination) {
   const source = audio.createBufferSource()
   source.buffer = bruit(audio)
   const filtre = audio.createBiquadFilter()
@@ -180,7 +180,7 @@ function glisse(audio: AudioContext, de: number, vers: number, debut: number, du
   gain.gain.setValueAtTime(0.0001, debut)
   gain.gain.linearRampToValueAtTime(force, debut + duree * 0.35)
   gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree)
-  source.connect(filtre).connect(gain).connect(audio.destination)
+  source.connect(filtre).connect(gain).connect(sortie)
   source.start(debut)
   source.stop(debut + duree + 0.05)
 }
@@ -494,6 +494,215 @@ export function sonPlongee() {
     verre(audio, noteDe(2046) * 3, now + 1.3, 2.2, 0.03)
   } catch {
     // Pas d'audio disponible.
+  }
+}
+
+// L'écran d'Obscura s'allume : un clac, un grave qui monte et se pose, et un sifflement très fin qui s'éteint.
+function sonAllumage(audio: AudioContext, now: number) {
+  glisse(audio, 2600, 700, now, 0.06, 0.07)
+  const grave = audio.createOscillator()
+  const gain = audio.createGain()
+  grave.type = 'sine'
+  grave.frequency.setValueAtTime(48, now)
+  grave.frequency.exponentialRampToValueAtTime(110, now + 0.5)
+  gain.gain.setValueAtTime(0.0001, now)
+  gain.gain.linearRampToValueAtTime(0.07, now + 0.12)
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9)
+  grave.connect(gain).connect(audio.destination)
+  grave.start(now)
+  grave.stop(now + 0.95)
+  verre(audio, 6200, now + 0.05, 0.7, 0.006)
+}
+
+// Le début de l'intro : l'écran s'allume, puis un fond sonore très bas tient toute la scène, le ronflement
+// d'un vieil écran (deux graves presque à l'unisson, qui battent lentement) et le souffle d'un ventilateur.
+// `permis` à false ne joue rien. Renvoie de quoi éteindre le fond en fondu, au moment de la plongée.
+export function ouvertureIntro(permis: boolean): () => void {
+  if (!permis) return () => {}
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    sonAllumage(audio, now)
+    const sortie = audio.createGain()
+    sortie.gain.setValueAtTime(0.0001, now)
+    sortie.gain.linearRampToValueAtTime(1, now + 1.4)
+    sortie.connect(audio.destination)
+    const sources: (OscillatorNode | AudioBufferSourceNode)[] = []
+    for (const [frequence, force] of [
+      [110, 0.012],
+      [110.7, 0.012],
+      [220.4, 0.004],
+    ]) {
+      const osc = audio.createOscillator()
+      const gain = audio.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = frequence
+      gain.gain.value = force
+      osc.connect(gain).connect(sortie)
+      osc.start(now)
+      sources.push(osc)
+    }
+    const air = audio.createBufferSource()
+    air.buffer = bruit(audio)
+    air.loop = true
+    const filtre = audio.createBiquadFilter()
+    filtre.type = 'lowpass'
+    filtre.frequency.value = 480
+    const souffleAir = audio.createGain()
+    souffleAir.gain.value = 0.011
+    air.connect(filtre).connect(souffleAir).connect(sortie)
+    air.start(now)
+    sources.push(air)
+    let eteint = false
+    return () => {
+      if (eteint) return
+      eteint = true
+      const t = audio.currentTime
+      sortie.gain.cancelScheduledValues(t)
+      sortie.gain.setTargetAtTime(0.0001, t, 0.12)
+      for (const source of sources) source.stop(t + 0.7)
+    }
+  } catch {
+    return () => {}
+  }
+}
+
+// Obscura réfléchit : une rafale de petits bips, comme un vieux modem (les hauteurs viennent d'une graine fixe).
+export function sonCalcul(duree = 0.5) {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    let graine = 1986
+    // Un bip toutes les 42 ms. On compte les bips en entiers : additionner des fractions de seconde finit par en glisser un de trop.
+    for (let i = 0; i < Math.round(duree / 0.042); i++) {
+      const t = i * 0.042
+      graine = (Math.imul(graine, 1664525) + 1013904223) >>> 0
+      const osc = audio.createOscillator()
+      const gain = audio.createGain()
+      osc.type = 'triangle'
+      osc.frequency.value = 900 + (graine / 4294967296) * 1700
+      gain.gain.setValueAtTime(0.0001, now + t)
+      gain.gain.linearRampToValueAtTime(0.014, now + t + 0.004)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.032)
+      osc.connect(gain).connect(audio.destination)
+      osc.start(now + t)
+      osc.stop(now + t + 0.04)
+    }
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// La projection : pendant que les années défilent, une note grimpe de deux octaves et enfle, sous les tics.
+export function sonMontee(duree = 1.6) {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    const osc = audio.createOscillator()
+    const filtre = audio.createBiquadFilter()
+    const gain = audio.createGain()
+    osc.type = 'sawtooth'
+    osc.frequency.setValueAtTime(110, now)
+    osc.frequency.exponentialRampToValueAtTime(440, now + duree)
+    filtre.type = 'lowpass'
+    filtre.frequency.setValueAtTime(300, now)
+    filtre.frequency.exponentialRampToValueAtTime(2400, now + duree)
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.exponentialRampToValueAtTime(0.035, now + duree * 0.9)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duree + 0.15)
+    osc.connect(filtre).connect(gain).connect(audio.destination)
+    osc.start(now)
+    osc.stop(now + duree + 0.2)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// --- Le défilé des souvenirs : tout est programmé d'un coup sur l'horloge audio, sans minuterie, pour que rien
+// ne se décale de l'image. `vols` : le départ et la durée de chaque souvenir (en millisecondes), son année,
+// et s'il est partiel. `present` : l'instant où l'on dépasse le présent. `fin` : le dernier souvenir est passé.
+// Renvoie de quoi tout couper (si l'on passe l'intro).
+export function sonDefile(vols: { t: number; duree: number; annee: number; partiel: boolean }[], present: number, fin: number): () => void {
+  try {
+    const audio = contexte()
+    const depart = audio.currentTime + 0.03
+    const a = (ms: number) => depart + ms / 1000
+    const sortie = audio.createGain()
+    sortie.gain.value = 1
+    sortie.connect(audio.destination)
+
+    // Le vent du tunnel : un souffle qui monte et enfle jusqu'au dernier souvenir.
+    const vent = audio.createBufferSource()
+    vent.buffer = bruit(audio)
+    vent.loop = true
+    const filtre = audio.createBiquadFilter()
+    filtre.type = 'bandpass'
+    filtre.Q.value = 0.7
+    filtre.frequency.setValueAtTime(240, depart)
+    filtre.frequency.exponentialRampToValueAtTime(3600, a(fin))
+    const force = audio.createGain()
+    force.gain.setValueAtTime(0.0001, depart)
+    force.gain.exponentialRampToValueAtTime(0.075, a(fin * 0.92))
+    force.gain.exponentialRampToValueAtTime(0.0001, a(fin) + 0.2)
+    vent.connect(filtre).connect(force).connect(sortie)
+    vent.start(depart)
+    vent.stop(a(fin) + 0.25)
+
+    // Un cœur qui bat sous le tout, de plus en plus vite : deux coups sourds, puis un silence qui raccourcit.
+    const coup = (quand: number, volume: number) => {
+      const osc = audio.createOscillator()
+      const gain = audio.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(96, quand)
+      osc.frequency.exponentialRampToValueAtTime(52, quand + 0.14)
+      gain.gain.setValueAtTime(0.0001, quand)
+      gain.gain.linearRampToValueAtTime(volume, quand + 0.012)
+      gain.gain.exponentialRampToValueAtTime(0.0001, quand + 0.2)
+      osc.connect(gain).connect(sortie)
+      osc.start(quand)
+      osc.stop(quand + 0.22)
+    }
+    for (let quand = depart + 0.1, ecart = 0.82; quand < a(fin) - 0.2; quand += ecart, ecart = Math.max(0.3, ecart * 0.9)) {
+      coup(quand, 0.13)
+      coup(quand + ecart * 0.3, 0.085)
+    }
+
+    // Chaque souvenir : un déclic quand il apparaît au fond, et sa note d'année quand il nous frôle.
+    // Les souvenirs du futur sonnent une octave plus bas et tremblent : ils sont à moitié effacés.
+    for (const vol of vols) {
+      glisse(audio, 3200, 5200, a(vol.t), 0.03, 0.03, sortie)
+      const passage = a(vol.t + vol.duree * 0.82)
+      if (!vol.partiel) {
+        verre(audio, noteDe(vol.annee) * 2, passage, 0.5, 0.034, sortie)
+        continue
+      }
+      const osc = audio.createOscillator()
+      const gain = audio.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(noteDe(vol.annee), passage)
+      osc.frequency.linearRampToValueAtTime(noteDe(vol.annee) * 0.94, passage + 0.3)
+      gain.gain.setValueAtTime(0.0001, passage)
+      gain.gain.linearRampToValueAtTime(0.04, passage + 0.01)
+      gain.gain.setValueAtTime(0.012, passage + 0.06)
+      gain.gain.linearRampToValueAtTime(0.03, passage + 0.12)
+      gain.gain.exponentialRampToValueAtTime(0.0001, passage + 0.34)
+      osc.connect(gain).connect(sortie)
+      osc.start(passage)
+      osc.stop(passage + 0.36)
+    }
+
+    // Le passage du présent : un coup plus fort, et la note de verre de 2026.
+    coup(a(present), 0.2)
+    verre(audio, noteDe(2026), a(present), 0.9, 0.05, sortie)
+
+    // La fin : tout est aspiré (un souffle qui redescend), un silence, puis la note de verre de 2026, seule.
+    glisse(audio, 5200, 140, a(fin), 0.5, 0.09, sortie)
+    verre(audio, noteDe(2026) * 2, a(fin) + 0.75, 2.4, 0.05, sortie)
+    verre(audio, noteDe(2026), a(fin) + 0.75, 2.8, 0.03, sortie)
+
+    return () => sortie.gain.setTargetAtTime(0.0001, audio.currentTime, 0.04)
+  } catch {
+    return () => {}
   }
 }
 

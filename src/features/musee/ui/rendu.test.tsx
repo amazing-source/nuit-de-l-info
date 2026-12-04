@@ -238,12 +238,60 @@ describe('l’écran piraté', () => {
 })
 
 describe('le défilé des souvenirs', () => {
-  it('commence par l’éclair blanc de la plongée', async () => {
+  it('commence par l’éclair blanc de la plongée, dans un tunnel de portiques', async () => {
     await charger()
     const { default: Defile } = await import('./Defile')
     const html = renderToStaticMarkup(<Defile sonPermis={() => false} onFin={() => {}} />)
     expect(html).toContain('class="defile"')
     expect(html).toContain('class="defile-eclair"')
+    expect(html).toContain('class="defile-tunnel"')
+    expect(compter(html, /class="defile-portique"/g)).toBe(6)
+    // Décoratif : tout le défilé est caché aux lecteurs d'écran.
+    expect(html).toMatch(/class="defile" aria-hidden="true"/)
+  })
+
+  it('fait voler chaque pièce du musée avec son année, son titre, son départ et sa couleur', async () => {
+    const { PIECES } = await charger()
+    const { default: Defile } = await import('./Defile')
+    const { planDefile } = await import('../defile')
+    const html = renderToStaticMarkup(<Defile sonPermis={() => false} onFin={() => {}} />)
+    const plan = planDefile()
+    expect(compter(html, /<figure class="defile-vol/g)).toBe(PIECES.length)
+    // Une image par pièce, sauf le trou noir, dessiné en CSS.
+    expect(compter(html, /<img src="\/souvenirs\/[a-z-]+\.webp"/g)).toBe(PIECES.length - 1)
+    expect(html).toContain('class="defile-trou-noir"')
+    for (const vol of plan.vols) {
+      expect(texte(html)).toContain(`${vol.annee} ${vol.titre.replace(/'/g, "'")}`)
+      expect(html).toContain(`--t:${vol.t}ms;--d:${vol.duree}ms;--x:${vol.x}vmin;--y:${vol.y}vmin;--a:${vol.angle}deg;--c:${vol.couleur}`)
+    }
+    // Le dernier parti est dessiné en premier : les plus proches passent devant.
+    const premier = html.slice(html.indexOf('<figure'))
+    expect(premier.startsWith(`<figure class="defile-vol partiel" style="--t:${plan.vols.at(-1)!.t}ms`)).toBe(true)
+  })
+
+  it('montre les souvenirs du futur à moitié effacés, avec ce qu’il en reste', async () => {
+    const { PIECES } = await charger()
+    const { default: Defile } = await import('./Defile')
+    const html = renderToStaticMarkup(<Defile sonPermis={() => false} onFin={() => {}} />)
+    const futurs = PIECES.filter((piece) => piece.kind === 'souvenir').length
+    expect(compter(html, /class="defile-vol partiel"/g)).toBe(futurs)
+    expect(compter(html, /souvenir partiel · \d+ %/g)).toBe(futurs)
+  })
+
+  it('affiche l’année traversée, teinte le tunnel par époque, marque le présent et finit par le retour en 2026', async () => {
+    const { PIECES } = await charger()
+    const { default: Defile } = await import('./Defile')
+    const { planDefile } = await import('../defile')
+    const html = renderToStaticMarkup(<Defile sonPermis={() => false} onFin={() => {}} />)
+    const plan = planDefile()
+    const compteur = html.slice(html.indexOf('class="defile-compteur"'), html.indexOf('class="defile-tunnel"'))
+    expect(compter(compteur, /<span /g)).toBe(PIECES.length)
+    expect(compter(html, /class="defile-teinte"/g)).toBe(plan.epoques.length)
+    expect(html).toContain(`class="defile-present" style="--t:${plan.present}ms"`)
+    expect(texte(html)).toContain('2026 · le présent')
+    expect(html).toContain(`class="defile-implosion" style="--t:${plan.fin}ms"`)
+    expect(html).toContain(`class="defile-retour" style="--t:${plan.fin + 380}ms"`)
+    expect(texte(html)).toContain('Retour au présent. Vos souvenirs du futur s’effacent déjà.')
   })
 })
 
