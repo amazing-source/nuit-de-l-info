@@ -17,6 +17,14 @@ function contexte() {
   return ctx
 }
 
+// Le premier geste du visiteur (un clic, une touche) : avant lui, un navigateur refuse tout son.
+// La page et l'écran de chargement le notent ici, pour que l'intro sache qu'elle a le droit de sonner dès sa première image.
+let geste = false
+export const noterGeste = () => {
+  geste = true
+}
+export const gesteFait = () => geste
+
 export function chime() {
   try {
     const audio = contexte()
@@ -240,6 +248,71 @@ export function sonFait(rang: number, annee: number) {
     osc.start(now)
     osc.stop(now + 0.45)
     glisse(audio, 3200, 5200, now, 0.06, 0.02)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// --- L'écran de chargement : des sons de vieille console, en ondes carrées.
+
+// Une note carrée brève.
+function carre(audio: AudioContext, frequence: number, debut: number, duree: number, force: number) {
+  const osc = audio.createOscillator()
+  const gain = audio.createGain()
+  osc.type = 'square'
+  osc.frequency.value = frequence
+  gain.gain.setValueAtTime(0.0001, debut)
+  gain.gain.linearRampToValueAtTime(force, debut + 0.004)
+  gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree)
+  osc.connect(gain).connect(audio.destination)
+  osc.start(debut)
+  osc.stop(debut + duree + 0.02)
+}
+
+// Un bloc de la barre qui s'allume : un bip très court. D'un bout à l'autre de la barre, les bips montent
+// une gamme à cinq notes sur trois octaves : on entend le chargement avancer.
+const PENTATONIQUE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3]
+export function sonBloc(rang: number, nombre: number) {
+  try {
+    const audio = contexte()
+    const marche = Math.min(14, Math.max(0, Math.floor(((rang - 1) / Math.max(1, nombre)) * 15)))
+    carre(audio, 196 * 2 ** Math.floor(marche / 5) * PENTATONIQUE[marche % 5], audio.currentTime, 0.05, 0.016)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// Tout est chargé : quatre notes carrées qui montent, comme une partie sauvegardée.
+export function sonPret() {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    ;[523.25, 659.25, 783.99].forEach((note, i) => carre(audio, note, now + i * 0.08, 0.08, 0.028))
+    carre(audio, 1046.5, now + 0.24, 0.32, 0.032)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// « Entrer » : la pièce qu'on glisse dans la borne (deux notes carrées), un coup sourd, et un souffle qui monte vers l'intro.
+export function sonEntrer() {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    carre(audio, 987.77, now, 0.07, 0.04)
+    carre(audio, 1318.51, now + 0.07, 0.36, 0.04)
+    const coup = audio.createOscillator()
+    const gain = audio.createGain()
+    coup.type = 'sine'
+    coup.frequency.setValueAtTime(160, now)
+    coup.frequency.exponentialRampToValueAtTime(55, now + 0.22)
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26)
+    coup.connect(gain).connect(audio.destination)
+    coup.start(now)
+    coup.stop(now + 0.28)
+    glisse(audio, 320, 4200, now + 0.05, 0.6, 0.045)
   } catch {
     // Pas d'audio disponible.
   }

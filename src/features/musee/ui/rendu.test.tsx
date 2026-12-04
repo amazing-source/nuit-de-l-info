@@ -167,7 +167,7 @@ describe('l’intro', () => {
 })
 
 describe('l’écran de chargement', () => {
-  it('dessine la nuit en pixels, le titre, le wagon sur ses rails et une barre de progression lisible', async () => {
+  it('dessine la nuit en pixels, le titre, le wagon et une barre de progression lisible, avec ce qui est en train d’arriver', async () => {
     await charger()
     const { default: Chargement } = await import('./Chargement')
     const html = renderToStaticMarkup(<Chargement onFin={() => {}} />)
@@ -178,7 +178,40 @@ describe('l’écran de chargement', () => {
     expect(html).toContain('shape-rendering="crispEdges"')
     for (const annee of [2006, 2016, 2026, 2036, 2046]) expect(html).toContain(`>${annee}<`)
     expect(compter(html, /class="chargement-etoile/g)).toBe(70)
+    // La barre : les blocs allumés et la tête de lumière ; dessous, le pourcentage et le vrai état du chargement.
+    expect(html).toContain('class="chargement-plein"')
+    expect(html).toContain('class="chargement-tete"')
+    expect(texte(html)).toContain('000 %')
+    expect(texte(html)).toContain('Chargement Code de la scène 3D…')
     expect(html).toContain('Réveil de l’équipe')
+    // Tant que tout n'est pas là, pas de porte.
+    expect(html).not.toContain('chargement-entrer')
+  })
+
+  it('une fois tout chargé, attend le visiteur : « Entrer », ou entrer sans le son', async () => {
+    await charger()
+    const { Ecran } = await import('./Chargement')
+    const choix: boolean[] = []
+    const html = renderToStaticMarkup(
+      <Ecran pourcent={100} detail="Tout est là." blague="" pret sortie={false} entrer={(avecSon) => choix.push(avecSon)} />,
+    )
+    expect(html).toContain('class="chargement pret ')
+    expect(html).toContain('aria-valuenow="100"')
+    expect(texte(html)).toContain('100 %')
+    expect(texte(html)).toContain('Prêt Tout est là.')
+    expect(compter(html, /<button /g)).toBe(2)
+    expect(texte(html)).toContain('Entrer')
+    expect(texte(html)).toContain('Entrer sans le son')
+    // Toutes les années sont passées, et les messages d'attente ont laissé la place à la porte.
+    expect(compter(html, /class="passee"/g)).toBe(5)
+    expect(html).not.toContain('chargement-blague')
+  })
+
+  it('s’efface quand on a franchi la porte', async () => {
+    await charger()
+    const { Ecran } = await import('./Chargement')
+    const html = renderToStaticMarkup(<Ecran pourcent={100} detail="Tout est là." blague="" pret sortie entrer={() => {}} />)
+    expect(html).toContain('class="chargement pret fini"')
   })
 })
 

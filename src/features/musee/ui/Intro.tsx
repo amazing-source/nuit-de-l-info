@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { isTouch, prefersReducedMotion } from '../../../lib/quality'
 import { demandeDe, nettoyer, RANGEES, REPONSE, rythme, toucheDe } from '../intro'
-import { sonAnnee, sonBrouillage, sonEnvoi, sonFissure, sonLigne, sonPlongee, sonTouche } from '../sfx'
+import { gesteFait, sonAnnee, sonBrouillage, sonEnvoi, sonFissure, sonLigne, sonPlongee, sonTouche } from '../sfx'
 import { useVisit } from '../state'
 import Brouillage from './Brouillage'
 import Defile, { precharger } from './Defile'
@@ -35,7 +35,8 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
   const envoyee = useRef<string | null>(null)
 
   // Le son n'est permis qu'après un geste du visiteur (le navigateur l'exige), et si le réglage « Son » est activé.
-  const sonPermis = () => geste.current && useVisit.getState().son
+  // Ce geste a pu avoir lieu avant l'intro : le clic sur « Entrer », à la fin du chargement.
+  const sonPermis = () => (geste.current || gesteFait()) && useVisit.getState().son
   const allumer = (id: string | null) => {
     if (id) setTouche((avant) => ({ id, n: (avant?.n ?? 0) + 1 }))
   }

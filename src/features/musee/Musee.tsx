@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { isTouch, useQuality } from '../../lib/quality'
 import { anneeA, STOPS, type Stop } from './data/stops'
-import { musique, musiquePermise, sonArrivee, sonDuTrajet } from './sfx'
+import { musique, musiquePermise, noterGeste, sonArrivee, sonDuTrajet } from './sfx'
 import { useVisit } from './state'
 import { useVisiteGuidee } from './tour'
 import { allerA, avancer, gallery, regard, trajet } from './trajet'
@@ -104,6 +104,7 @@ function Trajet() {
       )
     const premierGeste = () => {
       geste.current = true
+      noterGeste()
       accorder()
     }
     accorder()

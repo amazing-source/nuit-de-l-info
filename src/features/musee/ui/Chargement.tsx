@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type Ref } from 'react'
 import { prefersReducedMotion } from '../../../lib/quality'
-import { anneeDe, avancement, BLAGUES, pret, useChargement } from '../chargement'
+import { anneeDe, BLAGUES, ecouterTouche, etape, franchir, suivreChargement, tourner, useChargement } from '../chargement'
 import { prng } from '../hasard'
 
-// L'écran de chargement, en pixel art : sous une lune, un petit wagon roule sur des rails de 2006 à 2046
-// au rythme du vrai chargement du site (le code de la scène 3D, puis ses modèles). Pendant ce temps,
-// des messages de chargement de la Nuit de l'Info défilent. `onFin` est appelé quand tout est prêt.
+// L'écran de chargement, en pixel art : sous une lune, une barre en blocs se remplit de 2006 à 2046 au rythme
+// du vrai chargement du site (le code de la scène 3D, puis ses modèles), poussée par un petit wagon. Le pourcentage
+// et ce qui arrive s'affichent dessous, avec des messages d'attente de la Nuit de l'Info.
+// Quand tout est là, l'écran attend : « Entrer ». Ce geste est celui qui autorise le son (un navigateur le refuse avant) ;
+// l'intro peut donc sonner dès sa première image. `onFin` est appelé une fois la porte franchie.
 
 // Les motifs en pixels : une lettre par pixel, un point pour le vide.
 const WAGON = [
@@ -63,56 +65,26 @@ function Pixels({ motif, taille, className }: { motif: string[]; taille: number;
   )
 }
 
-export default function Chargement({ onFin }: { onFin: () => void }) {
-  const [avance, setAvance] = useState(0)
-  const [blague, setBlague] = useState(0)
-  const [fini, setFini] = useState(false)
-  const affichee = useRef(0)
+// Ce que l'écran montre, sans rien décider : le pourcentage, ce qui arrive, et, quand tout est prêt, la porte.
+type Vue = {
+  pourcent: number
+  detail: string
+  blague: string
+  pret: boolean
+  sortie: boolean
+  entrer: (avecSon: boolean) => void
+  racine?: Ref<HTMLDivElement>
+}
 
+export function Ecran({ pourcent, detail, blague, pret, sortie, entrer, racine }: Vue) {
   // Les étoiles : toujours les mêmes, posées par un hasard reproductible.
   const etoiles = useMemo(() => {
     const hasard = prng(2026)
-    return Array.from({ length: 70 }, () => ({ x: hasard() * 100, y: hasard() * 62, grande: hasard() < 0.18, delai: hasard() * 3 }))
+    return Array.from({ length: 70 }, () => ({ x: hasard() * 100, y: hasard() * 52, grande: hasard() < 0.18, delai: hasard() * 3 }))
   }, [])
 
-  // L'avancement suit le vrai chargement, adouci pour ne pas sauter ; quand tout est prêt, le wagon finit sa course.
-  useEffect(() => {
-    const debut = performance.now()
-    let avant = debut
-    let image = 0
-    let fermeture = 0
-    const suivre = () => {
-      const maintenant = performance.now()
-      const ecoule = maintenant - debut
-      // Adouci selon le temps écoulé, pas selon le nombre d'images : pareil sur une machine lente.
-      const k = prefersReducedMotion ? 1 : 1 - Math.exp(-Math.min(0.25, (maintenant - avant) / 1000) * 6)
-      avant = maintenant
-      const etat = useChargement.getState()
-      const cible = pret(etat, ecoule) ? 1 : avancement(etat, ecoule)
-      affichee.current += (cible - affichee.current) * k
-      setAvance(affichee.current)
-      if (cible === 1 && affichee.current > 0.995) {
-        setFini(true)
-        fermeture = window.setTimeout(onFin, prefersReducedMotion ? 150 : 650)
-        return
-      }
-      image = requestAnimationFrame(suivre)
-    }
-    image = requestAnimationFrame(suivre)
-    return () => {
-      cancelAnimationFrame(image)
-      window.clearTimeout(fermeture)
-    }
-  }, [onFin])
-
-  useEffect(() => {
-    const id = window.setInterval(() => setBlague((n) => (n + 1) % BLAGUES.length), 1700)
-    return () => window.clearInterval(id)
-  }, [])
-
-  const pourcent = Math.round(avance * 100)
   return (
-    <div className={`chargement ${fini ? 'fini' : ''}`}>
+    <div ref={racine} className={`chargement ${pret ? 'pret' : ''} ${sortie ? 'fini' : ''}`}>
       <div aria-hidden className="chargement-ciel">
         {etoiles.map((etoile, i) => (
           <span
@@ -121,6 +93,7 @@ export default function Chargement({ onFin }: { onFin: () => void }) {
             style={{ left: `${etoile.x}%`, top: `${etoile.y}%`, animationDelay: `${etoile.delai}s` }}
           />
         ))}
+        <span className="chargement-filante" />
         <Pixels motif={LUNE} taille={7} className="chargement-lune" />
       </div>
 
@@ -133,37 +106,88 @@ export default function Chargement({ onFin }: { onFin: () => void }) {
         </h1>
       </div>
 
-      <div
-        className="chargement-voie"
-        role="progressbar"
-        aria-label="Chargement du musée"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pourcent}
-      >
-        <div className="chargement-wagon" style={{ left: `calc(${avance} * (100% - 7.5rem))` }}>
+      <div className="chargement-voie">
+        <div aria-hidden className="chargement-wagon">
           <Pixels motif={WAGON} taille={7} />
           <span className="chargement-phare" />
         </div>
-        <div aria-hidden className="chargement-rails" />
+        <div
+          className="chargement-barre"
+          role="progressbar"
+          aria-label="Chargement du musée"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pourcent}
+        >
+          <div className="chargement-plein" />
+          <div className="chargement-tete" />
+        </div>
         <div aria-hidden className="chargement-annees">
           {[2006, 2016, 2026, 2036, 2046].map((annee) => (
-            <span key={annee} className={annee <= anneeDe(avance) ? 'passee' : undefined}>
+            <span key={annee} className={annee <= anneeDe(pourcent / 100) ? 'passee' : undefined}>
               {annee}
             </span>
           ))}
         </div>
       </div>
 
-      <div aria-hidden className="chargement-pied">
-        <p className="chargement-compteur">
+      <div className="chargement-pied">
+        <p aria-hidden className="chargement-compteur">
           {String(pourcent).padStart(3, '0')}
           <span>%</span>
         </p>
-        <p key={blague} className="chargement-blague">
-          {BLAGUES[blague]}
-        </p>
+        <div className="chargement-etat">
+          <p className="chargement-etape">{pret ? 'Prêt' : 'Chargement'}</p>
+          <p className="chargement-detail">{detail}</p>
+        </div>
+        {pret ? (
+          <div className="chargement-porte">
+            <button type="button" autoFocus className="chargement-entrer" onClick={() => entrer(true)}>
+              <span aria-hidden>▶</span> Entrer
+            </button>
+            <button type="button" className="chargement-muet" onClick={() => entrer(false)}>
+              Entrer sans le son
+            </button>
+          </div>
+        ) : (
+          <p key={blague} aria-hidden className="chargement-blague">
+            {blague}
+          </p>
+        )}
       </div>
     </div>
+  )
+}
+
+export default function Chargement({ onFin }: { onFin: () => void }) {
+  const racine = useRef<HTMLDivElement>(null)
+  const [pourcent, setPourcent] = useState(0)
+  const [blague, setBlague] = useState(0)
+  const [pret, setPret] = useState(false)
+  const [sortie, setSortie] = useState(false)
+  const chargement = useChargement()
+
+  // La barre suit le vrai chargement, image par image ; les messages d'attente tournent.
+  useEffect(() => suivreChargement(() => racine.current, setPourcent, () => setPret(true), prefersReducedMotion), [])
+  useEffect(() => tourner(() => setBlague((n) => (n + 1) % BLAGUES.length)), [])
+
+  // La porte : un clic sur « Entrer », ou n'importe quelle touche. L'écran s'efface, puis on passe à la suite.
+  const entrer = (avecSon: boolean) => {
+    if (sortie) return
+    setSortie(true)
+    franchir(avecSon, onFin, prefersReducedMotion ? 150 : 650)
+  }
+  useEffect(() => (pret && !sortie ? ecouterTouche(() => entrer(true)) : undefined))
+
+  return (
+    <Ecran
+      racine={racine}
+      pourcent={pourcent}
+      detail={pret ? 'Tout est là.' : etape(chargement)}
+      blague={BLAGUES[blague]}
+      pret={pret}
+      sortie={sortie}
+      entrer={entrer}
+    />
   )
 }
