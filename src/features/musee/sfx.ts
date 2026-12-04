@@ -334,6 +334,71 @@ export function sonAnnee(annee: number) {
   }
 }
 
+// La panne : un signal brouillé qui crache et se coupe par à-coups, et une alarme qui hésite entre deux notes.
+export function sonBrouillage(duree = 1.8) {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    const source = audio.createBufferSource()
+    source.buffer = bruit(audio)
+    source.loop = true
+    const filtre = audio.createBiquadFilter()
+    filtre.type = 'bandpass'
+    filtre.Q.value = 1.4
+    const gain = audio.createGain()
+    gain.gain.setValueAtTime(0.0001, now)
+    // Toutes les quelques centièmes de seconde, la bande de fréquence saute et le son se coupe ou revient.
+    let graine = 2046
+    for (let t = now; t < now + duree; ) {
+      graine = (Math.imul(graine, 1664525) + 1013904223) >>> 0
+      const r = graine / 4294967296
+      filtre.frequency.setValueAtTime(300 + r * 4000, t)
+      gain.gain.setValueAtTime(r < 0.25 ? 0.0001 : 0.05 + r * 0.07, t)
+      t += 0.03 + r * 0.06
+    }
+    gain.gain.setValueAtTime(0.0001, now + duree)
+    source.connect(filtre).connect(gain).connect(audio.destination)
+    source.start(now)
+    source.stop(now + duree + 0.05)
+    const alarme = audio.createOscillator()
+    const volume = audio.createGain()
+    alarme.type = 'square'
+    for (let k = 0; k * 0.22 < duree; k++) alarme.frequency.setValueAtTime(k % 2 ? 660 : 880, now + k * 0.22)
+    volume.gain.setValueAtTime(0.0001, now)
+    volume.gain.linearRampToValueAtTime(0.025, now + 0.05)
+    volume.gain.setValueAtTime(0.025, now + duree - 0.1)
+    volume.gain.exponentialRampToValueAtTime(0.0001, now + duree)
+    alarme.connect(volume).connect(audio.destination)
+    alarme.start(now)
+    alarme.stop(now + duree + 0.05)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
+// Le verre qui se fend : un claquement qui descend, puis quelques éclats aigus.
+export function sonFissure() {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    glisse(audio, 3800, 900, now, 0.18, 0.12)
+    ;[0, 0.04, 0.09, 0.15].forEach((decalage, i) => {
+      const osc = audio.createOscillator()
+      const gain = audio.createGain()
+      osc.type = 'triangle'
+      osc.frequency.value = 2600 + i * 700
+      gain.gain.setValueAtTime(0.0001, now + decalage)
+      gain.gain.linearRampToValueAtTime(0.04, now + decalage + 0.003)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + decalage + 0.08)
+      osc.connect(gain).connect(audio.destination)
+      osc.start(now + decalage)
+      osc.stop(now + decalage + 0.09)
+    })
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
 // La plongée dans l'écran : un souffle qui monte de très bas à très haut, un grave qui tombe,
 // puis, à l'arrivée, la note de verre de 2046.
 export function sonPlongee() {

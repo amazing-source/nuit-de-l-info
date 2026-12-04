@@ -182,6 +182,28 @@ describe('l’écran de chargement', () => {
   })
 })
 
+describe('l’écran piraté', () => {
+  it('garde son filtre de distorsion prêt, et ne montre rien tant que la panne n’a pas commencé', async () => {
+    await charger()
+    const { default: Brouillage } = await import('./Brouillage')
+    const html = renderToStaticMarkup(<Brouillage actif={false} fissure={false} />)
+    expect(html).toContain('id="intro-brouillage"')
+    expect(html).toContain('<feDisplacementMap')
+    expect(html).not.toContain('intro-alerte')
+  })
+
+  it('pendant la panne : la neige, le rouge, le texte corrompu et l’alerte ; puis le verre se fend', async () => {
+    await charger()
+    const { default: Brouillage } = await import('./Brouillage')
+    const panne = renderToStaticMarkup(<Brouillage actif fissure={false} />)
+    for (const morceau of ['intro-neige', 'intro-rouge', 'intro-balayage', 'intro-corrompu', 'Signal perdu', 'erreur temporelle']) expect(panne).toContain(morceau)
+    expect(panne).not.toContain('intro-fissure')
+    const fendu = renderToStaticMarkup(<Brouillage actif fissure />)
+    expect(fendu).toContain('intro-fissure')
+    expect(compter(fendu, /<path /g)).toBe(11)
+  })
+})
+
 describe('le défilé des souvenirs', () => {
   it('commence par l’éclair blanc de la plongée', async () => {
     await charger()

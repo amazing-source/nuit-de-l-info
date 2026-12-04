@@ -3,8 +3,9 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { isTouch, prefersReducedMotion } from '../../../lib/quality'
 import { demandeDe, nettoyer, RANGEES, REPONSE, rythme, toucheDe } from '../intro'
-import { sonAnnee, sonEnvoi, sonLigne, sonPlongee, sonTouche } from '../sfx'
+import { sonAnnee, sonBrouillage, sonEnvoi, sonFissure, sonLigne, sonPlongee, sonTouche } from '../sfx'
 import { useVisit } from '../state'
+import Brouillage from './Brouillage'
 import Defile, { precharger } from './Defile'
 
 // L'intro, à la première personne : on est assis devant un écran, celui d'Obscura, une IA un peu obscure.
@@ -28,6 +29,7 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
   const [touche, setTouche] = useState<{ id: string; n: number } | null>(null)
   // La panne : l'écran se déchire et clignote juste avant la plongée.
   const [panne, setPanne] = useState(false)
+  const [fissure, setFissure] = useState(false)
   const geste = useRef(false)
   const main = useRef(true)
   const envoyee = useRef<string | null>(null)
@@ -117,16 +119,30 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
         .from('.intro-ligne-1', { autoAlpha: 0, duration: 0.15, onStart: ligne }, '+=0.4')
         .from('.intro-ligne-2', { autoAlpha: 0, duration: 0.15, onStart: ligne }, '+=0.35')
         .from('.intro-projection', { autoAlpha: 0, duration: 0.3 }, '+=0.25')
-        // L'écran tient, puis lâche : au milieu du compteur, la panne prend tout l'écran.
         .to(compteur, { v: 2046, duration: 1.6, ease: 'power3.in', onUpdate: defiler })
-        .call(() => setPanne(true), [], '<0.8')
-        .from('.intro-vu', { autoAlpha: 0, y: 8, duration: 0.25 })
       if (prefersReducedMotion) {
         tl.to(root.current, { autoAlpha: 0, duration: 0.5 }, '+=1')
         return
       }
-      // La plongée : le clavier tombe, l'écran nous avale, un éclair blanc, et les souvenirs défilent.
-      tl.call(() => void (sonPermis() && sonPlongee()), [], '+=0.35')
+      // L'écran tient, puis se fait pirater : il vire au rouge, le signal se brouille, et le verre finit par se fendre.
+      tl.call(
+        () => {
+          setPanne(true)
+          if (sonPermis()) sonBrouillage(2.2)
+        },
+        [],
+        '<0.6',
+      )
+        .call(
+          () => {
+            setFissure(true)
+            if (sonPermis()) sonFissure()
+          },
+          [],
+          '>0.35',
+        )
+        // La plongée : le clavier tombe, l'écran nous avale par ses fissures, un éclair blanc, et les souvenirs défilent.
+        .call(() => void (sonPermis() && sonPlongee()), [], '+=0.55')
         .to('.intro-clavier', { y: '45vh', autoAlpha: 0, duration: 0.8, ease: 'power2.in' }, '<')
         .to('.intro-ecran', { scale: 6.5, duration: 1.25, ease: 'power3.in' }, '<0.1')
         .to('.intro-flash', { autoAlpha: 1, duration: 0.35 }, '<0.85')
@@ -193,7 +209,6 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
                     <p ref={annee} aria-hidden className="intro-annee">
                       2026
                     </p>
-                    <p className="intro-vu">signal perdu…</p>
                   </div>
                 </>
               )}
@@ -223,6 +238,7 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
               </button>
             </form>
           </div>
+          <Brouillage actif={panne} fissure={fissure} />
           <div aria-hidden className="intro-reflet" />
         </div>
 
