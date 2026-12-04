@@ -1,21 +1,31 @@
 import { create } from 'zustand'
 import type { CardId } from './ids'
-import { still } from './roulette'
+import { still, useWheel } from './roulette'
 import { useGame } from './store'
 import { ticketLink } from './ticket'
 
 // Ce que fait la salle en dehors du jeu lui-même : s'ouvrir, mener à une de ses parties, tenir la caisse.
 
-type Dialog = Pick<HTMLDialogElement, 'open' | 'showModal' | 'close'> & { querySelector: (selector: string) => { focus: () => void } | null }
+type Spot = { focus: (options?: FocusOptions) => void; scrollIntoView: (options?: ScrollIntoViewOptions) => void }
+type Finder = { querySelector: (selector: string) => Spot | null }
+type Dialog = Finder & Pick<HTMLDialogElement, 'open' | 'showModal' | 'close' | 'focus'>
 
 // La salle est une boîte de dialogue native, comme le plan du musée : le navigateur y garde le focus,
 // Échap la ferme, et le musée derrière ne reçoit plus ni clic ni touche.
-export function sync(dialog: Dialog | null, open: boolean, page: Pick<Dialog, 'querySelector'> = document) {
+export function sync(dialog: Dialog | null, open: boolean, page: Finder = document) {
   if (!dialog) return
   if (open && !dialog.open) {
     dialog.showModal()
-    // Le titre prend le focus : un lecteur d'écran annonce d'abord où l'on vient d'entrer.
-    dialog.querySelector('h1')?.focus()
+    // Au retour de la roulette de l'empathie, la salle se rouvre sur la question qui attend sa réponse.
+    // Sinon, la salle elle-même prend le focus : un lecteur d'écran annonce son titre,
+    // et la première touche Tab tombe sur le lien d'évitement.
+    const question = useWheel.getState().stage === 'question' ? dialog.querySelector('.cgi-question') : null
+    if (question) {
+      question.scrollIntoView({ block: 'center' })
+      question.focus({ preventScroll: true })
+    } else {
+      dialog.focus()
+    }
     useGame.getState().arrive()
   }
   if (!open && dialog.open) {

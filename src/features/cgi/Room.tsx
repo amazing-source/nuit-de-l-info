@@ -27,6 +27,7 @@ export default function Room() {
       <dialog
         ref={dialog}
         className="cgi-salle"
+        tabIndex={-1}
         aria-labelledby="cgi-titre"
         data-calme={paused || undefined}
         data-jackpot={jackpot || undefined}
@@ -53,9 +54,7 @@ export default function Room() {
                 </li>
               </ul>
             </div>
-            <h1 id="cgi-titre" tabIndex={-1}>
-              La Maison s’adapte toujours.
-            </h1>
+            <h1 id="cgi-titre">La Maison s’adapte toujours.</h1>
             <p className="cgi-chapeau">
               {typo(
                 'Au casino, la Maison gagne toujours. Dans ce musée, elle s’adapte : Obscura distribue des cartes d’accessibilité, et chaque carte gardée change toutes les salles d’un coup.',

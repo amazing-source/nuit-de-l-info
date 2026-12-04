@@ -89,7 +89,8 @@ export function Wheel() {
           )}
 
           {stage === 'question' && (
-            <fieldset className="cgi-question">
+            // Au retour du musée, la salle se rouvre ici : la question prend le focus et annonce sa légende.
+            <fieldset className="cgi-question" tabIndex={-1}>
               <legend>{typo('Quelle carte aurait aidé ce visiteur ?')}</legend>
               <ul>
                 {look.choices.map((id) => (
@@ -139,7 +140,7 @@ export function Wheel() {
 
           <p className="cgi-source">
             {typo('Au moins 2,2 milliards de personnes dans le monde vivent avec une déficience visuelle. Source : ')}
-            <a href="https://www.who.int/publications/i/item/9789241516570" target="_blank" rel="noreferrer">
+            <a href="https://www.who.int/publications/i/item/9789241516570" target="_blank" rel="noreferrer noopener">
               Organisation mondiale de la santé, Rapport mondial sur la vision, 2019 (nouvel onglet)
             </a>
             .

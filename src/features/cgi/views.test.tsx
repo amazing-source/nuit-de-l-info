@@ -15,7 +15,7 @@ async function open(machine: Parameters<typeof enter>[0] = {}) {
     // Un rendu serveur lit l'état de départ des magasins : on y recopie l'état du moment.
     for (const store of stores) Object.assign(store.getInitialState(), store.getState())
     // Les espaces insécables de la typographie française sont rendues en espaces simples, pour comparer du texte lisible.
-    return renderToStaticMarkup(node).replace(/ /g, ' ')
+    return renderToStaticMarkup(node).replace(/\u00a0/g, ' ')
   }
   return { ...room, elements, render }
 }
@@ -79,8 +79,8 @@ describe('la salle', () => {
     useGame.getState().deal(sequence(0.2))
     const html = render(<Room />)
     const text = read(html)
-    expect(html).toMatch(/<dialog class="cgi-salle" aria-labelledby="cgi-titre"/)
-    expect(html).toMatch(/<h1 id="cgi-titre" tabindex="-1">La Maison s’adapte toujours\.<\/h1>/)
+    expect(html).toMatch(/<dialog class="cgi-salle" tabindex="-1" aria-labelledby="cgi-titre"/)
+    expect(html).toMatch(/<h1 id="cgi-titre">La Maison s’adapte toujours\.<\/h1>/)
     expect(html).toMatch(/<a class="cgi-evitement" href="#cgi-donne">Aller directement à la donne<\/a>/)
     for (const id of ['cgi-donne', 'cgi-jeu', 'cgi-roulette', 'cgi-table', 'cgi-caisse']) {
       expect(html).toContain(`<section id="${id}" aria-labelledby="${id}-titre"`)
@@ -224,7 +224,7 @@ describe('la roulette de l’empathie', () => {
     expect(count(html, /class="cgi-case"/g)).toBe(POCKETS.length)
     expect(count(html, /data-case="zero"/g)).toBe(1)
     expect(html).toMatch(/<svg aria-hidden="true" viewBox="-112 -112 224 224" class="cgi-roue">/)
-    expect(html).toMatch(/<a href="https:\/\/www\.who\.int\/[^"]+" target="_blank" rel="noreferrer">Organisation mondiale de la santé, Rapport mondial sur la vision, 2019 \(nouvel onglet\)<\/a>/)
+    expect(html).toMatch(/<a href="https:\/\/www\.who\.int\/[^"]+" target="_blank" rel="noreferrer noopener">Organisation mondiale de la santé, Rapport mondial sur la vision, 2019 \(nouvel onglet\)<\/a>/)
     expect(read(html)).toContain('Lancer la roulette')
     expect(read(html)).not.toContain('La bille')
     expect(render(<Simulation />)).toBe('')
@@ -263,7 +263,8 @@ describe('la roulette de l’empathie', () => {
     expect(useDoor.getState().open).toBe(true)
 
     const html = render(<Wheel />)
-    expect(html).toContain('<legend>')
+    // La salle se rouvre sur cette question : elle peut recevoir le focus.
+    expect(html).toContain('<fieldset class="cgi-question" tabindex="-1"><legend>')
     expect(read(html)).toContain('Quelle carte aurait aidé ce visiteur ?')
     for (const id of look.choices) expect(read(html)).toContain(fullName(cardById(id)))
     expect(read(html)).not.toContain('Relancer la roulette')

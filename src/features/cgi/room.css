@@ -46,6 +46,12 @@
   box-shadow: 0 0 0 3px #fff;
 }
 
+/* La salle prend le focus à l'ouverture : elle occupe tout l'écran, un anneau n'y montrerait rien. */
+.cgi-salle:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .cgi-colonne {
   width: min(100% - 3rem, 76rem);
   margin-inline: auto;

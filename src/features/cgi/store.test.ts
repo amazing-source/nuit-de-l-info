@@ -372,7 +372,7 @@ describe('les sons de la salle', () => {
 })
 
 describe('la salle elle-même', () => {
-  it('s’ouvre comme une boîte de dialogue, donne le focus à son titre, et accueille le visiteur', async () => {
+  it('s’ouvre comme une boîte de dialogue, prend le focus, et accueille le visiteur', async () => {
     const { sync, useGame } = await enter()
     const arrive = vi.fn()
     useGame.setState({ arrive })
@@ -381,7 +381,8 @@ describe('la salle elle-même', () => {
       open: false,
       showModal: vi.fn(() => void (dialog.open = true)),
       close: vi.fn(() => void (dialog.open = false)),
-      querySelector: (selector: string) => ({ focus: () => void focused.push(selector) }),
+      focus: () => void focused.push('la salle'),
+      querySelector: (selector: string) => ({ focus: () => void focused.push(selector), scrollIntoView: vi.fn() }),
     }
     sync(null, true)
     sync(dialog, false)
@@ -390,14 +391,47 @@ describe('la salle elle-même', () => {
     sync(dialog, true)
     expect(dialog.showModal).toHaveBeenCalledTimes(1)
     expect(arrive).toHaveBeenCalledTimes(1)
-    expect(focused).toEqual(['h1'])
+    expect(focused).toEqual(['la salle'])
     // À la fermeture, le focus va au bouton du bandeau de la roulette s'il est là.
     sync(dialog, false, dialog)
     expect(dialog.close).toHaveBeenCalledTimes(1)
-    expect(focused).toEqual(['h1', '.cgi-bandeau button'])
+    expect(focused).toEqual(['la salle', '.cgi-bandeau button'])
     dialog.open = true
     sync(dialog, false, { querySelector: () => null })
     expect(dialog.close).toHaveBeenCalledTimes(2)
+  })
+
+  it('se rouvre sur la question de la roulette quand le visiteur revient du musée', async () => {
+    const { sync, useGame, useWheel } = await enter()
+    useGame.setState({ arrive: vi.fn() })
+    const done: string[] = []
+    const question = {
+      focus: (options?: FocusOptions) => void done.push(`focus ${JSON.stringify(options)}`),
+      scrollIntoView: (options?: ScrollIntoViewOptions) => void done.push(`vue ${JSON.stringify(options)}`),
+    }
+    const asked: string[] = []
+    const dialog = {
+      open: false,
+      showModal: () => void (dialog.open = true),
+      close: () => void (dialog.open = false),
+      focus: () => void done.push('la salle'),
+      querySelector: (selector: string) => {
+        asked.push(selector)
+        return question
+      },
+    }
+    useWheel.setState({ stage: 'question' })
+    sync(dialog, true)
+    // La question est amenée au milieu de l'écran, puis prend le focus sans faire défiler une seconde fois.
+    expect(asked).toEqual(['.cgi-question'])
+    expect(done).toEqual(['vue {"block":"center"}', 'focus {"preventScroll":true}'])
+    expect(useGame.getState().arrive).toHaveBeenCalledTimes(1)
+    // Une question déjà répondue ne retient plus personne : la salle reprend le focus.
+    sync(dialog, false, { querySelector: () => null })
+    useWheel.setState({ stage: 'answered' })
+    sync(dialog, true)
+    expect(asked).toEqual(['.cgi-question'])
+    expect(done.at(-1)).toBe('la salle')
   })
 
   it('mène à chacune de ses parties et y porte le focus', async () => {
@@ -448,7 +482,7 @@ describe('la salle elle-même', () => {
     const { french, signed, percent, share } = await enter()
     expect([french(0.15), french(3), french(0.456)]).toEqual(['0,15', '3', '0,46'])
     expect([signed(0.6), signed(-1.2), signed(0)]).toEqual(['+0,6', '−1,2', '0'])
-    expect(percent(0.426)).toBe('43 %')
+    expect(percent(0.426)).toBe('43\u00a0%')
     expect(share(0.426)).toBe('43%')
   })
 })
