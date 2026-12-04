@@ -15,6 +15,11 @@ import { viseur } from '../trajet'
 const CADENCE = 0.42
 const DEPART = 0.75
 
+// Chaque fait est une carte à collectionner : un gros plan de la pièce en pixel art, tiré de son rendu Blender
+// (public/vignettes/<id>.png, quatre détails côte à côte), et le style de son époque : écran 8 bits jusqu'en 2014,
+// étiquette imprimée jusqu'en 2026, hologramme ensuite. La carte « Déjà réel en 2026 » est dorée.
+const vignettes = (id: string) => ({ '--vignettes': `url(${import.meta.env.BASE_URL}vignettes/${id}.png)` }) as CSSProperties
+
 export function Viseur() {
   const active = useVisit((s) => s.active)
   const enRoute = useVisit((s) => s.enRoute)
@@ -92,7 +97,7 @@ export default function Examen() {
 
   if (!ouvert || !piece) return null
   const souvenir = piece.kind === 'souvenir'
-  const delai = (i: number) => ({ '--delai': `${DEPART + i * CADENCE}s` }) as CSSProperties
+  const delai = (i: number) => ({ '--delai': `${DEPART + i * CADENCE}s`, '--detail': i }) as CSSProperties
 
   return (
     <section className="examen print:hidden" aria-labelledby="titre-examen" data-ere={ereTypo(piece.year)}>
@@ -105,9 +110,13 @@ export default function Examen() {
         </h2>
       </header>
 
-      <ul className="faits" aria-label={souvenir ? 'Éclats de ce souvenir' : 'Faits divers sur cette pièce'}>
+      <ul className="faits" aria-label={souvenir ? 'Éclats de ce souvenir' : 'Faits divers sur cette pièce'} style={vignettes(piece.id)}>
         {piece.faits.map((fait, i) => (
           <li key={fait.titre} className="fait" style={delai(i)}>
+            <span aria-hidden className="fait-detail" />
+            <span aria-hidden className="fait-numero etiquette">
+              Détail {i + 1}/{piece.faits.length}
+            </span>
             <strong className="fait-titre font-display">{typo(fait.titre)}</strong>
             <span className="fait-texte">{typo(fait.texte)}</span>
             {fait.source && (

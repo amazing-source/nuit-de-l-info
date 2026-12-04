@@ -102,6 +102,20 @@ describe('le bouton « Examiner » posé sur la sphère', () => {
   })
 })
 
+describe('les gros plans des cartes', () => {
+  it('existent pour chaque pièce : une bande de quatre détails de 40 pixels', async () => {
+    const { existsSync, readFileSync } = await import('node:fs')
+    const { PIECES } = await import('../data/pieces')
+    for (const piece of PIECES) {
+      const fichier = `public/vignettes/${piece.id}.png`
+      expect(existsSync(fichier), fichier).toBe(true)
+      // L'en-tête PNG donne la largeur et la hauteur (octets 16 à 23).
+      const entete = readFileSync(fichier)
+      expect([entete.readUInt32BE(16), entete.readUInt32BE(20)]).toEqual([160, 40])
+    }
+  })
+})
+
 describe('l’examen d’une archive', () => {
   it('ne montre rien tant qu’on n’examine pas', async () => {
     const { Examen, useVisit, rendre } = await charger()
@@ -123,6 +137,11 @@ describe('l’examen d’une archive', () => {
     expect(html).toContain('aria-label="Faits divers sur cette pièce"')
     expect(compter(html, /class="fait"/g)).toBe(stop.piece.faits.length)
     for (const fait of stop.piece.faits) if (fait.source) expect(html).toContain(`href="${fait.source.url}"`)
+    // Chaque fait est une carte, avec son gros plan de la pièce (décoratif) : le n-ième des détails de sa bande.
+    expect(html).toContain(`--vignettes:url(/vignettes/${stop.piece.id}.png)`)
+    expect(compter(html, /<span aria-hidden="true" class="fait-detail"><\/span>/g)).toBe(stop.piece.faits.length)
+    expect(html).toContain('--detail:0')
+    expect(lu).toContain(`Détail 1/${stop.piece.faits.length}`)
     // Chaque fait arrive un peu après le précédent.
     expect(html).toContain('--delai:0.75s')
     if (stop.piece.faits.length > 1) expect(html).toContain('--delai:1.17s')

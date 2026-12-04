@@ -100,6 +100,11 @@
 html[data-cgi-texte] {
   font-size: 125%;
 }
+/* Le cartel géant allonge les cartels du musée : la ligne d'aide du bas, qui les chevaucherait, s'efface.
+   Le cartel, lui, défile. */
+html[data-cgi-texte] .aide-conduite {
+  display: none;
+}
 
 /* Lecture facile : une police sans fioritures et les espacements du critère WCAG 1.4.12. */
 html[data-cgi-facile] :is(p, li, h1, h2, h3, a, button, label, dt, dd, th, td, legend, input, select) {
