@@ -137,7 +137,8 @@
   gap: 0.5rem 1rem;
   padding: 0.6rem 1.25rem;
   border-bottom: 1px solid var(--filet);
-  background: linear-gradient(rgb(11 10 16 / 0.96), rgb(11 10 16 / 0.82));
+  /* Opaque : la barre reste collée en haut, le texte qui défile passe dessous sans se mélanger au sien. */
+  background: rgb(11 10 16);
 }
 .cgi-enseigne,
 .cgi-ticket-tete {
@@ -1280,8 +1281,17 @@
     flex-wrap: nowrap;
     order: 3;
     width: 100%;
+    min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  /* Le <nav> qui enveloppe les liens est l'élément flex de la barre. Sans min-width: 0, il ne descend pas sous la
+     largeur de ses liens : il dépassait de l'écran, et le focus clavier faisait glisser toute la salle de côté.
+     Les liens défilent maintenant dans sa largeur. */
+  .cgi-tete > nav {
+    order: 3;
+    width: 100%;
+    min-width: 0;
   }
   .cgi-pastilles {
     width: 100%;

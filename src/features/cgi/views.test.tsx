@@ -212,15 +212,19 @@ describe('la donne', () => {
       expect(text).toContain(card.name)
       expect(html).toContain(`aria-label="Garder la carte ${card.name}"`)
       expect(html).toContain(`aria-label="Se coucher : écarter la carte ${card.name}"`)
-      expect(html).toContain(`aria-label="Bluff ! Obscura n’a aucun indice pour ${card.name}"`)
+      // Accuser Obscura de bluffer est une supposition du visiteur : le bouton ne dit pas qu'elle n'a aucun indice.
+      expect(html).toContain(`aria-label="Accuser Obscura de bluffer sur ${card.name}"`)
     }
+    expect(html).not.toContain('n’a aucun indice pour')
+    expect(count(text, /Bluff \?/g)).toBe(3)
+    expect(text).not.toContain('Bluff !')
     expect(count(text, /Cote d’Obscura \d+ %/g)).toBe(3)
     expect(count(text, /Sa raison : face cachée\./g)).toBe(3)
     expect(text).toContain('Tapis : garder les trois')
     expect(text).toContain('Cartes sur table : voir ses raisons')
   })
 
-  it('« Bluff ! » : Obscura abat son jeu, chaque carte montre sa raison, le bluff est écrit en toutes lettres', async () => {
+  it('« Bluff ? » : Obscura abat son jeu, chaque carte montre sa raison, le bluff est écrit en toutes lettres', async () => {
     const { render, elements, useGame, bump } = await open()
     const { Table } = await import('./Table')
     bump('keyboard', 12)
@@ -234,7 +238,7 @@ describe('la donne', () => {
     expect(count(text, /Mon indice :/g)).toBe(2)
     expect(text).toContain('Bluff Aucun indice : c’était mon bluff.')
     expect(text).toContain(called.right ? 'Vous l’aviez vu.' : 'Vous l’aviez désignée à tort.')
-    expect(text).not.toContain('Bluff !')
+    expect(text).not.toContain('Bluff ?')
     expect(text).not.toContain('Cartes sur table : voir ses raisons')
   })
 
