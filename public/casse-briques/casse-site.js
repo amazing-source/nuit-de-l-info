@@ -309,7 +309,7 @@
     return {
       gesture, size,
       x: 1 - palm.reduce((total, point) => total + point.x, 0) / palm.length,
-      angle: rise > .025 ? Math.atan2(points[5].x - points[8].x, rise) : NaN,
+      angle: rise > .025 ? Math.atan2(points[5].x - points[8].x, rise) : Number.NaN,
       points
     };
   }
