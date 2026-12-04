@@ -2,7 +2,7 @@
 
 **Le musée des réussites de l'Humanité, de 2006 à 2046.** Équipe « 1 of 1's » (MIAGE de Nanterre), La Nuit de l'Info 2026.
 
-**Le site : https://nuit-de-l-info-tau.vercel.app** (aussi https://souvenirsdufutur.vercel.app)
+**Le site : https://souvenirsdufutur.tech** (aussi https://nuit-de-l-info-tau.vercel.app et https://souvenirsdufutur.vercel.app)
 
 Une main tape n'importe quoi dans le prompt d'Obscura, une IA un peu obscure, et l'on se retrouve projeté vingt ans plus loin : en 2046, dans un musée en 3D qui se visite à bord d'une embarcation sur rails. Nous revenons de ce futur, et nos souvenirs s'effacent déjà.
 
