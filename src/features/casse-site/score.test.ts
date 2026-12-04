@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BASE, mention, milliers, multiplicateur, nettete, note, points } from './score'
+import { BASE, CLE_RECORD, mention, milliers, multiplicateur, nettete, note, points, retenir } from './score'
 
 // L'espace fine insécable (U+202F) qui sépare les milliers, fabriquée par son code : aucun caractère invisible ici.
 const FINE = String.fromCodePoint(0x202f)
@@ -81,6 +81,39 @@ describe('le verdict de fin de partie', () => {
     [true, 150, 3, 'Oubli laborieux.'],
   ])('gagné : %s, en %i s, plus longue série %i → « %s »', (gagne, secondes, serieMax, attendu) => {
     expect(mention(gagne, secondes, serieMax)).toBe(attendu)
+  })
+})
+
+describe('le record', () => {
+  const stockage = (depart?: string) => {
+    const cases = new Map<string, string>(depart === undefined ? [] : [[CLE_RECORD, depart]])
+    return { getItem: (cle: string) => cases.get(cle) ?? null, setItem: (cle: string, valeur: string) => void cases.set(cle, valeur), cases }
+  }
+
+  it('la toute première partie devient le record, sans l’annoncer comme battu', () => {
+    const s = stockage()
+    expect(retenir(420, s)).toEqual({ record: 420, nouveau: false })
+    expect(s.cases.get(CLE_RECORD)).toBe('420')
+  })
+
+  it('un meilleur score bat le record et le remplace ; un moins bon le laisse', () => {
+    const s = stockage('1000')
+    expect(retenir(800, s)).toEqual({ record: 1000, nouveau: false })
+    expect(s.cases.get(CLE_RECORD)).toBe('1000')
+    expect(retenir(1500, s)).toEqual({ record: 1500, nouveau: true })
+    expect(s.cases.get(CLE_RECORD)).toBe('1500')
+  })
+
+  it('sans stockage, ou s’il est illisible ou refusé, la partie continue avec son seul score', () => {
+    expect(retenir(300, null)).toEqual({ record: 300, nouveau: false })
+    expect(retenir(300, stockage('n’importe quoi'))).toEqual({ record: 300, nouveau: false })
+    const refuse = {
+      getItem: () => {
+        throw new Error('refusé')
+      },
+      setItem: () => {},
+    }
+    expect(retenir(300, refuse)).toEqual({ record: 300, nouveau: false })
   })
 })
 

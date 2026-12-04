@@ -31,12 +31,26 @@ export function mention(gagne: boolean, secondes: number, serieMax: number) {
   return 'Oubli laborieux.'
 }
 
+// Le meilleur score, gardé dans le navigateur. Sans stockage (navigation privée, stockage refusé), il ne dure
+// que le temps de la visite. « nouveau » : un ancien record vient d'être battu (pas à la toute première partie).
+export const CLE_RECORD = 'casse-site:record'
+export function retenir(score: number, stockage: Pick<Storage, 'getItem' | 'setItem'> | null) {
+  let ancien = 0
+  try {
+    ancien = Number(stockage?.getItem(CLE_RECORD)) || 0
+    if (score > ancien) stockage?.setItem(CLE_RECORD, String(score))
+  } catch {
+    // Le navigateur refuse d'écrire : le record n'est pas gardé, la partie continue.
+  }
+  return { record: Math.max(score, ancien), nouveau: ancien > 0 && score > ancien }
+}
+
 // 1234567 → « 1 234 567 », avec des espaces fines insécables.
 export function milliers(n: number) {
   const chiffres = String(Math.round(n))
   let sortie = ''
   for (let i = 0; i < chiffres.length; i++) {
-    if (i > 0 && (chiffres.length - i) % 3 === 0) sortie += ' '
+    if (i > 0 && (chiffres.length - i) % 3 === 0) sortie += '\u202f'
     sortie += chiffres[i]
   }
   return sortie

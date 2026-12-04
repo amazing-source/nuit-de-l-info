@@ -38,6 +38,25 @@ function libelle(el: Element): string {
 
 const enMajuscules = (texte: string, cs: CSSStyleDeclaration) => (cs.textTransform === 'uppercase' ? texte.toUpperCase() : texte)
 
+// Un titre découpé lettre à lettre pour son animation reste un seul mot : deux bouts de texte qui se suivent
+// sur la même ligne, dans la même police et sans blanc entre eux, n'en font qu'un.
+function colle(a: Mesure, b: Mesure, styles: Style[]) {
+  if (a.genre !== b.genre || a.genre === 'bouton' || a.genre === 'point') return false
+  if (a.groupe !== b.groupe || a.taille !== b.taille || styles[a.style].police !== styles[b.style].police) return false
+  const ecart = b.x - (a.x + a.l)
+  return Math.abs(b.y + b.monte - (a.y + a.monte)) < 1 && ecart < a.taille * 0.1 && ecart > -a.taille * 0.3
+}
+
+// Le premier bout s'allonge du second ; sa ligne de base ne bouge pas.
+function prolonger(a: Mesure, b: Mesure) {
+  const haut = Math.min(a.y, b.y)
+  a.monte += a.y - haut
+  a.h = Math.max(a.y + a.h, b.y + b.h) - haut
+  a.y = haut
+  a.l = b.x + b.l - a.x
+  a.texte += b.texte
+}
+
 export function mesurer(racines: Element[], vue: Vue, outils: Outils) {
   const mesures: Mesure[] = []
   const styles: Style[] = []
@@ -68,7 +87,10 @@ export function mesurer(racines: Element[], vue: Vue, outils: Outils) {
     if (m.l < 3 || dehors) return
     // Un tiret ou un point n'a presque pas de hauteur : on lui en donne assez pour que la balle le touche.
     const manque = Math.max(0, HAUTEUR_MIN - m.h)
-    mesures.push({ ...m, groupe, y: m.y - manque / 2, h: m.h + manque, monte: m.monte + manque / 2 })
+    const mesure = { ...m, groupe, y: m.y - manque / 2, h: m.h + manque, monte: m.monte + manque / 2 }
+    const avant = mesures.at(-1)
+    if (avant && colle(avant, mesure, styles)) prolonger(avant, mesure)
+    else mesures.push(mesure)
   }
 
   // Un bouton est une seule brique ; un arrêt de la frise se réduit à son point.
@@ -131,11 +153,11 @@ export function mesurer(racines: Element[], vue: Vue, outils: Outils) {
 export type EtatCartel = 'archive' | 'fragile' | 'ancre' | 'efface' | 'lieu'
 
 export const REGLES: Record<EtatCartel, { mot: number; date: number; retour: number; conseil: string }> = {
-  archive: { mot: 1, date: 5, retour: 9, conseil: 'Archive réelle : ses mots reviennent tant que la date tient. Visez la date.' },
-  fragile: { mot: 1, date: 4, retour: 6, conseil: 'Souvenir fragile : il se reforme vite. Cassez sa date avant qu’il ne revienne.' },
-  ancre: { mot: 2, date: 7, retour: 9, conseil: 'Souvenir ancré : il résiste. Deux coups par mot, sept pour la date.' },
-  efface: { mot: 1, date: 3, retour: 9, conseil: 'Souvenir effacé : il n’en reste que la date. Achevez-la.' },
-  lieu: { mot: 1, date: 4, retour: 9, conseil: 'Les mots reviennent tant que le plus gros tient. Visez-le.' },
+  archive: { mot: 1, date: 5, retour: 9, conseil: 'Archive réelle\u00a0: ses mots reviennent tant que la date tient. Visez la date.' },
+  fragile: { mot: 1, date: 4, retour: 6, conseil: 'Souvenir fragile\u00a0: il se reforme vite. Cassez sa date avant qu’il ne revienne.' },
+  ancre: { mot: 2, date: 7, retour: 9, conseil: 'Souvenir ancré\u00a0: il résiste. Deux coups par mot, sept pour la date.' },
+  efface: { mot: 1, date: 3, retour: 9, conseil: 'Souvenir effacé\u00a0: il n’en reste que la date. Achevez-la.' },
+  lieu: { mot: 1, date: 6, retour: 9, conseil: 'Les mots reviennent tant que le plus gros tient. Visez-le.' },
 }
 
 export function etatDuCartel(doc: Pick<Document, 'querySelector'>): EtatCartel {

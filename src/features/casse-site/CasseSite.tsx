@@ -106,12 +106,15 @@ function Bandeau() {
 function Fin({ resultat }: { resultat: Resultat }) {
   return (
     <div className="casse-fin">
-      <p className="casse-etiquette casse-signal">Casse-site · {resultat.gagne ? 'page oubliée' : 'partie terminée'}</p>
+      <p className="casse-etiquette casse-signal">
+        Casse-site · {resultat.gagne ? 'page oubliée' : 'partie terminée'}
+        {resultat.nouveau && ' · nouveau record'}
+      </p>
       <h2 className="casse-mention">{resultat.mention}</h2>
       <p className="casse-recit">
         {resultat.gagne
-          ? `Vous avez fait oublier toute la page en ${resultat.secondes} s.`
-          : `Il restait ${Math.round(resultat.reste * 100)} % de la page quand la dernière balle est tombée.`}{' '}
+          ? `Vous avez fait oublier toute la page en ${resultat.secondes}\u00a0s.`
+          : `Il restait ${Math.round(resultat.reste * 100)}\u00a0% de la page quand la dernière balle est tombée.`}{' '}
         Le musée, lui, se souvient de tout&nbsp;: la page est revenue à sa place.
       </p>
       <dl className="casse-bilan">
@@ -126,6 +129,10 @@ function Fin({ resultat }: { resultat: Resultat }) {
         <div>
           <dt className="casse-etiquette">Temps</dt>
           <dd>{resultat.secondes}&nbsp;s</dd>
+        </div>
+        <div>
+          <dt className="casse-etiquette">Record</dt>
+          <dd>{milliers(resultat.record)}</dd>
         </div>
       </dl>
       <div className="casse-choix">

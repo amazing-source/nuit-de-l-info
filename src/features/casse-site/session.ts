@@ -4,14 +4,14 @@ import { useVisit } from '../musee/state'
 import { animer, creerEffets, dessiner, eclats, flotter, secouer, type Effets } from './dessin'
 import { construire, etatDuCartel, mesurer, type EtatCartel, type Mesure, type Outils, type Style, type Vue } from './niveau'
 import { avancer, creerPartie, type Bonus, type Commande, type Evenement, type Partie, type TypeEvenement } from './partie'
-import { mention, multiplicateur, nettete } from './score'
+import { mention, multiplicateur, nettete, retenir } from './score'
 import { sonBonus, sonCasse, sonEffondrement, sonFilet, sonFin, sonFissure, sonLance, sonMur, sonPerdue, sonPose, sonRaquette, sonReforme, sonRetombe } from './sons'
 
 // Le déroulé d'une séance de casse-site, et son lien avec le musée :
 // on attend que la page soit posée devant une station, on la relève, on la cache derrière la toile qui la
 // redessine à l'identique, on met la scène 3D en pause, on joue, puis la page se reconstruit et on rend la main.
 export type Etape = 'ferme' | 'intro' | 'jeu' | 'silence' | 'reconstruction' | 'fin'
-export type Resultat = { gagne: boolean; score: number; secondes: number; serieMax: number; reste: number; mention: string }
+export type Resultat = { gagne: boolean; score: number; secondes: number; serieMax: number; reste: number; mention: string; record: number; nouveau: boolean }
 
 type Etat = {
   // Le musée est posé devant une station : on peut ouvrir le jeu.
@@ -173,13 +173,30 @@ export function nouvellePartie() {
 }
 
 const BONUS: Record<Bonus, string> = {
-  eclats: 'Éclats : chaque balle se fend en trois.',
-  ancre: 'Ancre : elle retiendra une balle.',
-  ralenti: 'Pause : le temps ralentit.',
+  eclats: 'Éclats\u00a0: chaque balle se fend en trois.',
+  ancre: 'Ancre\u00a0: elle retiendra une balle.',
+  ralenti: 'Pause\u00a0: le temps ralentit.',
+}
+
+// Le stockage du navigateur, s'il y en a un : y toucher peut lever une erreur quand il est refusé.
+function stockage() {
+  try {
+    return window.localStorage ?? null
+  } catch {
+    return null
+  }
 }
 
 function conclure(p: Partie, gagne: boolean) {
-  const resultat = { gagne, score: p.score, secondes: Math.round(p.temps), serieMax: p.serieMax, reste: nettete(p.briques), mention: mention(gagne, p.temps, p.serieMax) }
+  const resultat = {
+    gagne,
+    score: p.score,
+    secondes: Math.round(p.temps),
+    serieMax: p.serieMax,
+    reste: nettete(p.briques),
+    mention: mention(gagne, p.temps, p.serieMax),
+    ...retenir(p.score, stockage()),
+  }
   useCasse.setState({ resultat, message: gagne ? 'Tout est oublié.' : 'La mémoire a tenu.' })
 }
 
@@ -200,7 +217,7 @@ const REACTIONS: Record<TypeEvenement, (e: Evenement, p: Partie, fx: Effets) => 
     if (e.brique) eclats(fx, e.brique)
     secouer(fx, Math.min(6, 2 + e.n * 0.2), 0.22)
     const m = multiplicateur(e.n)
-    if (p.phase === 'jeu' && m > multiplicateur(e.n - 1)) flotter(fx, e.x, e.y - 14, `× ${m}`)
+    if (p.phase === 'jeu' && m > multiplicateur(e.n - 1)) flotter(fx, e.x, e.y - 14, `×\u202f${m}`)
     // Dans un effondrement, des dizaines de briques tombent à la fois : pas plus d'une note tous les 40 ms.
     if (fx.temps - session.dernierSon < 0.04) return
     session.dernierSon = fx.temps

@@ -301,7 +301,7 @@ describe('ce que la partie déclenche', () => {
     j.partie().tenue = 3
     viser(j.partie(), 'comète')
     j.m.pas(0.02)
-    expect(j.fx().flottants.map((f) => f.texte)).toEqual(['× 2'])
+    expect(j.fx().flottants.map((f) => f.texte)).toEqual(['×\u202f2'])
   })
 
   it('un bouton fêlé, puis cassé, lâche son bonus ; l’attraper l’annonce', async () => {

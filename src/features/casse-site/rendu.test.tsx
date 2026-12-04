@@ -22,7 +22,7 @@ const rendre = (etat: Partial<ReturnType<Seance['useCasse']['getState']>>) => {
   return renderToStaticMarkup(<c.default />)
 }
 
-const resultat = { gagne: true, score: 12345, secondes: 48, serieMax: 31, reste: 0, mention: 'Trou de mémoire.' }
+const resultat = { gagne: true, score: 12345, secondes: 48, serieMax: 31, reste: 0, mention: 'Trou de mémoire.', record: 20000, nouveau: false }
 
 describe('l’entrée du casse-site', () => {
   it('ne montre rien tant que le musée n’est pas posé devant une station', () => {
@@ -44,7 +44,7 @@ describe('le jeu ouvert', () => {
     expect(html).toContain('<canvas')
     expect(html).toContain('aria-valuenow="63"')
     expect(html).toContain('width:63%')
-    expect(html).toContain('1 234')
+    expect(html).toContain('1\u202f234')
     expect(html).toContain('série 5')
     expect(html).toContain('2 balles en réserve')
     expect(html.split('casse-vie-perdue')).toHaveLength(2)
@@ -61,7 +61,7 @@ describe('le jeu ouvert', () => {
   })
 
   it('affiche la pause, et l’annonce d’un bonus à la place de l’aide', () => {
-    const html = rendre({ ouvert: true, etape: 'jeu', pause: true, message: 'Ancre : elle retiendra une balle.' })
+    const html = rendre({ ouvert: true, etape: 'jeu', pause: true, message: 'Ancre\u00a0: elle retiendra une balle.' })
     expect(html).toContain('>Pause</p>')
     expect(html).toContain('Reprendre')
     expect(html).toContain('aria-pressed="true"')
@@ -84,8 +84,12 @@ describe('l’écran de fin', () => {
     expect(html).toContain('Trou de mémoire.')
     expect(html).toContain('page oubliée')
     expect(html).toContain('toute la page en 48')
-    expect(html).toContain('12 345')
+    expect(html).toContain('12\u202f345')
     expect(html).toContain('<dd>31</dd>')
+    // Le record d'avant tient toujours : il s'affiche, sans annonce.
+    expect(html).toContain('Record')
+    expect(html).toContain('<dd>20 000</dd>')
+    expect(html).not.toContain('nouveau record')
     expect(html).toContain('Rejouer')
     expect(html).toContain('Revenir au musée')
     // Le bandeau de jeu laisse la place.
@@ -97,5 +101,10 @@ describe('l’écran de fin', () => {
     expect(html).toContain('La mémoire a tenu.')
     expect(html).toContain('partie terminée')
     expect(html).toContain('Il restait 37')
+  })
+
+  it('annonce un record battu', () => {
+    const html = rendre({ ouvert: true, etape: 'fin', resultat: { ...resultat, record: 12345, nouveau: true } })
+    expect(html).toContain('page oubliée · nouveau record')
   })
 })

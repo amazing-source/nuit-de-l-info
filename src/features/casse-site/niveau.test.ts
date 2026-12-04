@@ -14,6 +14,14 @@ describe('le relevé de la page', () => {
     expect(mesures[1]).toMatchObject({ genre: 'mot', x: 90, l: 20, y: 203, h: 16, monte: 12, taille: 16, groupe: 0 })
   })
 
+  it('recolle un titre découpé lettre à lettre, mais pas deux mots séparés par un blanc, ni deux polices', () => {
+    const lettres = (contenu: string, x: number, style = {}) => element('DIV', { style }, [texte(contenu, x, 100)])
+    const titre = element('H1', {}, [lettres('S', 60), lettres('ou', 70), texte(' ', 90, 100), lettres('du', 100), lettres('!', 120, { fontWeight: '700' })])
+    const { mesures } = relever(titre)
+    expect(textes(mesures)).toEqual(['Sou', 'du', '!'])
+    expect(mesures[0]).toMatchObject({ x: 60, l: 30, y: 103, h: 16, monte: 12 })
+  })
+
   it('reconnaît la date du cartel, les majuscules des étiquettes et l’espacement des lettres', () => {
     const { header, etape } = fauxMusee()
     const { mesures, styles } = relever(header, etape)
