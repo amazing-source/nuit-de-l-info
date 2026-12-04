@@ -1,6 +1,6 @@
 import type { Base } from './base.js'
 import { ERREUR, SERVEUR, traiter, VERSIONS, type Reponse } from './protocole.js'
-import type { Limiteur } from './securite.js'
+import type { Jetons, Journal, Limiteur } from './securite.js'
 
 // Le transport HTTP du serveur MCP (« Streamable HTTP ») : un seul point d'entrée, qui ne reçoit que des POST,
 // un message JSON-RPC par requête, et répond en JSON. Avant de regarder le message, il vérifie d'où vient la
@@ -9,6 +9,10 @@ import type { Limiteur } from './securite.js'
 export type Environnement = {
   base: Base | null
   limiteur: Limiteur
+  // Signe les confirmations de l'outil qui agit.
+  jetons: Jetons
+  // Où écrire le journal d'audit (rien si absent).
+  journal?: Journal
   // Si elle est définie, l'outil qui agit exige cette clé (Authorization: Bearer …).
   cle?: string
   horloge?: () => number
@@ -104,7 +108,7 @@ export async function repondre(requete: Request, environnement: Environnement): 
     return repondreJson(refus(400, ERREUR.analyse, 'Le corps n’est pas du JSON valide.'), cors)
   }
 
-  // 5. Le protocole.
+  // 5. Le protocole. Avec « ?lecture-seule » dans l'adresse, l'outil qui agit n'existe pas pour ce client.
   const reponse = await traiter(
     message,
     {
@@ -113,7 +117,17 @@ export async function repondre(requete: Request, environnement: Environnement): 
       nom: requete.headers.get('mcp-name'),
       autorisation: requete.headers.get('authorization'),
     },
-    { origine: site, base: environnement.base, limiteur: environnement.limiteur, ip, maintenant, cle: environnement.cle },
+    {
+      origine: site,
+      base: environnement.base,
+      limiteur: environnement.limiteur,
+      jetons: environnement.jetons,
+      journal: environnement.journal ?? (() => undefined),
+      ip,
+      maintenant,
+      cle: environnement.cle,
+      lectureSeule: new URL(requete.url).searchParams.has('lecture-seule'),
+    },
   )
   return repondreJson(reponse, cors)
 }

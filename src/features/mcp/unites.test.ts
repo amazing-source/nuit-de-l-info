@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { baseSupabase } from './base'
 import { adresseDe, origineAdmise } from './http'
 import { chercher, FUTURS, IDS, lienDe } from './musee'
-import { creerLimiteur, memeCle, nettoyerTexte, suspecte } from './securite'
+import { argumentsDe, INVITES } from './invites'
+import { lireNom } from './protocole'
+import { creerJetons, creerLimiteur, memeCle, nettoyerTexte, suspecte } from './securite'
 import { valider, type Schema } from './validation'
 
 // Les pièces du serveur MCP, une par une : la base, les garde-fous, la recherche, la validation.
@@ -118,6 +120,63 @@ describe('les textes libres', () => {
     expect(memeCle('abc', 'abd')).toBe(false)
     expect(memeCle('abc', 'abcd')).toBe(false)
     expect(memeCle('', 'abc')).toBe(false)
+  })
+})
+
+describe('les jetons de confirmation', () => {
+  it('valent pour un sujet, une fois, pendant leur durée ; tout jeton mal formé ou retouché est invalide', () => {
+    const jetons = creerJetons('secret', 1000)
+    const jeton = jetons.emettre('ancrer|ozone', 0)
+    expect(jetons.utiliser(jeton, 'ancrer|charbon', 10)).toBe('invalide')
+    const [nonce, echeance, sceau] = jeton.split('.')
+    // Repousser l'échéance casse le sceau.
+    expect(jetons.utiliser(`${nonce}.${(10_000).toString(36)}.${sceau}`, 'ancrer|ozone', 10)).toBe('invalide')
+    for (const faux of ['', 'a.b', 'a.b.c.d', `${nonce}.${echeance}.${sceau} `, `${nonce}..${sceau}`, 'x'.repeat(41) + '.a.b']) {
+      expect(jetons.utiliser(faux, 'ancrer|ozone', 10), faux).toBe('invalide')
+    }
+    expect(jetons.utiliser(jeton, 'ancrer|ozone', 10)).toBe('ok')
+    expect(jetons.utiliser(jeton, 'ancrer|ozone', 20)).toBe('deja_utilise')
+    expect(jetons.utiliser(jetons.emettre('ancrer|ozone', 0), 'ancrer|ozone', 1000)).toBe('expire')
+  })
+
+  it('sans secret commun, deux instances ne reconnaissent pas leurs jetons ; la table des jetons servis reste bornée', () => {
+    const a = creerJetons()
+    const b = creerJetons()
+    expect(b.utiliser(a.emettre('s', 0), 's', 1)).toBe('invalide')
+    const petite = creerJetons('secret', 1000, 2)
+    const [premier, deuxieme, troisieme] = [petite.emettre('s', 0), petite.emettre('s', 0), petite.emettre('s', 0)]
+    for (const jeton of [premier, deuxieme, troisieme]) expect(petite.utiliser(jeton, 's', 1)).toBe('ok')
+    // Pleine, la table oublie le plus ancien ; un jeton expiré est oublié aussi, mais il reste refusé comme expiré.
+    expect(petite.utiliser(troisieme, 's', 2)).toBe('deja_utilise')
+    expect(petite.utiliser(premier, 's', 5000)).toBe('expire')
+    expect(petite.utiliser(petite.emettre('s', 4500), 's', 5000)).toBe('ok')
+  })
+
+  it('donnent d’une adresse une empreinte courte, stable, qui ne la contient pas et change avec le secret', () => {
+    const jetons = creerJetons('secret')
+    expect(jetons.empreinte('203.0.113.9')).toBe(jetons.empreinte('203.0.113.9'))
+    expect(jetons.empreinte('203.0.113.9')).not.toBe(jetons.empreinte('203.0.113.10'))
+    expect(jetons.empreinte('203.0.113.9')).not.toBe(creerJetons('autre').empreinte('203.0.113.9'))
+    expect(jetons.empreinte('203.0.113.9')).toMatch(/^[\w-]{10}$/)
+  })
+})
+
+describe('l’en-tête Mcp-Name et les arguments des prompts', () => {
+  it('un nom encodé en Base64 est décodé ; un nom ordinaire passe tel quel ; un encodage cassé ne vaut rien', () => {
+    expect(lireNom(null)).toBeNull()
+    expect(lireNom('lire_une_piece')).toBe('lire_une_piece')
+    expect(lireNom(`=?base64?${Buffer.from('mémoire', 'utf8').toString('base64')}?=`)).toBe('mémoire')
+    expect(lireNom('=?base64?bm9t')).toBe('=?base64?bm9t')
+    for (const casse of ['=?base64?abc?=', '=?base64?a$b=?=', '=?base64?====?=']) expect(lireNom(casse), casse).toBeNull()
+  })
+
+  it('les arguments d’un prompt sont des textes décrits ; un texte vide vaut absent', () => {
+    const visite = INVITES[0]
+    expect(argumentsDe(visite, undefined)).toEqual({})
+    expect(argumentsDe(visite, { theme: '' })).toEqual({})
+    expect(argumentsDe(visite, { theme: 'cosmos' })).toEqual({ theme: 'cosmos' })
+    expect(argumentsDe(visite, 'cosmos')).toContain('objet')
+    expect(argumentsDe(visite, { theme: 'cosmos', autre: 'x' })).toContain('Argument inconnu')
   })
 })
 
