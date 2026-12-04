@@ -18,3 +18,7 @@ Thumbs.db
 *.blend@
 
 .vercel
+
+# Rapports de couverture (npm test -- --coverage, et le gate des PR) : jamais commités, sinon SonarCloud les analyserait
+coverage/
+coverage-artifacts/
