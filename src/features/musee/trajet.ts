@@ -26,9 +26,18 @@ export const surMouvement = (rappel: (() => void) | null) => {
   redessiner = rappel
 }
 
+// Le regard revient au centre à chaque départ : la souris peut être restée sur le bouton cliqué (en bas à gauche pour
+// « Partir »), et la tête resterait tournée de ce côté pendant tout le trajet, la pièce hors de l'image.
+// Dès que la souris bouge, elle reprend la main.
+function recentrerRegard() {
+  regard.x = 0
+  regard.y = 0
+}
+
 // Envoie l'embarcation à une station. Sans animation si on le demande ou si la personne en veut moins.
 export function allerA(index: number, immediat = false) {
   const cible = Math.max(0, Math.min(DISTANCES.length - 1, Math.round(index)))
+  recentrerRegard()
   trajet.cible = cible
   // Repartir vers une station, c'est revenir de ce côté-ci de la porte.
   trajet.franchit = false
@@ -51,6 +60,7 @@ const DERNIERE = DISTANCES.length - 1
 // Franchit la porte du présent : l'embarcation repart de la dernière station et passe l'anneau.
 // Sans animation pour qui en veut moins : on est tout de suite de l'autre côté.
 export function franchir() {
+  recentrerRegard()
   trajet.cible = DERNIERE
   trajet.franchit = true
   if (prefersReducedMotion) {
@@ -114,3 +124,24 @@ export function avancer(dt: number): boolean {
 }
 
 export const focusAt = () => gallery.focus
+
+// Ce que fait une touche pendant la visite : rien, examiner la pièce (E), ou un pas d'une station (+1 ou -1).
+// Une fonction simple, sans navigateur, pour être testée : Musee.tsx ne fait que l'appliquer.
+export type Conduite = 'rien' | 'examiner' | 1 | -1
+type Touche = { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; target?: unknown }
+type Cible = { closest?: (selecteur: string) => unknown } | null
+const EN_AVANT = ['ArrowRight', 'ArrowUp', 'PageDown']
+const EN_ARRIERE = ['ArrowLeft', 'ArrowDown', 'PageUp']
+
+export function conduite(touche: Touche, doc: { querySelector: (selecteur: string) => unknown }, introOuverte = false): Conduite {
+  // Pendant l'intro, avec Ctrl, Alt ou Cmd (un raccourci), ou dans un champ : le clavier ne conduit pas.
+  if (introOuverte || touche.ctrlKey || touche.metaKey || touche.altKey) return 'rien'
+  if ((touche.target as Cible)?.closest?.('input, textarea, select, dialog')) return 'rien'
+  // Un jeu (Casser cette page, ANOMALIE 2046), la Salle des jeux ou le plan est ouvert : le musée derrière ne bouge pas,
+  // même si le focus est retombé sur la page.
+  if (doc.querySelector('dialog[open]')) return 'rien'
+  if (touche.key === 'e' || touche.key === 'E') return 'examiner'
+  if (EN_AVANT.includes(touche.key)) return 1
+  if (EN_ARRIERE.includes(touche.key)) return -1
+  return 'rien'
+}

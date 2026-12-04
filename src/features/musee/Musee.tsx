@@ -5,7 +5,7 @@ import { anneeA, stationDemandee, STOPS, type Stop } from './data/stops'
 import { musique, musiquePermise, noterGeste, sonArrivee, sonDuTrajet } from './sfx'
 import { useVisit } from './state'
 import { useVisiteGuidee } from './tour'
-import { avancer, gallery, partirVers, pas, regard, trajet } from './trajet'
+import { avancer, conduite, gallery, partirVers, pas, regard, trajet } from './trajet'
 import { dansLePresent } from './porte'
 import { suivreEblouissement } from './traversee'
 import Barre from './ui/Barre'
@@ -166,25 +166,16 @@ function Trajet() {
   // Clavier : flèches pour passer d'une station à l'autre. Souris ou doigt : tourner la tête.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // Pendant l'intro, le clavier sert à écrire à Obscura, pas à conduire.
-      if (introOuverte.current) return
-      if (event.ctrlKey || event.metaKey || event.altKey) return
-      // Pas quand on écrit dans un champ ou qu'une boîte de dialogue est ouverte.
-      if (event.target instanceof Element && event.target.closest('input, textarea, select, dialog')) return
+      // Ce que fait la touche (trajet.ts) : rien pendant l'intro, avec un raccourci, dans un champ ou derrière un jeu ouvert.
+      const sens = conduite(event, document, introOuverte.current)
+      if (sens === 'rien') return
       // E : examiner la pièce devant laquelle on est arrêté, ou revenir à bord.
-      if (event.key === 'e' || event.key === 'E') {
+      if (sens === 'examiner') {
         const visit = useVisit.getState()
         if (visit.examen) visit.quitterExamen()
         else visit.examiner()
         return
       }
-      const sens =
-        event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'PageDown'
-          ? 1
-          : event.key === 'ArrowLeft' || event.key === 'ArrowDown' || event.key === 'PageUp'
-            ? -1
-            : 0
-      if (!sens) return
       event.preventDefault()
       const visit = useVisit.getState()
       // Pendant l'examen d'une pièce, les flèches ramènent d'abord à bord.
