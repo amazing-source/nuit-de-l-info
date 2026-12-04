@@ -1,0 +1,119 @@
+#cs-chrono-start {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid #a2edee;
+  border-radius: 2px;
+  background: #a2edee;
+  color: #0b1c23;
+  font: 700 14px/1.3 system-ui,sans-serif;
+  white-space: nowrap;
+}
+#cs-chrono-start:hover { background: #e1fbff; }
+.cs-museum-header #cs-start { background: #151d25; color: #f0c49c; border-color: #e4ab766b; }
+.cs-museum-header #cs-start:hover { background: #2e2925; }
+dialog.cs-chrono-game {
+  background:
+    radial-gradient(ellipse at 63% 28%, #152d4033, transparent 70%),
+    linear-gradient(#08131b,#05111d 60%,#081620);
+}
+.cs-chrono-game .cs-chrono-world, .cs-chrono-game .cs-chrono-captions {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cs-chrono-game .cs-chrono-captions {
+  overflow: hidden;
+  background:
+    linear-gradient(0deg,#020913df,transparent 23%),
+    linear-gradient(180deg,#040914c7,transparent 18%);
+}
+.cs-chrono-game .cs-chrono-docked .cs-chrono-card { visibility: hidden !important; }
+.cs-chrono-game .cs-chrono-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(150px,23vw,300px);
+  transform-origin: 0 0;
+  color: #eaffff;
+}
+.cs-chrono-game .cs-chrono-date {
+  display: inline-block;
+  color: #a6efff;
+  font: 550 clamp(21px,4vw,47px)/.93 Georgia,serif;
+  letter-spacing: -.075em;
+  text-shadow: 0 0 15px #44bcd4a0,0 2px 3px #071620;
+}
+.cs-chrono-game .cs-chrono-kind {
+  display: inline-block;
+  margin-left: 9px;
+  color: #f4c38e;
+  font: 500 9px/1.3 var(--cs-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.cs-chrono-game .cs-chrono-title {
+  color: #e8faff;
+  margin: 3px 0;
+  font: 600 clamp(17px,2.4vw,34px)/1.07 system-ui,sans-serif;
+  letter-spacing: -.045em;
+  text-shadow: 0 2px 5px #071220,0 0 14px #4fe4ff65;
+  text-wrap: balance;
+  width: fit-content;
+}
+.cs-chrono-game .cs-chrono-description {
+  width: min(100%, 29ch);
+  margin: 7px 0;
+  padding: 5px 8px 6px 9px;
+  border-left: 1px solid #7edfec91;
+  background: linear-gradient(90deg,#071622ef,#091a26a5 77%,transparent);
+  color: #d3ecf2;
+  font-size: clamp(11px,1.20vw,14px);
+}
+.cs-chrono-game .cs-chrono-style-1 .cs-chrono-date { color: #dac8ff; }
+.cs-chrono-game .cs-chrono-style-2 .cs-chrono-date { color: #fde0a9; }
+.cs-chrono-game .cs-chrono-date-only .cs-chrono-date { font-size: clamp(23px,3vw,39px); opacity: .73; }
+.cs-chrono-game .cs-chrono-navigation {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(49px,1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  color: #abeaf5;
+  font: 650 11px/1.25 var(--cs-mono);
+  padding-top: 5px;
+}
+.cs-chrono-game .cs-readout { background: #041520ce; }
+.cs-chrono-game .cs-progress { display: none; }
+.cs-chrono-game .cs-chrono-timeline { display: block; width: 100%; height: 2px; accent-color: #a4eff5; }
+.cs-chrono-game .cs-chrono-fever { color: #ffd2a5; }
+.cs-chrono-game .cs-chrono-year { color: #fff4e9; }
+.cs-chrono-game .cs-chrono-options {
+  position: relative;
+  grid-column: 3;
+  pointer-events: auto;
+  color: #d9e8ef;
+}
+.cs-chrono-game .cs-chrono-options summary { cursor: pointer; }
+.cs-chrono-game .cs-chrono-setting { display: flex; padding: 6px 0; gap: 5px; align-items: center; }
+.cs-chrono-game .cs-chrono-setting select { color: #def6ff; background: #0a2330; border: 1px solid #507989; font: inherit; }
+.cs-chrono-game .cs-chrono-report { margin-top: 12px; color: #dceff6; }
+.cs-chrono-game .cs-chrono-report summary { color: #9eeeff; cursor: pointer; }
+.cs-chrono-game .cs-chrono-report-list { padding-inline-start: 18px; max-height: 32vh; overflow: auto; }
+.cs-chrono-game .cs-chrono-report-item { margin-bottom: 8px; }
+.cs-chrono-game .cs-chrono-report-item p { margin: 2px 0; }
+.cs-chrono-game .cs-chrono-report-item a { text-decoration: underline; }
+.cs-chrono-game[data-cs-phase="arrival"] .cs-chrono-captions { background: linear-gradient(0deg,#2c1a1599,transparent 31%); }
+@media (max-width: 700px) {
+  .cs-museum-header .cs-legacy-full { display: none; }
+  .cs-museum-header #cs-start { padding-inline: 5px; }
+  #cs-chrono-start { font-size: 12px; padding-inline: 6px; }
+  .cs-chrono-game .cs-chrono-card { width: clamp(134px,39vw,210px); }
+  .cs-chrono-game .cs-chrono-kind { display: block; margin: 4px 0 1px; }
+  .cs-chrono-game .cs-readout { min-width: 210px; }
+}
+.cs-chrono-game .cs-chrono-captions { isolation: isolate; }
+.cs-chrono-game .cs-neural[data-cs-tracking="tracking"]:not([data-cs-guide]) .cs-neural-camera { max-height: 84px; }
