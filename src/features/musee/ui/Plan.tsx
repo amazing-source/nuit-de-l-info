@@ -158,6 +158,17 @@ export default function Plan() {
             </a>
           </p>
           <p className="text-sm text-paper/55">
+            Une IA peut visiter ce musée :{' '}
+            <a
+              href="https://github.com/amazing-source/nuit-de-l-info/blob/main/docs/MCP.md"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4 hover:text-paper"
+            >
+              y brancher un assistant (serveur MCP)
+            </a>
+          </p>
+          <p className="text-sm text-paper/55">
             Qualité d'affichage : {QUALITE[tier]}.{' '}
             {tier !== 'low' && (
               <a href="?tier=low" className="underline underline-offset-4 hover:text-paper">

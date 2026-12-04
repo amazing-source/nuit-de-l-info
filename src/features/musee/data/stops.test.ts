@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import { FAMILLES, PIECES, type Famille } from './pieces'
-import { anchorId, ANNEES, anneeA, DEBUT, FIN, MAINTENANT, PRESENT, SORTIE, SOUVENIRS, stationDe, stopIndex, STOPS, typo } from './stops'
+import { anchorId, ANNEES, anneeA, DEBUT, FIN, MAINTENANT, PRESENT, SORTIE, SOUVENIRS, stationDe, stationDemandee, stopIndex, STOPS, typo } from './stops'
+
+describe('une station demandée dans l’adresse (les liens du serveur MCP)', () => {
+  it('donne le rang de la station, pour une pièce comme pour le présent ou la sortie', () => {
+    expect(stationDemandee('?sansintro&station=philae')).toBe(stopIndex('philae'))
+    expect(stationDemandee('?station=present')).toBe(PRESENT)
+    expect(stationDemandee('?station=sortie')).toBe(SORTIE)
+    for (const piece of PIECES) expect(stationDemandee(`?station=${piece.id}`)).toBeGreaterThan(0)
+  })
+
+  it('ne donne rien sans station, pour une station inconnue, ou pour l’entrée où l’on est déjà', () => {
+    expect(stationDemandee('')).toBeNull()
+    expect(stationDemandee('?station=')).toBeNull()
+    expect(stationDemandee('?station=atlantide')).toBeNull()
+    expect(stationDemandee('?station=seuil')).toBeNull()
+    expect(stationDemandee('?station=<script>')).toBeNull()
+  })
+})
 
 describe('le parcours du musée', () => {
   it('va du seuil à la sortie en passant une seule fois par le présent', () => {

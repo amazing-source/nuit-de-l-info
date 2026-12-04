@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type P
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { isTouch, prefersReducedMotion } from '../../../lib/quality'
-import { demandeDe, nettoyer, RANGEES, REPONSE, rythme, toucheDe } from '../intro'
+import { demandeDe, nettoyer, RANGEES, REPONSE, requeteDe, rythme, toucheDe } from '../intro'
 import { gesteFait, noterGeste, ouvertureIntro, sonAnnee, sonBrouillage, sonCalcul, sonEnvoi, sonFissure, sonLigne, sonMontee, sonPlongee, sonTouche } from '../sfx'
 import { useVisit } from '../state'
 import Brouillage from './Brouillage'
@@ -84,9 +84,11 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
   // au rythme d'une vraie frappe, puis part. Le visiteur peut reprendre la main à tout moment.
   useEffect(() => {
     const minuteries: number[] = []
+    // Une requête venue de l'adresse (un lien donné par le serveur MCP à une IA) : la main la tape, sans attendre.
+    const venue = requeteDe(window.location.search)
     const depart = window.setTimeout(() => {
       if (!main.current) return
-      const demande = demandeDe(new Date().getMinutes())
+      const demande = venue ?? demandeDe(new Date().getMinutes())
       const lettres = [...demande]
       let t = 0
       rythme(demande).forEach((delai, i) => {
@@ -101,7 +103,7 @@ export default function Intro({ onFin }: { onFin: (saisie: string | null) => voi
         )
       })
       minuteries.push(window.setTimeout(() => main.current && envoyer(demande), t + 650))
-    }, ATTENTE)
+    }, venue ? 700 : ATTENTE)
     return () => {
       window.clearTimeout(depart)
       minuteries.forEach((minuterie) => window.clearTimeout(minuterie))

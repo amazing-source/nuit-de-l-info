@@ -1,11 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { isTouch, useQuality } from '../../lib/quality'
-import { anneeA, STOPS, type Stop } from './data/stops'
+import { anneeA, stationDemandee, STOPS, type Stop } from './data/stops'
 import { musique, musiquePermise, noterGeste, sonArrivee, sonDuTrajet } from './sfx'
 import { useVisit } from './state'
 import { useVisiteGuidee } from './tour'
-import { allerA, avancer, gallery, regard, trajet } from './trajet'
+import { allerA, avancer, gallery, partirVers, regard, trajet } from './trajet'
 import Barre from './ui/Barre'
 import Cartel from './ui/Cartel'
 import Plan from './ui/Plan'
@@ -127,6 +127,9 @@ function Trajet() {
     document.documentElement.classList.add('trajet')
     return () => document.documentElement.classList.remove('trajet')
   }, [])
+
+  // Une station demandée dans l'adresse (un lien donné par le serveur MCP) : on y part dès que le musée est ouvert.
+  useEffect(() => void (!chargement && !intro && partirVers(stationDemandee(window.location.search))), [chargement, intro])
 
   // L'embarcation avance ici, image par image. La scène 3D lit sa position ; l'interface suit la station atteinte.
   useEffect(() => {

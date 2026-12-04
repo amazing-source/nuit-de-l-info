@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cadenceDefile, CLE_INTRO, DEMANDES, demandeDe, introVoulue, nettoyer, RANGEES, REPONSE, rythme, toucheDe } from './intro'
+import { cadenceDefile, CLE_INTRO, DEMANDES, demandeDe, introVoulue, nettoyer, RANGEES, REPONSE, requeteDe, rythme, toucheDe } from './intro'
 
 const stockage = (valeur: string | null) => ({ getItem: (cle: string) => (cle === CLE_INTRO ? valeur : null) })
 
@@ -69,6 +69,30 @@ describe('les touches du clavier dessiné', () => {
     expect(toucheDe('7')).toBeNull()
     expect(toucheDe('ArrowLeft')).toBeNull()
     expect(toucheDe('’')).toBeNull()
+  })
+})
+
+describe('une requête venue de l’adresse (le lien que donne le serveur MCP)', () => {
+  it('est lue dans ?requete=, nettoyée et bornée comme ce qu’on tape dans le champ', () => {
+    expect(requeteDe('?intro&requete=la%20recette%20de%20la%20raclette')).toBe('la recette de la raclette')
+    expect(requeteDe('?requete=%20%20bonjour%20%20')).toBe('bonjour')
+    expect(requeteDe(`?requete=${'x'.repeat(200)}`)).toHaveLength(80)
+    // Les caractères de contrôle deviennent des espaces : rien d'invisible n'arrive dans le champ.
+    expect(requeteDe('?requete=a%00b%0Ac')).toBe('a b c')
+  })
+
+  it('n’existe pas si l’adresse n’en donne pas, ou la donne vide', () => {
+    expect(requeteDe('')).toBeNull()
+    expect(requeteDe('?intro')).toBeNull()
+    expect(requeteDe('?requete=')).toBeNull()
+    expect(requeteDe('?requete=%20%20')).toBeNull()
+  })
+
+  it('lance l’intro même si elle a déjà été vue, sauf si on demande à la sauter', () => {
+    expect(introVoulue('?requete=bonjour', stockage('vue'))).toBe(true)
+    expect(introVoulue('?requete=bonjour', undefined)).toBe(true)
+    expect(introVoulue('?requete=', stockage('vue'))).toBe(false)
+    expect(introVoulue('?sansintro&requete=bonjour', stockage(null))).toBe(false)
   })
 })
 

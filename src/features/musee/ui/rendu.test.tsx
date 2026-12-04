@@ -306,6 +306,9 @@ describe('le plan du musée', () => {
     expect(lu).toContain('Exposition éphémère')
     expect(lu).toContain('Visite guidée')
     expect(html).toContain('href="?texte"')
+    // Le musée dit qu'une IA peut le visiter, et où lire comment la brancher.
+    expect(lu).toContain('serveur MCP')
+    expect(html).toContain('docs/MCP.md')
     expect(compter(html, /<li/g)).toBeGreaterThanOrEqual(STOPS.length)
   })
 })

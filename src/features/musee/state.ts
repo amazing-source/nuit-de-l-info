@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { useQuality } from '../../lib/quality'
 import type { Theme } from './data/pieces'
 import { PRESENT, SORTIE, SOUVENIRS, STOPS } from './data/stops'
+import { numeroDeBillet } from './billet'
 import { chime, sonExamen } from './sfx'
 
 // La mécanique du musée : les souvenirs du futur perdent leur netteté avec le temps.
@@ -64,16 +65,6 @@ const neuf = () => ({
   futurOuvert: false,
   message: '',
 })
-
-// Le billet dépend de ce que le visiteur a saisi : même requête, même billet.
-function numeroDeBillet(saisie: string) {
-  let h = 2166136261
-  for (const c of saisie || 'rien') {
-    h ^= c.codePointAt(0)!
-    h = Math.imul(h, 16777619)
-  }
-  return `2046-${(h >>> 0).toString(36).toUpperCase().padStart(5, '0').slice(-5)}`
-}
 
 export const useVisit = create<State>((set, get) => ({
   active: 0,

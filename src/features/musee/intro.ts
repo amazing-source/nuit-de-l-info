@@ -1,4 +1,5 @@
 import { prng } from './hasard'
+import { nettoyer } from './obscura'
 
 // L'intro du musée, à la première personne : on tape une requête à une IA, Obscura, qui ne la comprend pas
 // et nous projette vingt ans plus loin. C'est la prémisse du sujet : « en saisissant n'importe quoi dans le prompt
@@ -19,8 +20,8 @@ export function demandeDe(minute: number) {
   return DEMANDES[((Math.trunc(minute) % n) + n) % n]
 }
 
-// Ce que répond Obscura, ligne après ligne, avant la projection.
-export const REPONSE = ['requête incomprise.', 'projection temporelle : + 20 ans.']
+// Ce que répond Obscura, et la forme d'une requête : définis à part (obscura.ts), le serveur MCP les reprend tels quels.
+export { nettoyer, REPONSE } from './obscura'
 
 // Le rythme d'une main qui tape : le délai avant chaque caractère, en millisecondes.
 // Un peu plus long après une espace, nettement plus après une ponctuation, et de temps en temps une hésitation.
@@ -54,15 +55,20 @@ export function toucheDe(caractere: string): string | null {
   return RANGEES.some((rangee) => rangee.includes(base)) ? base : null
 }
 
-// Une requête propre : sans espaces autour, et pas plus longue que le champ.
-export const nettoyer = (texte: string) => texte.trim().slice(0, 80)
+// Une requête peut arriver dans l'adresse (/?requete=…) : c'est le lien que donne l'outil « demander_a_obscura »
+// du serveur MCP. L'intro la tape alors toute seule, à la place d'une de nos demandes.
+// Elle est traitée comme tout ce qu'on tape dans le champ : nettoyée, bornée, affichée comme du texte.
+export function requeteDe(recherche: string): string | null {
+  const requete = nettoyer((new URLSearchParams(recherche).get('requete') ?? '').replace(/[\u0000-\u001f\u007f]/g, ' '))
+  return requete === '' ? null : requete
+}
 
-// L'intro se joue une fois par onglet. /?intro la rejoue, /?sansintro la saute.
+// L'intro se joue une fois par onglet. /?intro la rejoue, /?sansintro la saute, et une requête dans l'adresse la lance.
 // Sans stockage (rendu côté serveur, tests), elle ne se joue que si on la demande.
 export function introVoulue(recherche: string, stockage: Pick<Storage, 'getItem'> | undefined) {
   const parametres = new URLSearchParams(recherche)
   if (parametres.has('sansintro') || parametres.has('texte')) return false
-  if (parametres.has('intro')) return true
+  if (parametres.has('intro') || requeteDe(recherche) !== null) return true
   if (!stockage) return false
   try {
     return stockage.getItem(CLE_INTRO) !== 'vue'

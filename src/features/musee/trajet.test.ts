@@ -124,3 +124,13 @@ describe('le trajet de l’embarcation', () => {
     expect(() => allerA(3)).not.toThrow()
   })
 })
+
+describe('partir vers une station demandée', () => {
+  it('y envoie l’embarcation, et ne bouge pas quand rien n’est demandé', async () => {
+    const { partirVers, trajet } = await charger()
+    partirVers(null)
+    expect(trajet.cible).toBe(0)
+    partirVers(4)
+    expect(trajet.cible).toBe(4)
+  })
+})

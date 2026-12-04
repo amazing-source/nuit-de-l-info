@@ -72,6 +72,7 @@ Pour le musée : `?sanschrono` (rien ne s'efface, pratique pour une démonstrati
 | [docs/RESSOURCES.md](docs/RESSOURCES.md) | dépôts GitHub, vidéos, outils de rétro-ingénierie |
 | [docs/BACKEND.md](docs/BACKEND.md) | Vercel (hébergement, previews) et Supabase (base de données, RLS, migrations) |
 | [docs/SECURITE-NPM.md](docs/SECURITE-NPM.md) | se protéger des paquets piégés |
+| [docs/MCP.md](docs/MCP.md) | le serveur MCP du musée (défi « IA qu'à demander ») : s'y brancher en deux minutes, les outils, la sécurité |
 | [docs/QUALITE.md](docs/QUALITE.md) | la chaîne qualité du défi Toyota : le gate des PR, l'alerte acceptée, que faire si le gate bloque |
 | [AGENTS.md](AGENTS.md) | consignes pour Claude Code, Codex, Cursor… |
 

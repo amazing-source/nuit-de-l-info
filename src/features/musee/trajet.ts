@@ -36,6 +36,11 @@ export function allerA(index: number, immediat = false) {
   redessiner?.()
 }
 
+// Part vers une station si on en a demandé une (null : on reste où l'on est).
+export const partirVers = (index: number | null) => {
+  if (index !== null) allerA(index)
+}
+
 const ACCELERATION = 7
 
 // Fait avancer l'embarcation pendant dt secondes. Renvoie true tant qu'elle roule.

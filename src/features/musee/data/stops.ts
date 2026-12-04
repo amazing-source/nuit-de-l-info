@@ -55,6 +55,13 @@ export function stationDe(annee: number) {
 
 export const stopIndex = (key: string) => STOPS.findIndex((s) => s.key === key)
 
+// Une station peut être demandée dans l'adresse (/?station=philae) : le musée y conduit l'embarcation dès l'ouverture.
+// Ce sont les liens que le serveur MCP donne à une IA. Renvoie le rang de la station, ou null si elle n'existe pas.
+export function stationDemandee(recherche: string): number | null {
+  const index = stopIndex(new URLSearchParams(recherche).get('station') ?? '')
+  return index > 0 ? index : null
+}
+
 export const anchorId = (stop: Stop) => (stop.kind === 'piece' ? `piece-${stop.key}` : stop.key)
 
 // Typographie française : espaces insécables avant la ponctuation haute, dans les guillemets,
