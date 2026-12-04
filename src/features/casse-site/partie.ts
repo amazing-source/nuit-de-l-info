@@ -206,7 +206,8 @@ function jouer(p: Partie, dt: number) {
   }
   reformer(p, dt)
   tomberCapsules(p, dt * lent)
-  for (let i = p.balles.length - 1; i >= 0; i--) {
+  // Une balle qui fait céder la date vide `p.balles` (l'effondrement) : les suivantes ne volent plus.
+  for (let i = p.balles.length - 1; i >= 0 && p.phase === 'jeu'; i--) {
     if (!voler(p, p.balles[i], dt * lent)) p.balles.splice(i, 1)
   }
   if (p.balles.length === 0 && p.phase === 'jeu') perdreBalle(p)
