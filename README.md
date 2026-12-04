@@ -26,9 +26,9 @@ Tous les défis sont dans le même site ou dans ce dépôt. Les liens directs pa
 |---|---|---|---|
 | **Sujet national** : le musée des réussites de l'Humanité | toute la visite, de 2006 à 2046 | [le musée](https://nuit-de-l-info-tau.vercel.app) | `src/features/musee/` |
 | **All in sur l'expérience utilisateur** (CGI) | la porte « Salle des jeux », en bas à droite. Obscura, la croupière, fait signe d'elle-même quand la visite accroche (trois clics à côté, un bouton martelé, un souvenir effacé). Elle distribue dix cartes d'accessibilité (Cartel géant, Contraste royal, Salle calme, Audioguide…) : chaque carte gardée change tout le musée, et un ticket de caisse les rapporte sur un autre appareil | [la salle des jeux](https://nuit-de-l-info-tau.vercel.app/?sansintro&salle) | [docs/CGI.md](docs/CGI.md) (le guide du jury), `src/features/cgi/` |
-| **Casse-site** (Capgemini) | le bouton « Casser cette page », la touche B ou le lien du plan : chaque mot, bouton et point de la frise devient une brique, à sa vraie place. Quand la date du cartel cède, la page s'effondre, puis le musée se reconstruit | [casser la page](https://nuit-de-l-info-tau.vercel.app/?sansintro#casse-site) | [docs/CASSE-SITE.md](docs/CASSE-SITE.md) (comment y jouer), `src/features/casse-site/` |
+| **Casse-site** (Capgemini) | le bouton « Casser cette page », la touche B ou le lien du plan : chaque mot, bouton et point de la frise devient une brique, à sa vraie place. Quand la date du cartel cède, la page s'effondre, puis le musée se reconstruit. Et ANOMALIE 2046, le jeu de Marie repris aux couleurs de Capgemini (lien du plan) : on casse la corruption pour rendre leurs mots aux cartels | [casser la page](https://nuit-de-l-info-tau.vercel.app/?sansintro#casse-site), [ANOMALIE 2046](https://nuit-de-l-info-tau.vercel.app/?sansintro#anomalie-2046) | [docs/CASSE-SITE.md](docs/CASSE-SITE.md) (comment y jouer), `src/features/casse-site/`, `src/features/anomalie/` |
 | **IA qu'à demander** (Cyberg) | un serveur MCP sur le site même : une IA y cherche une pièce, la lit, consulte la mémoire collective et ancre un souvenir (avec confirmation). Chaque lien qu'il renvoie pilote le site | `https://nuit-de-l-info-tau.vercel.app/mcp` | [docs/MCP.md](docs/MCP.md), `src/features/mcp/`, `api/mcp.ts` |
-| **GreenSkill** (Salvia Développement) | un skill Claude Code, appelé en langage naturel (« réduis la consommation de… ») ou par `/greenskill-analyser` | [le dossier du skill](.claude/skills/greenskill-analyser/) | [README du skill](.claude/skills/greenskill-analyser/README.md) : banc d'essai sur 57 dépôts open source, 4 correctifs mesurés ; tests dans `src/features/greenskill/` |
+| **GreenSkill** (Salvia Développement) | un skill Claude Code, appelé en langage naturel (« réduis la consommation de… ») ou par `/greenskill-analyser` | [le dossier du skill](.claude/skills/greenskill-analyser/) | [docs/GREENSKILL.md](docs/GREENSKILL.md) (le rendu : coût en tokens contre gain), [README du skill](.claude/skills/greenskill-analyser/README.md) : banc d'essai sur 57 dépôts open source, 4 correctifs mesurés ; tests dans `src/features/greenskill/` |
 | **Développez façon TPS** (Toyota) | la chaîne qualité du dépôt : chaque PR doit passer le gate SonarCloud (au moins 80 % de couverture sur le code nouveau), chaque push sur `main` lance l'usine qualité imposée | [SonarCloud](https://sonarcloud.io/project/overview?id=amazing-source_nuit-de-l-info) | [docs/QUALITE.md](docs/QUALITE.md), `.github/workflows/` |
 
 ## Démarrer (5 minutes)
@@ -43,7 +43,7 @@ npm run dev       # http://localhost:5173
 ```
 
 Paramètres d'URL utiles : `?debug` (curseurs Leva + compteur FPS/GPU), `?tier=low|medium|high` (force un niveau de qualité).
-Pour le musée : `?sanschrono` (rien ne s'efface, pratique pour une démonstration), `?chrono=10` (le temps passe dix fois plus vite), `?texte` (la version texte, sans 3D), `?planche` (toutes les pièces sur une planche).
+Pour le musée : `?sansintro` (passe l'intro, qui se joue sinon à chaque chargement et s'écrit toute seule), `?sanschrono` (rien ne s'efface, pratique pour une démonstration), `?chrono=10` (le temps passe dix fois plus vite), `?texte` (la version texte, sans 3D), `?planche` (toutes les pièces sur une planche).
 
 | Commande | Rôle |
 |---|---|
@@ -88,6 +88,7 @@ Pour le musée : `?sanschrono` (rien ne s'efface, pratique pour une démonstrati
 | [docs/CASSE-SITE.md](docs/CASSE-SITE.md) | le casse-briques (défi Capgemini) : l'ouvrir, les règles, les commandes |
 | [docs/CGI.md](docs/CGI.md) | la Salle des jeux (défi CGI) : où la trouver, la mécanique casino, comment l'IA choisit les cartes, les références casino |
 | [docs/MCP.md](docs/MCP.md) | le serveur MCP du musée (défi « IA qu'à demander ») : s'y brancher en deux minutes, les outils, la sécurité |
+| [docs/GREENSKILL.md](docs/GREENSKILL.md) | le rendu du défi GreenSkill (Salvia) : le skill, l'étude de cas json-server, le coût en tokens contre le gain, le banc d'essai |
 | [docs/QUALITE.md](docs/QUALITE.md) | la chaîne qualité du défi Toyota : le gate des PR, l'alerte acceptée, que faire si le gate bloque |
 | [AGENTS.md](AGENTS.md) | consignes pour Claude Code, Codex, Cursor… |
 

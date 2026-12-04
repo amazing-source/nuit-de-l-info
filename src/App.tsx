@@ -10,6 +10,8 @@ const Planche = lazy(() => import('./features/musee/scene/Planche'))
 const DemoPage = lazy(() => import('./scenes/demo/DemoPage'))
 // Le défi « Casse-site » : un casse-briques dont les briques sont la page du musée. Chargé à part, après le musée.
 const CasseSite = lazy(() => import('./features/casse-site/CasseSite'))
+// Sa seconde expérience, ANOMALIE 2046 : le casse-briques de Marie, repris aux couleurs de Capgemini (lien du plan, #anomalie-2046).
+const Anomalie = lazy(() => import('./features/anomalie/Anomalie'))
 
 const params = new URLSearchParams(window.location.search)
 
@@ -28,6 +30,9 @@ export default function App() {
       <Door />
       <Suspense fallback={null}>
         <CasseSite />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Anomalie />
       </Suspense>
     </>
   )
