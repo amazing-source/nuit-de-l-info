@@ -1212,16 +1212,18 @@
 
 /* ---------- Grand écran : tout tient sur un écran, sans défiler ---------- */
 
+/* Un écran, pas une page : seulement si le texte tient. Avec « Cartel géant » (texte à 125 %), la donne déborderait
+   et ses boutons passeraient sous le bas de l'écran : la salle défile alors comme sur téléphone. */
 @media (min-width: 1000px) and (min-height: 600px) {
-  .cgi-salle {
+  html:not([data-cgi-texte]) .cgi-salle {
     overflow: hidden;
   }
-  .cgi-ecran {
+  html:not([data-cgi-texte]) .cgi-ecran {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     height: 100dvh;
   }
-  .cgi-plateau {
+  html:not([data-cgi-texte]) .cgi-plateau {
     display: grid;
     grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr) minmax(16rem, 21rem);
     grid-template-rows: auto minmax(0, 1fr);
@@ -1232,23 +1234,23 @@
     min-height: 0;
     padding: 1rem 1.25rem 0.9rem;
   }
-  .cgi-titre {
+  html:not([data-cgi-texte]) .cgi-titre {
     grid-area: titre;
   }
-  #cgi-donne {
+  html:not([data-cgi-texte]) #cgi-donne {
     grid-area: donne;
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  #cgi-jeu {
+  html:not([data-cgi-texte]) #cgi-jeu {
     grid-area: jeu;
     align-self: end;
     max-height: 100%;
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  #cgi-roulette {
+  html:not([data-cgi-texte]) #cgi-roulette {
     grid-area: roulette;
     align-self: end;
     max-height: 100%;
@@ -1256,14 +1258,14 @@
     scrollbar-width: thin;
   }
   /* La table est là, en 3D : la roue dessinée laisse la place à la vraie. */
-  .cgi-salle[data-scene] .cgi-roulette {
+  html:not([data-cgi-texte]) .cgi-salle[data-scene] .cgi-roulette {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "texte";
   }
-  .cgi-salle[data-scene] .cgi-roue {
+  html:not([data-cgi-texte]) .cgi-salle[data-scene] .cgi-roue {
     display: none;
   }
-  .cgi-pied p + p {
+  html:not([data-cgi-texte]) .cgi-pied p + p {
     display: none;
   }
 }
