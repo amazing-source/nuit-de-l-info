@@ -56,6 +56,11 @@ describe('le détecteur GreenSkill (scan.mjs)', () => {
     // Java : chaque élément parcourt sa propre liste, contre une recherche dans une liste partagée
     expect(ids(['for (Order o : orders) {', '  if (o.getLines().contains(x)) n++;', '}'], 'java')).toEqual([])
     expect(ids(['for (Order o : orders) {', '  if (banned.contains(o)) n++;', '}'], 'java')).toEqual(['java-lookup-loop'])
+    // ligne d'en-tête d'un callback : seul son intérieur compte
+    expect(ids(['var q = items', '    .Where(x => !x.Providers.Any() || x.Providers.Contains(name))', '    .ToList();'])).toEqual([])
+    expect(ids(['var q = items', '    .Where(x => banned.Contains(x.Id))', '    .ToList();'])).toEqual(['cs-linq-loop'])
+    expect(ids(['const r = items', '  .filter((x) => x.tags.includes(t));'], 'js')).toEqual([])
+    expect(ids(['const r = items', '  .filter((x) => banned.includes(x.id));'], 'js')).toEqual(['js-lookup-loop'])
   })
 
   it('repère un IEnumerable parcouru deux fois, même avec des génériques imbriqués', async () => {

@@ -85,6 +85,13 @@ describe('le banc d’essai sur le corpus open source (corpus.mjs)', () => {
     expect(Object.keys(p1.byLang).sort((a, b) => a.localeCompare(b))).toEqual(['cs', 'java', 'js', 'php', 'py'])
     const d1 = JSON.parse(run(['precision', '--labels', join(SKILL, 'demo', 'corpus', 'precision-defi-passage1.json')]))
     expect(d1.n).toBe(45)
+    // second passage : une autre graine, aucun signalement déjà étiqueté au premier
+    const p2 = JSON.parse(run(['precision', '--labels', join(SKILL, 'demo', 'corpus', 'precision-passage2.json')]))
+    const d2 = JSON.parse(run(['precision', '--labels', join(SKILL, 'demo', 'corpus', 'precision-defi-passage2.json')]))
+    expect([p2.n, p2.tp, d2.n, d2.tp]).toEqual([118, 16, 35, 5])
+    const cles = (f: string) => JSON.parse(readFileSync(join(SKILL, 'demo', 'corpus', f), 'utf8')).map((l: { key: string }) => l.key)
+    const deja = new Set([...cles('precision-passage1.json'), ...cles('precision-defi-passage1.json')])
+    expect([...cles('precision-passage2.json'), ...cles('precision-defi-passage2.json')].filter((k: string) => deja.has(k))).toEqual([])
   })
 
   it('rejoue le scan et l’échantillonnage d’un mini-corpus depuis la ligne de commande', async () => {

@@ -141,11 +141,15 @@ function iterationVars(code, ctx, i) {
 // le travail total reste linéaire. Ce n'est pas une recherche dans une collection partagée.
 function perElementReceiver(code, i, ctxs, methods) {
   const re = new RegExp(String.raw`\??\.\s*(${methods})\s*\(`, 'g');
-  const vars = iterationVars(code, ctxs[i], i);
+  const c = ctxs[i];
+  const vars = iterationVars(code, c, i);
+  // ligne d'en-tête hors boucle (« .Where(x => x.Tags.Contains(t)) ») : seul l'intérieur du callback est répété
+  const enBoucle = c.active.has('loop') || c.active.has('iter') || c.active.has('frame');
+  const text = c.head && !enBoucle ? c.body ?? code[i] : code[i];
   let any = false;
-  for (const m of code[i].matchAll(re)) {
+  for (const m of text.matchAll(re)) {
     any = true;
-    const root = chainRoot(code[i], m.index);
+    const root = chainRoot(text, m.index);
     if (!root || !vars.has(root)) return false;
   }
   return any;
@@ -207,7 +211,8 @@ export const RULES = [
   R('js-net-loop', ['js'], 'high', 'Réseau/E-S', 'hot', /(?<![\w.])fetch\s*\(|\baxios(\.(get|post|put|patch|delete|head|request))?\s*\(|\b(ky|got)(\.(get|post|put|patch|delete))?\s*\(|\.from\s*\(\s*(['"`])\s*\6\s*\)\s*\.(select|insert|update|upsert|delete)\b|\bsupabase\s*\.\s*(from|rpc)\s*\(|\.(findOne|findById|findUnique|findFirst|findMany)\s*\(|\b(db|pool|knex|sql|prisma)\.(query|execute|\$queryRaw)\s*\(/, 'appel réseau ou base de données dans une boucle (N+1)', 'js-ts', { unless: /^\s*(async\s+)?fetch\s*\([^)]*\)\s*\{/ }),
   R('js-sync-io-loop', ['js'], 'high', 'E-S', 'hot', /\b(readFileSync|writeFileSync|appendFileSync|existsSync|statSync|readdirSync)\s*\(/, 'E/S disque synchrone répétée dans une boucle', 'js-ts'),
   // un tableau littéral de quelques constantes (['a', 'b'].includes(x)) n'est pas un O(n²)
-  R('js-lookup-loop', ['js'], 'medium', 'CPU', 'nested', /\.(includes|indexOf|lastIndexOf|find|findIndex|some|filter)\s*\(/, 'recherche linéaire dans une boucle : O(n²), construire un Set/Map une fois', 'js-ts', { unlessCode: /\]\s*\.(includes|indexOf|some)\s*\(|\.(includes|indexOf|lastIndexOf)\s*\(\s*['"`]/, skipIf: (code, i, ctxs) => perElementReceiver(code, i, ctxs, 'includes|indexOf|lastIndexOf|find|findIndex|some|filter') }),
+  // Recherches linéaires en boucle : précision mesurée sur le corpus de 3 à 17 % selon le langage (taille de liste inconnue sans lire le code), d'où « low ».
+  R('js-lookup-loop', ['js'], 'low', 'CPU', 'nested', /\.(includes|indexOf|lastIndexOf|find|findIndex|some|filter)\s*\(/, 'recherche linéaire dans une boucle : O(n²), construire un Set/Map une fois', 'js-ts', { unlessCode: /\]\s*\.(includes|indexOf|some)\s*\(|\.(includes|indexOf|lastIndexOf)\s*\(\s*['"`]/, skipIf: (code, i, ctxs) => perElementReceiver(code, i, ctxs, 'includes|indexOf|lastIndexOf|find|findIndex|some|filter') }),
   R('js-sort-loop', ['js'], 'medium', 'CPU', 'nested', /\.(sort|toSorted)\s*\(/, 'tri répété dans une boucle', 'js-ts'),
   R('js-spread-accumulate', ['js'], 'medium', 'CPU/Mémoire', 'hot', /\b(\w+)\s*=\s*[[{]\s*\.\.\.\1\b|\.\.\.(acc|memo|prev|result|res|obj|map|out)\b\s*,/, 'copie de l\'accumulateur à chaque tour (spread) : O(n²) en temps et en mémoire', 'js-ts'),
   R('js-regex-loop', ['js'], 'medium', 'CPU', 'hot', /\bnew\s+RegExp\s*\(/, 'expression régulière recompilée à chaque tour', 'js-ts'),
@@ -232,7 +237,7 @@ export const RULES = [
   R('py-pandas-loop', ['py'], 'high', 'CPU/Mémoire', 'hot', /\bpd\.concat\s*\(|\.append\s*\(\s*\{|\bdf\w*\.append\s*\(|\.loc\[[^\]]+\]\s*=/, 'DataFrame agrandi dans une boucle : copie complète à chaque tour', 'python'),
   R('py-iterrows', ['py'], 'medium', 'CPU', 'any', /\.(iterrows|itertuples)\s*\(|\.apply\s*\(\s*lambda/, 'itération ligne à ligne sur un DataFrame : vectoriser', 'python'),
   R('py-str-concat-loop', ['py'], 'medium', 'CPU/Mémoire', 'loop', /\w\s*\+=\s*[fbrFBR]*['"]|\b(\w+)\s*=\s*\1\s*\+\s*[fbrFBR]*['"]/, 'concaténation de chaînes en boucle : utiliser une liste puis "".join()', 'python', { skipIf: pyBytearrayAppend }),
-  R('py-lookup-loop', ['py'], 'medium', 'CPU', 'nested', /\bif\b.*\bin\s+[a-z_]\w*\s*:|\.index\s*\(|\.count\s*\(/, 'test d\'appartenance ou recherche dans une boucle : O(n²) si c\'est une liste', 'python', { skipIf: pyConstantLookup }),
+  R('py-lookup-loop', ['py'], 'low', 'CPU', 'nested', /\bif\b.*\bin\s+[a-z_]\w*\s*:|\.index\s*\(|\.count\s*\(/, 'test d\'appartenance ou recherche dans une boucle : O(n²) si c\'est une liste', 'python', { skipIf: pyConstantLookup }),
   // « for x in re.findall(…) » : l'appel est fait une seule fois, c'est son résultat qu'on parcourt.
   R('py-regex-loop', ['py'], 'low', 'CPU', 'hot', /\bre\.(compile|match|search|sub|findall|fullmatch|split|finditer)\s*\(/, 'regex dans une boucle : Python garde les derniers motifs en cache, gain faible ; précompiler seulement si la boucle est très chaude', 'python', { unlessCode: /\bin\s+re\.\w+\s*\(/ }),
   R('py-read-all', ['py'], 'low', 'Mémoire', 'any', /\.(readlines|read)\s*\(\s*\)|\.fetchall\s*\(\s*\)/, 'tout charger en mémoire : itérer ou paginer si le volume est grand', 'python'),
@@ -246,7 +251,7 @@ export const RULES = [
   R('cs-repo-loop', ['cs'], 'medium', 'BD/E-S', 'hot', /\b_?\w*(Repository|repository|Repo|repo|Dao|dao)\w*\s*\.\s*(Get|Find|Load|Fetch|Query|Select|Count|Exists|Insert|Update|Delete)\w*\s*[<(]|\.Get\w*ById(Async)?\s*\(/, 'lecture par identifiant ou appel de dépôt dans une boucle : N+1 probable si elle touche la base', 'csharp', { gci: 'GCI72', eachOnly: true }),
   R('cs-httpclient-new', ['cs'], 'medium', 'Réseau', 'any', /\bnew\s+HttpClient\s*\(/, 'new HttpClient() à chaque appel : sockets épuisées, connexions jamais réutilisées (IHttpClientFactory ou instance partagée)', 'csharp', { unless: /\bstatic\b|\breadonly\b/ }),
   // First()/Any()/Count() sans prédicat : coût constant ou un seul passage, pas une recherche.
-  R('cs-linq-loop', ['cs'], 'medium', 'CPU', 'nested', /\.(Contains|IndexOf)\s*\(|\.(FirstOrDefault|First|Any|Where|Count|SingleOrDefault|Single|LastOrDefault)\s*\(\s*[^)\s]/, 'recherche LINQ dans une boucle : O(n²), indexer une fois avec HashSet/Dictionary', 'csharp', { skipIf: csInMemoryOk, unlessCode: /\bfor\s*\(|\.(Contains|IndexOf)\s*\(\s*["']|StringComparison|\.ToString\(\)\.(Contains|IndexOf)\b/ }),
+  R('cs-linq-loop', ['cs'], 'low', 'CPU', 'nested', /\.(Contains|IndexOf)\s*\(|\.(FirstOrDefault|First|Any|Where|Count|SingleOrDefault|Single|LastOrDefault)\s*\(\s*[^)\s]/, 'recherche LINQ dans une boucle : O(n²), indexer une fois avec HashSet/Dictionary', 'csharp', { skipIf: csInMemoryOk, unlessCode: /\bfor\s*\(|\.(Contains|IndexOf)\s*\(\s*["']|StringComparison|\.ToString\(\)\.(Contains|IndexOf)\b/ }),
   R('cs-loop-invariant-call', ['cs'], 'medium', 'CPU', 'any', /\bfor\s*\([^;]*;[^;]*\.(Count|LongCount|ToList|ToArray|Max|Min|Sum)\s*\(/, 'méthode appelée dans la condition du for : réévaluée à chaque tour (Count() parcourt tout)', 'csharp', { gci: 'GCI69' }),
   R('cs-elementat-loop', ['cs'], 'medium', 'CPU', 'hot', /\.ElementAt(OrDefault)?\s*\(/, 'ElementAt(i) dans une boucle : reparcourt la séquence depuis le début, O(n²) ; indexer une liste', 'csharp', { gci: 'GCI87' }),
   R('cs-orderby-where', ['cs'], 'low', 'CPU', 'any', /\.OrderBy(Descending)?\s*\([^()]*(?:\([^()]*\)[^()]*)?\)\s*\.Where\s*\(/, 'tri avant filtrage : trier moins d\'éléments en filtrant d\'abord (Where avant OrderBy)', 'csharp', { gci: 'GCI91' }),
@@ -270,13 +275,13 @@ export const RULES = [
   R('java-str-concat-loop', ['java'], 'high', 'CPU/Mémoire', 'loop', /\w\s*\+=\s*("|\w+\s*\+\s*")|\b(\w+)\s*=\s*\2\s*\+\s*"/, 'concaténation de String en boucle : utiliser StringBuilder', 'java', { gci: 'GCI75' }),
   R('java-pattern-loop', ['java'], 'medium', 'CPU', 'hot', /\bPattern\.compile\s*\(|\.(matches|replaceAll|replaceFirst|split)\s*\(/, 'regex recompilée à chaque tour (String.matches/replaceAll/split compilent à chaque appel)', 'java', { unless: /\.split\s*\(\s*"[^"\\.$|()[{^?*+]"\s*\)/ }),
   R('java-net-db-loop', ['java'], 'high', 'Réseau/BD', 'hot', /\.(executeQuery|executeUpdate|prepareStatement|openConnection|send|exchange|getForObject|postForObject)\s*\(|\b(repository|repo|dao)\w*\.(find|get|save)\w*\s*\(/i, 'appel réseau ou base de données dans une boucle (N+1)', 'java', { gci: 'GCI72' }),
-  R('java-lookup-loop', ['java'], 'medium', 'CPU', 'nested', /\.(contains|indexOf)\s*\(/, 'recherche linéaire dans une boucle : O(n²), utiliser HashSet/HashMap', 'java', { skipIf: (code, i, ctxs) => perElementReceiver(code, i, ctxs, 'contains|indexOf') }),
+  R('java-lookup-loop', ['java'], 'low', 'CPU', 'nested', /\.(contains|indexOf)\s*\(/, 'recherche linéaire dans une boucle : O(n²), utiliser HashSet/HashMap', 'java', { skipIf: (code, i, ctxs) => perElementReceiver(code, i, ctxs, 'contains|indexOf') }),
   R('java-resource', ['java'], 'medium', 'Mémoire/E-S', 'any', /\bnew\s+(FileInputStream|FileOutputStream|FileReader|FileWriter|BufferedReader|BufferedWriter|Scanner)\s*\(/, 'flux ouvert sans try-with-resources : fuite possible', 'java', { unless: /\btry\s*\(/ }),
 
   // --- PHP ---
   R('php-db-loop', ['php'], 'high', 'BD', 'hot', /->(query|prepare|execute)\s*\(|\bmysqli_query\s*\(|::(find|findOrFail|where|first)\s*\(/, 'requête base de données dans une boucle (N+1)', 'php', { gci: 'GCI72' }),
   R('php-io-loop', ['php'], 'high', 'Réseau/E-S', 'hot', /\b(file_get_contents|fopen|file_put_contents|curl_exec|file)\s*\(/, 'E/S ou appel HTTP dans une boucle', 'php'),
-  R('php-in-array-loop', ['php'], 'medium', 'CPU', 'nested', /\b(in_array|array_search|array_key_exists)\s*\(/, 'recherche linéaire dans une boucle : O(n²), indexer avec array_flip / isset', 'php'),
+  R('php-in-array-loop', ['php'], 'low', 'CPU', 'nested', /\b(in_array|array_search|array_key_exists)\s*\(/, 'recherche linéaire dans une boucle : O(n²), indexer avec array_flip / isset', 'php'),
   R('php-count-in-for', ['php'], 'low', 'CPU', 'any', /\bfor\s*\([^;]*;[^;]*\bcount\s*\(/, 'count() réévalué à chaque tour de for', 'php', { gci: 'GCI69' }),
   // Pas de règle « .= en boucle » : PHP agrandit sur place une chaîne non partagée, la copie n'est pas quadratique
   // (9 585 signalements sur le corpus, presque tous du HTML construit ligne à ligne : du bruit, retirée).
