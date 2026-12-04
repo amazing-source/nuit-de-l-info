@@ -1,0 +1,1 @@
+{"repo":"examples","sev":"high","id":"js-await-loop","res":"Réseau/E-S","file":"n-plus-1/avant.mjs","line":17,"msg":"await séquentiel dans une boucle","snippet":"const r = await fetch(x);","ref":"js-ts","lang":"js"}

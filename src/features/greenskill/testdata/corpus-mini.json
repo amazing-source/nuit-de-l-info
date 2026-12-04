@@ -1,0 +1,7 @@
+{
+ "description": "Mini-corpus pour les tests : le dossier examples du skill, et un dépôt absent.",
+ "repos": [
+  { "lang": "ts", "repo": "examples", "commit": "0000000000000000000000000000000000000000" },
+  { "lang": "cs", "repo": "absent/depot", "commit": "1111111111111111111111111111111111111111" }
+ ]
+}
