@@ -68,7 +68,7 @@ Le serveur ne peut rien faire de plus qu'un visiteur du site : il n'a que la cl�
 | Une page web pilote le serveur dans le dos de son visiteur | L'en-tête `Origin` est vérifié : seuls le site et `localhost` passent, le reste reçoit 403 |
 | Des arguments tordus atteignent le code | Chaque outil a un schéma strict (types, bornes, valeurs permises, aucune propriété inconnue) ; rien n'est exécuté sans l'avoir passé. Une erreur dit au modèle quoi corriger |
 | Un texte glissé dans une requête donne des ordres à l'IA | Aucun texte libre n'est traité comme une instruction ni recopié dans une description ; les textes sont nettoyés (caractères invisibles, longueur) ; une requête qui ressemble à un ordre est refusée par Obscura, sans être répétée |
-| Quelqu'un appelle en boucle | 60 requêtes par minute et par adresse ; 5 ancrages par adresse en 10 minutes, 120 par heure en tout |
+| Quelqu'un appelle en boucle | 60 requêtes par minute et par adresse ; 5 ancrages par adresse en 10 minutes, 120 par heure en tout. Ces limites protègent le serveur MCP ; la base, elle, reste appelable directement avec sa clé publique, qui ne permet que d'ajouter 1 à l'un des cinq compteurs (voir docs/BACKEND.md) |
 | Un corps énorme ou mal formé | 16 Ko au plus, JSON seulement, un seul message par requête |
 | Un répartiteur et le serveur ne lisent pas la même chose | En 2026-07-28, `MCP-Protocol-Version`, `Mcp-Method` et `Mcp-Name` doivent répéter le corps (`Mcp-Name` est décodé s'il arrive en Base64), sinon 400 |
 | On veut savoir ce qui s'est passé | Un **journal d'audit** : une ligne JSON par événement de sécurité (question posée, accord, refus, jeton invalide ou rejoué, clé refusée, débit dépassé, injection repérée), sans adresse IP en clair ni texte de requête |

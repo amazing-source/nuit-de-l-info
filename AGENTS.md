@@ -44,7 +44,7 @@ Projet de la Nuit de l'Info 2026 : une équipe de 9 étudiants, une nuit, un sit
 
 ## Design
 
-- Lire docs/DESIGN.md. Une idée forte, une direction artistique stricte (une police principale, 2 à 4 couleurs), une réponse à chaque action.
+- Une idée forte, une direction artistique stricte (une police principale, 2 à 4 couleurs), une réponse à chaque action.
 - Éviter les réflexes génériques (grilles bento, dégradés violets, verre dépoli partout) sauf demande explicite.
 - Exposer les valeurs de réglage (couleurs, intensités, durées, ressorts) dans Leva pour qu'un humain les règle avec `?debug`.
 
