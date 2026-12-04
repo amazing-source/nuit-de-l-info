@@ -190,6 +190,12 @@ export default function Plan() {
             </a>
           </p>
           <p className="text-sm text-paper/55">
+            Ou l'inverse&nbsp;:{' '}
+            <a href="#anomalie-2046" className="underline underline-offset-4 hover:text-paper">
+              ANOMALIE 2046, cassez la corruption pour rendre leurs mots aux cartels
+            </a>
+          </p>
+          <p className="text-sm text-paper/55">
             Qualité d'affichage : {QUALITE[tier]}.{' '}
             {tier !== 'low' && (
               <a href="?tier=low" className="underline underline-offset-4 hover:text-paper">
