@@ -47,7 +47,8 @@ const cliquer = (elements: Element[], texte: string, type = 'button') => {
 async function charger(machine: Machine = {}) {
   fauxNavigateur(machine)
   const elements = retenirLesElements()
-  vi.doMock('../sfx', () => ({ sonExamen: vi.fn(), sonFait: vi.fn(), chime: vi.fn() }))
+  const sonRetour = vi.fn()
+  vi.doMock('../sfx', () => ({ sonExamen: vi.fn(), sonFait: vi.fn(), chime: vi.fn(), gesteFait: () => true, sonRetour }))
   // La mémoire collective répond toujours la même chose : sept visiteurs ont ancré ce souvenir.
   vi.doMock('../collectif', () => ({ compterAncrage: vi.fn(async () => 7), lireAncrages: vi.fn(async () => null), rang: (total: number) => `${total}e` }))
   const [{ useVisit }, { useQuality }, { trajet }, stops, pieces] = await Promise.all([
@@ -66,7 +67,7 @@ async function charger(machine: Machine = {}) {
   }
   const souvenirs = stops.SOUVENIRS
   const marquer = (etats: Record<string, 'ancre' | 'efface' | 'fragile'>) => useVisit.setState({ etat: { ...useVisit.getState().etat, ...etats } })
-  return { useVisit, useQuality, trajet, rendre, elements, souvenirs, marquer, ...stops, ...pieces }
+  return { useVisit, useQuality, trajet, rendre, elements, souvenirs, marquer, sonRetour, ...stops, ...pieces }
 }
 
 afterEach(() => {
@@ -325,6 +326,14 @@ describe('la sortie', () => {
     marquer({ [souvenirs[0].id]: 'ancre', [souvenirs[1].id]: 'ancre', [souvenirs[2].id]: 'efface' })
     useVisit.getState().setCollectif({ [souvenirs[0].id]: 12 })
     useVisit.getState().entrer('bonjour')
+    // Devant la porte : le bilan et les jetons, pas encore la feuille de route.
+    const devant = rendre(<Sortie />)
+    expect(texte(devant)).toContain(`Vous rapportez 2 souvenirs sur ${souvenirs.length}.`)
+    expect((devant.match(/data-etat="ancre"/g) ?? []).length).toBe(2)
+    expect((devant.match(/data-etat="efface"/g) ?? []).length).toBe(1)
+    expect(texte(devant)).not.toContain('Premier pas, déjà réel')
+    // La porte franchie : la feuille de route.
+    useVisit.getState().setFranchi(true)
     const lu = texte(rendre(<Sortie />))
     expect(lu).toContain(`Vous rapportez 2 souvenirs sur ${souvenirs.length}.`)
     expect(lu).toContain('Premier pas, déjà réel')
@@ -349,6 +358,7 @@ describe('la sortie', () => {
     vi.stubGlobal('window', { location: { search: '' }, matchMedia: () => ({ matches: false }), print: imprimer })
     marquer({ [souvenirs[0].id]: 'ancre' })
     useVisit.getState().entrer('bonjour')
+    useVisit.getState().setFranchi(true)
     rendre(<Sortie />)
     cliquer(elements, "Retourner l'ancrer")
     expect(trajet.cible).toBe(stopIndex(souvenirs[souvenirs.length - 1].id))
@@ -358,5 +368,33 @@ describe('la sortie', () => {
     expect(trajet.cible).toBe(0)
     expect(useVisit.getState().etat[souvenirs[0].id]).toBe('fragile')
     expect(useVisit.getState().billet).toBeNull()
+    // Recommencer, c'est aussi revenir de ce côté-ci de la porte.
+    expect(useVisit.getState().franchi).toBe(false)
+  })
+
+  it('devant la porte : « Franchir la porte » fait repartir l’embarcation, avec le son du retour', async () => {
+    const { rendre, elements, trajet, sonRetour, SORTIE } = await charger()
+    const { default: Sortie } = await import('./Sortie')
+    rendre(<Sortie />)
+    expect(trajet.franchit).toBe(false)
+    cliquer(elements, 'Franchir la porte')
+    expect(trajet.franchit).toBe(true)
+    expect(trajet.cible).toBe(SORTIE)
+    expect(sonRetour).toHaveBeenCalledTimes(1)
+    // Un second clic pendant la traversée ne relance rien.
+    cliquer(elements, 'Franchir la porte')
+    expect(sonRetour).toHaveBeenCalledTimes(1)
+  })
+
+  it('devant la porte : on peut d’abord retourner ancrer le premier souvenir encore fragile', async () => {
+    const { rendre, elements, trajet, souvenirs, marquer, stopIndex } = await charger()
+    const { default: Sortie } = await import('./Sortie')
+    marquer({ [souvenirs[0].id]: 'ancre' })
+    rendre(<Sortie />)
+    cliquer(elements, "Ancrer d'abord ce qui manque")
+    expect(trajet.cible).toBe(stopIndex(souvenirs[1].id))
+    // Quand tout est ancré ou effacé, il n'y a plus rien à aller chercher.
+    marquer(Object.fromEntries(souvenirs.map((piece) => [piece.id, 'ancre' as const])))
+    expect(texte(rendre(<Sortie />))).not.toContain("Ancrer d'abord ce qui manque")
   })
 })

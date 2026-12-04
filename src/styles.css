@@ -83,13 +83,13 @@ html[data-tier="low"] .grain {
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 .voile-gauche,
-.voile-droite,
-.voile-sortie {
+.voile-droite {
   background: linear-gradient(0deg, rgb(13 13 16 / 0.95) 0%, rgb(13 13 16 / 0.8) 40%, rgb(13 13 16 / 0) 72%);
 }
-.voile-sortie {
-  background: rgb(13 13 16 / 0.78);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+/* Devant la porte du présent, le fond du texte reste léger : il ne doit pas éteindre la lumière de la porte. */
+.voile-porte {
+  background: linear-gradient(180deg, rgb(13 13 16 / 0.86) 0%, rgb(13 13 16 / 0.66) 36%, rgb(13 13 16 / 0) 62%);
+  mask-image: none;
 }
 .voile-bas {
   background: linear-gradient(0deg, rgb(13 13 16 / 0.92) 0%, rgb(13 13 16 / 0.55) 45%, rgb(13 13 16 / 0) 78%);
@@ -105,8 +105,8 @@ html[data-tier="low"] .grain {
   .voile-droite {
     background: linear-gradient(270deg, rgb(13 13 16 / 0.94) 0%, rgb(13 13 16 / 0.88) 30%, rgb(13 13 16 / 0.5) 47%, rgb(13 13 16 / 0) 62%);
   }
-  .voile-sortie {
-    background: linear-gradient(90deg, rgb(13 13 16 / 0.92) 0%, rgb(13 13 16 / 0.7) 40%, rgb(13 13 16 / 0) 68%);
+  .voile-porte {
+    background: linear-gradient(90deg, rgb(13 13 16 / 0.88) 0%, rgb(13 13 16 / 0.6) 26%, rgb(13 13 16 / 0) 46%);
   }
 }
 
@@ -131,33 +131,6 @@ html.trajet body {
 @keyframes etape {
   from {
     opacity: 0;
-  }
-}
-/* À la sortie, on est ébloui un instant par la porte de lumière, puis la vue revient. */
-.etape[data-genre="sortie"]:not(.en-route)::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: radial-gradient(circle at 50% 45%, #fff 0%, rgb(255 244 232 / 0.9) 45%, rgb(255 244 232 / 0) 100%);
-  opacity: 0;
-  pointer-events: none;
-  animation: eblouir 1.6s ease-out both;
-}
-@keyframes eblouir {
-  0% {
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.95;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .etape[data-genre="sortie"]:not(.en-route)::before {
-    animation: none;
   }
 }
 .aide-conduite {
@@ -496,6 +469,202 @@ dialog.plan[open] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* --- La sortie, en deux temps. Devant la porte : sobre, sur le noir du musée. Dans le présent : en plein jour. --- */
+.sortie-titre {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 7vw, 5.4rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.sortie-titre em {
+  font-style: italic;
+}
+.sortie-bilan {
+  margin-top: 1.1rem;
+  max-width: 34rem;
+  line-height: 1.6;
+  color: rgb(242 239 233 / 0.85);
+}
+/* Cinq jetons, un par souvenir du futur : plein s'il est ancré, creux s'il est fragile, barré s'il s'est effacé. */
+.sortie-jetons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+.sortie-jetons li {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 2px solid rgb(242 239 233 / 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: rgb(242 239 233 / 0.6);
+}
+.sortie-jetons li[data-etat="ancre"] {
+  border-color: var(--color-signal);
+  background: var(--color-signal);
+  box-shadow: 4px 4px 0 rgb(255 90 31 / 0.3);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.sortie-jetons li[data-etat="efface"] {
+  border-style: dashed;
+  color: rgb(242 239 233 / 0.3);
+  text-decoration: line-through;
+}
+/* L'éblouissement de la traversée : un blanc chaud par-dessus tout, dont l'opacité suit l'embarcation. */
+.eblouissement {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #fff8ef;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Le présent : la page passe en plein jour, encre sur papier. La barre du haut garde son fond sombre. */
+.sortie.present {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+:root:has(.sortie.present) header.fixed {
+  background: var(--color-ink);
+}
+:root:has(.sortie.present) .aide-conduite {
+  display: none;
+}
+.sortie.present .sortie-bilan {
+  color: rgb(13 13 16 / 0.8);
+}
+.sortie-date {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(13 13 16 / 0.6);
+}
+.sortie-souvenirs {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+@media (min-width: 640px) {
+  .sortie-souvenirs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.sortie-souvenirs li {
+  border: 2px solid rgb(13 13 16 / 0.15);
+  background: rgb(255 255 255 / 0.5);
+  padding: 0.9rem 1rem 1rem;
+}
+.sortie-souvenirs li[data-etat="ancre"] {
+  border-color: var(--color-signal);
+  box-shadow: 5px 5px 0 rgb(255 90 31 / 0.25);
+}
+.sortie-souvenirs li[data-etat="efface"] {
+  border-style: dashed;
+}
+.sortie-annee {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(13 13 16 / 0.6);
+}
+.sortie-souvenirs li[data-etat="ancre"] .sortie-annee {
+  color: #b23a0c;
+}
+.sortie-nom {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.sortie-efface {
+  margin-top: 0.25rem;
+  font-style: italic;
+  color: rgb(13 13 16 / 0.55);
+}
+.sortie-collectif {
+  margin-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgb(13 13 16 / 0.6);
+}
+.sortie-pas {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: rgb(13 13 16 / 0.78);
+}
+.sortie-lien {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: rgb(13 13 16 / 0.75);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sortie-billet {
+  margin-top: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(13 13 16 / 0.6);
+}
+.sortie-bouton {
+  border: 2px solid var(--color-ink);
+  background: var(--color-ink);
+  box-shadow: 5px 5px 0 rgb(255 90 31 / 0.55);
+  padding: 0.75rem 1.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-paper);
+}
+.sortie-bouton.secondaire {
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-ink);
+}
+.sortie-envoi {
+  margin-top: 2.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  font-style: italic;
+  line-height: 1.3;
+}
+.sortie-propos {
+  margin-top: 2.4rem;
+  border-top: 1px solid rgb(13 13 16 / 0.15);
+  padding-top: 1rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: rgb(13 13 16 / 0.7);
+}
+.sortie-propos summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.sortie-propos p {
+  margin-top: 0.7rem;
+}
+.sortie-propos a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* À l'impression, il ne reste que la feuille de route (section Sortie), noir sur blanc. */
