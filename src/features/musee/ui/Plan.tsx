@@ -4,6 +4,7 @@ import { THEMES, type Theme } from '../data/pieces'
 import { PRESENT, STOPS, typo } from '../data/stops'
 import { allerA } from '../trajet'
 import { useVisit } from '../state'
+import { useDoor } from '../../cgi/entrance'
 
 
 const QUALITE = { low: 'sobre', medium: 'moyenne', high: 'haute' } as const
@@ -152,6 +153,20 @@ export default function Plan() {
           <Reglage nom="Visiter sans chrono (rien ne s'efface)" actif={sansChrono} onChange={toggleSansChrono} />
           <Reglage nom="Mettre en pause les animations et le temps" actif={paused} onChange={togglePaused} />
           <Reglage nom="Son" actif={son} onChange={toggleSon} />
+          <p className="text-sm text-paper/55">
+            {/* Défi CGI : la salle des jeux, où chaque carte gardée adapte tout le musée. */}
+            <a
+              href="?salle"
+              onClick={(event) => {
+                event.preventDefault()
+                setPlan(false)
+                useDoor.getState().enter()
+              }}
+              className="underline underline-offset-4 hover:text-paper"
+            >
+              Salle des jeux : adapter le musée à votre façon de visiter
+            </a>
+          </p>
           <p className="text-sm text-paper/55">
             <a href="?texte" className="underline underline-offset-4 hover:text-paper">
               Version texte du musée (sans 3D, sans chrono)

@@ -22,11 +22,12 @@ html.casse-site-ouvert .aide-conduite {
   color: var(--color-signal, #ff5a1f);
 }
 
-/* L'entrée : un bouton discret, en bas à droite, quand le musée est posé devant une station. */
+/* L'entrée : un bouton discret, en bas à droite, quand le musée est posé devant une station.
+   Il se range au-dessus de la porte de la salle des jeux (défi CGI), qui occupe le coin. */
 .casse-entree {
   position: fixed;
   right: 1.25rem;
-  bottom: 2.6rem;
+  bottom: 5.25rem;
   z-index: 25;
   display: inline-flex;
   align-items: center;
@@ -71,8 +72,12 @@ html.casse-site-ouvert .aide-conduite {
 @media (max-width: 767px) {
   .casse-entree {
     right: 0.75rem;
-    bottom: 0.75rem;
+    bottom: 4.5rem;
   }
+}
+/* Quand Obscura a une carte à offrir, la porte s'allonge d'une ligne : le bouton monte d'autant. */
+html:has(.cgi-porte[data-signe]) .casse-entree {
+  bottom: 7.5rem;
 }
 @media print {
   .casse-entree {

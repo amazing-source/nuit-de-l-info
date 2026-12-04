@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import Musee from './features/musee/Musee'
+// Défi CGI : la porte de la salle des jeux. La salle elle-même est chargée en différé, à la première entrée.
+import Door from './features/cgi/Door'
 
 // Deux pages d'atelier, hors du parcours du visiteur :
 // /?planche  toutes les sculptures côte à côte ; /?demo  la démo technique du starter.
@@ -23,6 +25,7 @@ export default function App() {
   ) : (
     <>
       <Musee />
+      <Door />
       <Suspense fallback={null}>
         <CasseSite />
       </Suspense>

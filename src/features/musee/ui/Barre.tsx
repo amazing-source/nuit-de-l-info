@@ -25,7 +25,8 @@ export default function Barre() {
         }}
         className={`etiquette pointer-events-auto py-2 text-paper/80 hover:text-paper ${futurOuvert ? 'max-[440px]:hidden' : ''}`}
       >
-        Souvenirs <span className="max-[420px]:hidden">du futur</span>
+        {/* Le nom suit le parcours : « Souvenirs » en pixels d'hier, « du futur » dans la police de demain. */}
+        <span className="logo-passe">Souvenirs</span> <span className="logo-futur max-[420px]:hidden">du futur</span>
       </a>
       {/* Sur téléphone, la frise passe sous la barre, sur toute la largeur. */}
       <Frise className="pointer-events-auto order-last basis-full wide:order-none wide:mx-8 wide:basis-0 wide:grow" />

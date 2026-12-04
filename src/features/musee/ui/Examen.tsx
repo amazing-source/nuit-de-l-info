@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { isTouch } from '../../../lib/quality'
 import { STOPS, typo } from '../data/stops'
+import { ereTypo } from '../polices'
 import { sonFait } from '../sfx'
 import { useVisit } from '../state'
 import { viseur } from '../trajet'
@@ -94,12 +95,12 @@ export default function Examen() {
   const delai = (i: number) => ({ '--delai': `${DEPART + i * CADENCE}s` }) as CSSProperties
 
   return (
-    <section className="examen print:hidden" aria-labelledby="titre-examen">
+    <section className="examen print:hidden" aria-labelledby="titre-examen" data-ere={ereTypo(piece.year)}>
       <header className="examen-tete">
         <p className="etiquette text-paper/65">
           {piece.year} <span aria-hidden>·</span> <span className={souvenir ? 'text-signal' : undefined}>{souvenir ? 'Souvenir imaginé' : 'Archive, réel'}</span>
         </p>
-        <h2 id="titre-examen" className="font-display text-[1.35rem] leading-tight wide:text-[1.7rem]">
+        <h2 id="titre-examen" className="police-ere font-display text-[1.35rem] leading-tight wide:text-[1.7rem]">
           {typo(piece.title)}
         </h2>
       </header>
