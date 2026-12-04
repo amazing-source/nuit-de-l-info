@@ -134,3 +134,50 @@ describe('partir vers une station demandée', () => {
     expect(trajet.cible).toBe(4)
   })
 })
+
+describe('le regard pendant le trajet', () => {
+  it('se recentre à chaque départ : la pièce de la station reste à l’écran même si la souris ne bouge plus', async () => {
+    const { regard, allerA, pas } = await charger()
+    // La souris est restée en bas à gauche, là où était le bouton « Partir ».
+    Object.assign(regard, { x: -0.8, y: 0.7 })
+    allerA(1)
+    expect(regard).toEqual({ x: 0, y: 0 })
+    // Aux flèches aussi.
+    Object.assign(regard, { x: 0.9, y: -0.5 })
+    pas(1)
+    expect(regard).toEqual({ x: 0, y: 0 })
+  })
+})
+
+describe('la conduite au clavier', () => {
+  const page = { closest: () => null }
+  const dansUnChamp = { closest: (selecteur: string) => (selecteur.includes('input') ? {} : null) }
+  const rienDOuvert = { querySelector: () => null }
+  const unJeuOuvert = { querySelector: (selecteur: string) => (selecteur === 'dialog[open]' ? {} : null) }
+
+  it('avance ou recule d’une station avec les flèches et les touches page, et examine avec E', async () => {
+    const { conduite } = await charger()
+    for (const key of ['ArrowRight', 'ArrowUp', 'PageDown']) expect(conduite({ key, target: page }, rienDOuvert)).toBe(1)
+    for (const key of ['ArrowLeft', 'ArrowDown', 'PageUp']) expect(conduite({ key, target: page }, rienDOuvert)).toBe(-1)
+    expect(conduite({ key: 'e', target: page }, rienDOuvert)).toBe('examiner')
+    expect(conduite({ key: 'E', target: page }, rienDOuvert)).toBe('examiner')
+    expect(conduite({ key: 'a', target: page }, rienDOuvert)).toBe('rien')
+    expect(conduite({ key: 'Enter' }, rienDOuvert)).toBe('rien')
+  })
+
+  it('ne conduit pas pendant l’intro, avec un raccourci, ni dans un champ', async () => {
+    const { conduite } = await charger()
+    expect(conduite({ key: 'ArrowRight', target: page }, rienDOuvert, true)).toBe('rien')
+    expect(conduite({ key: 'ArrowRight', ctrlKey: true, target: page }, rienDOuvert)).toBe('rien')
+    expect(conduite({ key: 'ArrowLeft', altKey: true, target: page }, rienDOuvert)).toBe('rien')
+    expect(conduite({ key: 'e', metaKey: true, target: page }, rienDOuvert)).toBe('rien')
+    expect(conduite({ key: 'ArrowRight', target: dansUnChamp }, rienDOuvert)).toBe('rien')
+  })
+
+  it('ne fait pas avancer le musée derrière un jeu ouvert, même si le focus est retombé sur la page', async () => {
+    const { conduite } = await charger()
+    expect(conduite({ key: 'ArrowRight', target: page }, unJeuOuvert)).toBe('rien')
+    expect(conduite({ key: 'ArrowLeft', target: page }, unJeuOuvert)).toBe('rien')
+    expect(conduite({ key: 'e', target: page }, unJeuOuvert)).toBe('rien')
+  })
+})
