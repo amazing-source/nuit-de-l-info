@@ -34,11 +34,16 @@ export function fauxDocument() {
 // (ou lève une erreur, comme un fichier absent). Les autres composants de drei ne dessinent rien.
 export function fauxDrei(charger: (fichier: string) => Object3D) {
   const charges: string[] = []
-  vi.doMock('@react-three/drei', () => ({
-    useGLTF: (fichier: string) => {
+  // setDecoderPath et preload : appelés au chargement de certains modules (Maquette.tsx), ils ne font rien ici.
+  const useGLTF = Object.assign(
+    (fichier: string) => {
       charges.push(fichier)
       return { scene: charger(fichier) }
     },
+    { setDecoderPath() {}, preload() {} },
+  )
+  vi.doMock('@react-three/drei', () => ({
+    useGLTF,
     Environment: () => null,
     Lightformer: () => null,
     PerformanceMonitor: ({ children }: { children?: ReactNode }) => children ?? null,
@@ -55,7 +60,11 @@ export function fauxDrei(charger: (fichier: string) => Object3D) {
 
 function fauxRendu() {
   return {
-    render: vi.fn(),
+    // Comme le vrai moteur de rendu : avant de dessiner, il met à jour la place de chaque objet et de la caméra.
+    render: vi.fn((scene: Object3D, camera: Object3D) => {
+      scene.updateMatrixWorld()
+      if (!camera.parent) camera.updateMatrixWorld()
+    }),
     setPixelRatio() {},
     setSize() {},
     setClearColor() {},

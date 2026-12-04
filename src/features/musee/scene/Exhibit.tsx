@@ -20,6 +20,7 @@ import {
   type Mesh,
   type Vector3,
 } from 'three'
+import ErrorBoundary from '../../../components/ErrorBoundary'
 import { useQuality } from '../../../lib/quality'
 import type { Stop } from '../data/stops'
 import { epoqueDe } from '../epoques'
@@ -223,7 +224,10 @@ export default function Exhibit({
       {tier !== 'low' && <mesh geometry={FAISCEAU} material={m.faisceau} position-y={0.95 + 2.2} />}
       <group ref={flotte} position-y={SCULPT_Y} scale={0.62}>
         {/* Le temps qu'une maquette arrive, la sphère reste vide : le reste de la scène ne s'arrête pas. */}
-        <Suspense fallback={<Attente />}>{charge && <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />}</Suspense>
+        {/* Une maquette qui ne se charge pas (fichier absent ou abîmé) laisse sa sphère vide, sans arrêter la scène. */}
+        <ErrorBoundary fallback={<Attente />}>
+          <Suspense fallback={<Attente />}>{charge && <Sculpture body={m.body} accent={m.accent} live={live} fade={fade} />}</Suspense>
+        </ErrorBoundary>
       </group>
       <mesh geometry={VERRE} material={m.verre} position-y={SCULPT_Y} />
       {souvenir && tier !== 'low' && <Poussiere key={tier} count={tier === 'high' ? 520 : 240} anim={anim} />}
