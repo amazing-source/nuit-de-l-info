@@ -120,6 +120,10 @@ describe('le présent et la sortie', () => {
     expect(lu).toContain("Vous n'avez encore ancré aucun souvenir")
     expect(compter(html, /encore fragile/g)).toBe(SOUVENIRS.length)
     expect(compter(html, /Retourner l(&#x27;|')ancrer/g)).toBe(SOUVENIRS.length)
+    // Chaque souvenir y retrouve sa sphère : le rendu de sa maquette, décoratif, et absent de la feuille imprimée.
+    expect(compter(html, /<img [^>]*class="sortie-vignette print:hidden"/g)).toBe(SOUVENIRS.length)
+    for (const piece of SOUVENIRS) expect(html).toContain(`souvenirs/${piece.id}.webp`)
+    expect(html).not.toMatch(/<img [^>]*alt="[^"]+"[^>]*sortie-vignette/)
     expect(lu).toContain('Imprimer ma feuille de route')
     expect(lu).toContain('Recommencer la visite')
     // Ce que le site envoie est dit en toutes lettres.

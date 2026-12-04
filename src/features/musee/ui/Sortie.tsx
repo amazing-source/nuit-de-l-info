@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { lireAncrages } from '../collectif'
 import { SOUVENIRS, stopIndex, typo } from '../data/stops'
 import { useVisit, type Etat } from '../state'
@@ -7,11 +7,17 @@ import { lancerTraversee } from '../traversee'
 
 // La sortie, en deux temps.
 // D'abord la porte du présent : la voie y entre, on voit d'un coup d'œil ce qu'on rapporte, et on la franchit.
-// Puis le présent : on est rentré en 2026, en pleine lumière, avec sa feuille de route. Chaque souvenir ancré repart
-// avec son « premier pas » réel. C'est la seule section qui s'imprime.
+// Puis le présent : on ressort de la lumière dans la nuit de 2026, avec sa feuille de route. Chaque souvenir rapporté
+// y brille dans sa sphère, avec son « premier pas » réel ; un souvenir fragile y est terne, un souvenir effacé presque
+// invisible. C'est la seule section qui s'imprime.
 // `directe` : sans porte à franchir (la version texte du musée), on lit tout de suite la feuille de route.
 
 const NOMS: Record<Etat, string> = { ancre: 'ancré', efface: 'effacé', fragile: 'encore fragile' }
+
+// Le rendu Blender de chaque souvenir, sur fond noir : il devient la sphère du souvenir sur la feuille de route.
+const vignette = (id: string) => `${import.meta.env.BASE_URL}souvenirs/${id}.webp`
+// Les souvenirs arrivent un à un, une fois la lumière de la porte retombée.
+const rang = (i: number) => ({ '--rang': i }) as CSSProperties
 
 function bilanDe(ancres: number, total: number) {
   if (ancres === total) return 'Vous rapportez tous les souvenirs. La mémoire est intacte.'
@@ -69,12 +75,16 @@ function Present({ etat, bilan }: { etat: Record<string, Etat>; bilan: string })
       <p className="sortie-bilan">{bilan} Chacun commence par quelque chose qui existe déjà.</p>
 
       <ol className="sortie-souvenirs">
-        {SOUVENIRS.map((piece) => {
+        {SOUVENIRS.map((piece, i) => {
           const e = etat[piece.id]
           return (
-            <li key={piece.id} data-etat={e}>
+            <li key={piece.id} data-etat={e} style={rang(i)}>
+              <img src={vignette(piece.id)} alt="" width={360} height={360} decoding="async" className="sortie-vignette print:hidden" />
               <p className="sortie-annee">
-                {piece.year} · {NOMS[e]}
+                <span className="police-ere" data-ere="futur">
+                  {piece.year}
+                </span>{' '}
+                · {NOMS[e]}
               </p>
               {e === 'efface' ? (
                 <p className="sortie-efface">Ce souvenir s'est effacé.</p>
@@ -158,10 +168,12 @@ export default function Sortie({ directe = false }: { directe?: boolean }) {
       data-stop
       tabIndex={-1}
       aria-labelledby="titre-sortie"
-      className={`sortie ${present ? 'present' : ''} relative min-h-svh px-5 pt-28 pb-16 outline-none wide:px-14 print:p-0`}
+      className={`sortie ${present ? 'present' : ''} relative min-h-svh px-5 pt-36 pb-16 outline-none wide:px-14 wide:pt-28 print:p-0`}
     >
       {!present && <div aria-hidden className="voile voile-porte print:hidden" />}
-      <div className="relative max-w-2xl">{present ? <Present etat={etat} bilan={bilan} /> : <Porte etat={etat} bilan={bilan} />}</div>
+      <div className={`relative ${present ? 'max-w-6xl' : 'max-w-2xl'}`}>
+        {present ? <Present etat={etat} bilan={bilan} /> : <Porte etat={etat} bilan={bilan} />}
+      </div>
     </section>
   )
 }
