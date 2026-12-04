@@ -6,6 +6,8 @@ import Musee from './features/musee/Musee'
 // /?planche  toutes les sculptures côte à côte ; /?demo  la démo technique du starter.
 const Planche = lazy(() => import('./features/musee/scene/Planche'))
 const DemoPage = lazy(() => import('./scenes/demo/DemoPage'))
+// Le défi « Casse-site » : un casse-briques dont les briques sont la page du musée. Chargé à part, après le musée.
+const CasseSite = lazy(() => import('./features/casse-site/CasseSite'))
 
 const params = new URLSearchParams(window.location.search)
 
@@ -19,7 +21,12 @@ export default function App() {
       <DemoPage />
     </Suspense>
   ) : (
-    <Musee />
+    <>
+      <Musee />
+      <Suspense fallback={null}>
+        <CasseSite />
+      </Suspense>
+    </>
   )
 
   return (

@@ -1,0 +1,346 @@
+/* Le casse-site : ses styles à lui, à part de ceux du musée. Mêmes trois couleurs, mêmes polices. */
+
+/* Pendant le jeu, la page du musée est cachée : la toile la redessine à l'identique, brique par brique. */
+html.casse-site-ouvert header,
+html.casse-site-ouvert main,
+html.casse-site-ouvert .aide-conduite {
+  visibility: hidden;
+}
+
+.casse-etiquette {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.casse-chiffre {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-paper, #f2efe9);
+}
+.casse-signal {
+  color: var(--color-signal, #ff5a1f);
+}
+
+/* L'entrée : un bouton discret, en bas à droite, quand le musée est posé devant une station. */
+.casse-entree {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 2.6rem;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  border: 1px solid rgb(255 90 31 / 0.55);
+  border-radius: 999px;
+  background: rgb(13 13 16 / 0.72);
+  padding: 0.45rem 1rem 0.45rem 0.8rem;
+  color: var(--color-paper, #f2efe9);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: casse-entree 0.5s ease both;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.casse-entree:hover {
+  border-color: var(--color-signal, #ff5a1f);
+  transform: translateY(-2px);
+}
+.casse-entree-balle {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 0.2rem solid var(--color-signal, #ff5a1f);
+  border-radius: 50%;
+  background: var(--color-ink, #0d0d10);
+  animation: casse-rebond 1.1s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate;
+}
+@keyframes casse-entree {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes casse-rebond {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@media (max-width: 767px) {
+  .casse-entree {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+}
+@media print {
+  .casse-entree {
+    display: none;
+  }
+}
+
+/* Le jeu : une boîte de dialogue plein écran. Le musée reste visible derrière, assombri. */
+.casse {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: rgb(13 13 16 / 0.62);
+  color: var(--color-paper, #f2efe9);
+  animation: casse-voile 0.6s ease both;
+  transition: opacity 0.26s ease;
+}
+.casse::backdrop {
+  background: transparent;
+}
+.casse.casse-part {
+  opacity: 0;
+}
+@keyframes casse-voile {
+  from {
+    background: rgb(13 13 16 / 0);
+  }
+}
+.casse-toile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: none;
+  touch-action: none;
+}
+
+.casse-centre {
+  position: absolute;
+  inset: auto 0 9.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  text-align: center;
+  pointer-events: none;
+}
+.casse-titre {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1;
+  animation: casse-titre 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.casse-lancer {
+  color: var(--color-signal, #ff5a1f);
+  animation: casse-battre 1.1s ease-in-out infinite alternate;
+}
+.casse-conseil {
+  max-width: 34rem;
+  color: rgb(242 239 233 / 0.75);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+@keyframes casse-titre {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+@keyframes casse-battre {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Le bandeau du bas : netteté, score, balles, pause, sortie. */
+.casse-bandeau {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: 3rem;
+  border-top: 1px solid rgb(242 239 233 / 0.12);
+  background: rgb(13 13 16 / 0.8);
+  padding: 0 1.25rem;
+  color: rgb(242 239 233 / 0.65);
+}
+.casse-jauge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.casse-jauge-fond {
+  width: 6rem;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(242 239 233 / 0.15);
+}
+.casse-jauge-niveau {
+  height: 100%;
+  background: var(--color-paper, #f2efe9);
+  transition: width 0.2s ease-out;
+}
+.casse-score {
+  white-space: nowrap;
+}
+.casse-serie {
+  color: var(--color-signal, #ff5a1f);
+}
+.casse-etroit {
+  display: none;
+}
+.casse-message {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.casse-vies {
+  display: flex;
+  gap: 0.4rem;
+}
+.casse-vie {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 0.2rem solid var(--color-signal, #ff5a1f);
+  border-radius: 50%;
+}
+.casse-vie-perdue {
+  border-color: rgb(242 239 233 / 0.2);
+}
+.casse-bouton {
+  min-height: 2.1rem;
+  border: 1px solid rgb(242 239 233 / 0.25);
+  border-radius: 999px;
+  background: rgb(13 13 16 / 0.65);
+  padding: 0.3rem 0.9rem;
+  color: var(--color-paper, #f2efe9);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 0.2s ease;
+}
+.casse-bouton:hover,
+.casse-bouton[aria-pressed="true"] {
+  border-color: var(--color-paper, #f2efe9);
+}
+.casse-bouton-plein {
+  border-color: var(--color-signal, #ff5a1f);
+  background: var(--color-signal, #ff5a1f);
+  color: var(--color-ink, #0d0d10);
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .casse-bandeau {
+    gap: 0.7rem;
+    padding: 0 0.75rem;
+  }
+  .casse-message,
+  .casse-jauge-fond,
+  .casse-large {
+    display: none;
+  }
+  .casse-etroit {
+    display: inline;
+  }
+  .casse-score {
+    flex: 1;
+    text-align: right;
+  }
+  .casse-bouton {
+    padding: 0.3rem 0.7rem;
+  }
+  .casse-centre {
+    inset: auto 0 8rem;
+  }
+}
+
+/* L'écran de fin, posé sur la page revenue. */
+.casse-fin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(30rem, calc(100vw - 2rem));
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(242 239 233 / 0.18);
+  border-radius: 1.25rem;
+  background: rgb(13 13 16 / 0.94);
+  padding: 1.75rem;
+  animation: casse-fin 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes casse-fin {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 18px));
+  }
+}
+.casse-mention {
+  margin-top: 0.5rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.05;
+}
+.casse-recit {
+  margin-top: 0.9rem;
+  color: rgb(242 239 233 / 0.8);
+  line-height: 1.6;
+}
+.casse-bilan {
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid rgb(242 239 233 / 0.15);
+  padding-top: 1rem;
+  color: rgb(242 239 233 / 0.6);
+}
+.casse-bilan dd {
+  margin-top: 0.15rem;
+  color: var(--color-paper, #f2efe9);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.casse-choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.casse-choix .casse-bouton {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.2rem;
+}
+.casse-annonce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Moins d'animations demandé : pas de battement, pas d'apparition animée. */
+@media (prefers-reduced-motion: reduce) {
+  .casse,
+  .casse-titre,
+  .casse-fin,
+  .casse-lancer,
+  .casse-entree,
+  .casse-entree-balle {
+    animation: none;
+  }
+}
