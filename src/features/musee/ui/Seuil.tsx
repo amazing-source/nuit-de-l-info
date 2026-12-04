@@ -43,8 +43,8 @@ export default function Seuil() {
           Nuit de l'Info 2026 · 20<sup>e</sup> édition
         </p>
         <SplitTitle className="mt-4 font-display text-[clamp(3.5rem,min(11vw,17svh),9rem)] leading-[0.92] font-light tracking-[-0.025em]">
-          <span className="block">Souvenirs</span>
-          <em className="block italic">du futur</em>
+          <span className="titre-passe block">Souvenirs</span>
+          <em className="titre-futur block not-italic">du futur</em>
         </SplitTitle>
         <p className="mt-5 font-display text-xl text-paper/85 italic wide:text-2xl">
           Le musée des réussites de l'Humanité, 2006 → 2046

@@ -3,6 +3,7 @@ import { MAINTENANT, STOPS, typo, type Stop } from '../data/stops'
 import { epoqueDe } from '../epoques'
 import { useVisit } from '../state'
 import { anneeDuTrajet } from '../porte'
+import { ereTypo } from '../polices'
 import { allerA, gallery, trajet } from '../trajet'
 
 // La frise du temps : toutes les stations sur une ligne, de 2006 à 2046.
@@ -58,6 +59,8 @@ export default function Frise({ className = '' }: { className?: string }) {
         annee = ici
         compteur.current.textContent = String(ici)
         compteur.current.dataset.futur = String(ici > MAINTENANT)
+        // La police du compteur change avec les années : pixels, papier, futur.
+        compteur.current.dataset.ere = ereTypo(ici)
         const traversee = epoqueDe(ici)
         if (epoque.current && epoque.current.textContent !== traversee.nom) {
           epoque.current.textContent = traversee.nom
