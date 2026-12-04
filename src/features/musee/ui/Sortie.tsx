@@ -23,7 +23,8 @@ function bilanDe(ancres: number, total: number) {
 function Porte({ etat, bilan }: { etat: Record<string, Etat>; bilan: string }) {
   const aAncrer = SOUVENIRS.find((piece) => etat[piece.id] === 'fragile')
   return (
-    <div className="sortie-porte">
+    // Devant la porte, on est encore en 2046 : la police du futur.
+    <div className="sortie-porte" data-ere="futur">
       <p className="etiquette text-paper/65">Terminus · la voie entre dans la porte</p>
       <h2 id="titre-sortie" className="sortie-titre">
         La porte du <em>présent</em>
