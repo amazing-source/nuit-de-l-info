@@ -20,7 +20,7 @@ Mesuré sur le build du 3 décembre : page 138 Ko gzip, cœur 3D 338 Ko, physiqu
 |---|---|---|---|
 | 1 | **Cuire l'éclairage** | Cycles calcule lumière et ombres une fois dans des textures, affichées en `MeshBasicMaterial` : les lumières ne coûtent plus rien. `tools/blender/bake.py` le fait (docs/ASSETS-3D.md). Objets mobiles : `MeshMatcapMaterial`. | aucun, c'est ce qui fait le look |
 | 2 | **HTML d'abord, 3D ensuite** | le texte et une affiche AVIF forment le premier affichage ; la scène en `lazy()` ; `useGLTF.preload(url)` ; une seule police `woff2` auto-hébergée avec `font-display: swap` | aucun |
-| 3 | **Compresser les modèles** | `npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 2048 --join-named false` (`--join-named false` si le code cherche des meshes par leur nom) | faible |
+| 3 | **Compresser les modèles** | `npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 2048 --join-named false` (`--join-named false` si le code cherche des meshes par leur nom) | faible |
 | 4 | **Rendre seulement quand il faut** | `frameloop="demand"` + `invalidate()` après chaque changement ; c'est le plus gros gain en éco-conception | aucun |
 | 5 | **Moins d'appels de dessin** | meshes statiques fusionnés sur un atlas, `<Instances>`/`InstancedRigidBodies` pour les objets répétés, `BatchedMesh`, `<Detailed>` pour le LOD | aucun |
 | 6 | **Post-traitement raisonné** | un seul `<EffectComposer multisampling={0}>`. Bon marché : Vignette, Noise, ChromaticAberration, LUT. Moyen : Bloom `mipmapBlur`, SMAA. Cher : SSAO/N8AO, profondeur de champ, SSR (cuire l'occlusion à la place) | faible |

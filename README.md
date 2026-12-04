@@ -37,7 +37,7 @@ Pour le musée : `?sanschrono` (rien ne s'efface, pratique pour une démonstrati
 | `npm run dev` | serveur de dev avec rechargement instantané |
 | `npm run build` | contrôle des types (TypeScript 7) + build de production dans `dist/` |
 | `npm run preview` | sert le build de production en local |
-| `npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp` | compresse un modèle 3D |
+| `npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp` | compresse un modèle 3D (outil téléchargé à la demande ; nos modèles sortent déjà compressés en Draco de Blender) |
 
 ## La stack (versions figées, vérifiées le 3 décembre)
 

@@ -105,7 +105,7 @@ Après avoir appliqué un modifier « geometry nodes », un emplacement de maté
 Chaîne hybride :
 1. Générer le modèle (Meshy ou TRELLIS.2) à partir d'une photo détourée.
 2. `bake.py --in modele.glb --clean --decimate 0.5` (nettoie, réduit, cuit l'éclairage).
-3. Si les textures d'origine doivent être conservées plutôt que recuites : `npx gltf-transform optimize`.
+3. Si les textures d'origine doivent être conservées plutôt que recuites : `npx @gltf-transform/cli optimize`.
 4. Dans React Three Fiber : `const { scene } = useGLTF('/models/modele.glb')`.
 
 Pièces fines et ajourées (rayons, chaîne de vélo) : point faible probable de l'IA. Modèle IA pour le cadre et roues procédurales dans Blender peut donner un meilleur résultat (non testé).
@@ -114,13 +114,13 @@ Pièces fines et ajourées (rayons, chaîne de vélo) : point faible probable de
 
 ```bash
 # Le réglage par défaut recommandé
-npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 2048
+npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 2048
 
 # Le code cherche des meshes par leur nom (clic, animation) ? Empêcher la fusion :
-npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp --join-named false
+npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp --join-named false
 
 # Voir ce que contient un fichier (poids, textures, extensions)
-npx gltf-transform inspect out.glb
+npx @gltf-transform/cli inspect out.glb
 ```
 
 - **Meshopt** se décode bien plus vite que Draco (décodeur de 7,6 Ko contre 75 Ko) ; Draco donne parfois un fichier plus petit.

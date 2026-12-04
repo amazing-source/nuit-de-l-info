@@ -40,12 +40,12 @@ Aucune dépendance actuelle n'a de script `preinstall`/`install`/`postinstall` a
 - `curl ... | sh` copié d'un tutoriel.
 - Commiter un `.env`, une clé d'API ou un jeton : ce dépôt est public.
 
-## Alertes connues et acceptées (3 décembre)
+## Alertes corrigées (4 décembre, pendant la nuit)
 
-`npm audit` signale encore :
+`npm audit` ne signale plus rien. Ce qui a été fait, avec l'accord de Dilan :
 
-- **cross-spawn 7.0.6, critique** : injection de commande sous Windows quand on lance un fichier `.bat`/`.cmd` avec des arguments non fiables ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)). Il arrive via `@react-three/drei` → `cross-env`, un outil en ligne de commande que Drei déclare par erreur et que **rien n'exécute** dans ce projet (ni dans le navigateur, ni dans nos scripts). Le correctif (7.1.0) date du 28 novembre, donc pendant la quarantaine : on ne force pas.
-- **glob / minimatch, modérée** (déni de service) : via l'outil `@gltf-transform/cli`, utilisé seulement en local sur nos propres fichiers.
+- **cross-spawn, critique** : injection de commande sous Windows quand on lance un fichier `.bat`/`.cmd` avec des arguments non fiables ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)). Il arrivait via `@react-three/drei` → `cross-env`, que rien n'exécute ici, mais l'audit du défi Toyota (Trivy) le compte. La version corrigée (7.1.2, du 29 novembre) est forcée par `overrides` dans `package.json`. **C'est la seule exception à la quarantaine** : même mainteneur, mêmes dépendances que 7.0.6, 23 Ko, et les scripts d'installation restent coupés. Le lockfile a été vérifié paquet par paquet : rien d'autre n'a changé.
+- **glob / minimatch, modérée** (déni de service) : arrivait via l'outil `@gltf-transform/cli`, que plus rien n'utilise (tous les modèles du dépôt sortent compressés en Draco de l'exportateur glTF de Blender). Il est retiré des dépendances ; pour s'en servir ponctuellement : `npx @gltf-transform/cli optimize …`, téléchargé à la demande.
 
 ## Si votre npm est en 11.10 ou plus
 

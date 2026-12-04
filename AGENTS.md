@@ -33,7 +33,7 @@ Projet de la Nuit de l'Info 2026 : une équipe de 9 étudiants, une nuit, un sit
 
 - Zéro allocation dans `useFrame` ; jamais de `setState` à chaque image ; muter des refs.
 - Objets répétés : instanciation. Ombres : cuites ou `ContactShadows frames={1}`. Un seul `EffectComposer`.
-- Modèles dans `public/models/`, compressés (`gltf-transform optimize`, Meshopt + WebP).
+- Modèles dans `public/models/`, compressés en Draco dès l'export de Blender (pour un modèle venu d'ailleurs : `npx @gltf-transform/cli optimize`).
 - Éclairage cuit dès que la scène est statique (`tools/blender/bake.py`).
 
 ## Blender
