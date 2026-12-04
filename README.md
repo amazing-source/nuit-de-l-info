@@ -2,7 +2,7 @@
 
 Dépôt de l'équipe (9 personnes) pour la nuit du **jeudi 3 au vendredi 4 décembre 2026**, de 16 h 39 à 8 h 01.
 
-**En ligne : https://nuit-de-l-info-tau.vercel.app** (production = branche `main` ; chaque PR a sa propre preview).
+**En ligne : https://nuit-de-l-info-tau.vercel.app**, aussi à https://souvenirsdufutur.vercel.app (production = branche `main` ; chaque PR a sa propre preview).
 
 Le starter (outillage, qualité adaptative, organisation de l'équipe) a été préparé avant ; tout le musée a été écrit **pendant** la nuit.
 
@@ -17,6 +17,19 @@ Notre réponse au sujet national : **le musée des réussites de l'Humanité, de
 - **Quatre époques, quatre ambiances** : les archives et les laboratoires, les années du ciel, les années où l'on répare, le monde réparé. Chacune a ses couleurs, son décor et ce qui flotte dans son ciel.
 - **Tout est fait maison** : les modèles 3D sont écrits en scripts Blender, les bruitages sont synthétisés dans le navigateur (chaque année a sa note), la musique est dans le domaine public (voir `docs/ASSETS-3D.md`).
 - **Accessible et sobre** : tout le contenu est dans la page (la 3D est décorative), une version texte existe (`?texte`), la pause arrête tout, et un mode sobre s'active seul sur les petites machines (`?tier=low` pour le voir).
+
+## Où trouver chaque défi
+
+Tous les défis sont dans le même site ou dans ce dépôt. Les liens directs passent l'intro (`?sansintro`) : il reste à cliquer « Entrer » sur l'écran de chargement, le clic qui autorise le son.
+
+| Défi | Où le trouver | Lien direct | Code et preuves |
+|---|---|---|---|
+| **Sujet national** : le musée des réussites de l'Humanité | toute la visite, de 2006 à 2046 | [le musée](https://nuit-de-l-info-tau.vercel.app) | `src/features/musee/` |
+| **All in sur l'expérience utilisateur** (CGI) | la porte « Salle des jeux », en bas à droite. Obscura, la croupière, fait signe d'elle-même quand la visite accroche (trois clics à côté, un bouton martelé, un souvenir effacé). Elle distribue dix cartes d'accessibilité (Cartel géant, Contraste royal, Salle calme, Audioguide…) : chaque carte gardée change tout le musée, et un ticket de caisse les rapporte sur un autre appareil | [la salle des jeux](https://nuit-de-l-info-tau.vercel.app/?sansintro&salle) | `src/features/cgi/` |
+| **Casse-site** (Capgemini) | le bouton « Casser cette page », la touche B ou le lien du plan : chaque mot, bouton et point de la frise devient une brique, à sa vraie place. Quand la date du cartel cède, la page s'effondre, puis le musée se reconstruit | [casser la page](https://nuit-de-l-info-tau.vercel.app/?sansintro#casse-site) | `src/features/casse-site/` |
+| **IA qu'à demander** (Cyberg) | un serveur MCP sur le site même : une IA y cherche une pièce, la lit, consulte la mémoire collective et ancre un souvenir (avec confirmation). Chaque lien qu'il renvoie pilote le site | `https://nuit-de-l-info-tau.vercel.app/mcp` | [docs/MCP.md](docs/MCP.md), `src/features/mcp/`, `api/mcp.ts` |
+| **GreenSkill** (Salvia Développement) | un skill Claude Code, appelé en langage naturel (« réduis la consommation de… ») ou par `/greenskill-analyser` | [le dossier du skill](.claude/skills/greenskill-analyser/) | [README du skill](.claude/skills/greenskill-analyser/README.md) : banc d'essai sur 57 dépôts open source, 4 correctifs mesurés ; tests dans `src/features/greenskill/` |
+| **Développez façon TPS** (Toyota) | la chaîne qualité du dépôt : chaque PR doit passer le gate SonarCloud (au moins 80 % de couverture sur le code nouveau), chaque push sur `main` lance l'usine qualité imposée | [SonarCloud](https://sonarcloud.io/project/overview?id=amazing-source_nuit-de-l-info) | [docs/QUALITE.md](docs/QUALITE.md), `.github/workflows/` |
 
 ## Démarrer (5 minutes)
 
