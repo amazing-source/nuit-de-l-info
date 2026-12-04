@@ -134,6 +134,31 @@ describe('la caméra, à bord', () => {
     await demonter()
   })
 
+  it('devant la porte du présent, tourne la tête pour la ranger à droite du texte, et revient dans l’axe pour la franchir', async () => {
+    const { Reserve, trajet, gallery, DISTANCES, STOPS, poseA } = await charger()
+    const derniere = STOPS.length - 1
+    trajet.d = DISTANCES[derniere]
+    trajet.v = 0
+    gallery.focus = derniere
+    const { etat, demonter, images } = await monter(<Reserve />)
+    await images(180)
+    const camera = etat().camera as PerspectiveCamera
+    const voie = new Vector3()
+    poseA(trajet.d, new Vector3(), voie)
+    // De combien la caméra regarde à gauche de la voie (en radians, vu du dessus).
+    const aGauche = () => {
+      const vue = camera.getWorldDirection(new Vector3())
+      return Math.atan2(vue.x * voie.z - vue.z * voie.x, vue.x * voie.x + vue.z * voie.z)
+    }
+    expect(aGauche()).toBeCloseTo(0.3, 1)
+    // La traversée commence : la tête revient vers la porte.
+    trajet.franchit = true
+    await images(180)
+    expect(Math.abs(aGauche())).toBeLessThan(0.05)
+    trajet.franchit = false
+    await demonter()
+  })
+
   it('montre où est la pièce à l’écran quand on est arrêté devant elle', async () => {
     const { Reserve, trajet, gallery, viseur, DISTANCES, STOPS } = await charger()
     const station = STOPS.findIndex((stop) => stop.kind === 'piece')

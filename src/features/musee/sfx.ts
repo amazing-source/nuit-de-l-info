@@ -497,6 +497,20 @@ export function sonPlongee() {
   }
 }
 
+// La porte du présent, à la fin : un souffle qui monte pendant que l'embarcation prend de la vitesse, puis les notes
+// de verre redescendent de 2046 à 2026, de dix ans en dix ans, et celle de 2026 reste. On entend qu'on rentre.
+export function sonRetour() {
+  try {
+    const audio = contexte()
+    const now = audio.currentTime
+    glisse(audio, 180, 4800, now, 1.5, 0.085)
+    ;[2046, 2036, 2026].forEach((annee, i) => verre(audio, noteDe(annee) * 2, now + 1.25 + i * 0.22, annee === 2026 ? 3.2 : 0.9, annee === 2026 ? 0.06 : 0.04))
+    verre(audio, noteDe(2026), now + 1.69, 3.4, 0.035)
+  } catch {
+    // Pas d'audio disponible.
+  }
+}
+
 // L'écran d'Obscura s'allume : un clac, un grave qui monte et se pose, et un sifflement très fin qui s'éteint.
 function sonAllumage(audio: AudioContext, now: number) {
   glisse(audio, 2600, 700, now, 0.06, 0.07)

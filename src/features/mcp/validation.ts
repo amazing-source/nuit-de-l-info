@@ -4,7 +4,7 @@
 
 export type Propriete =
   | { type: 'string'; description: string; enum?: readonly string[]; minLength?: number; maxLength?: number }
-  | { type: 'integer'; description: string; minimum: number; maximum: number }
+  | { type: 'integer'; description: string; minimum: number; maximum: number; default?: number }
 
 export type Schema = {
   type: 'object'

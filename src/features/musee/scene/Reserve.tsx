@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, RoundedBox } from '@react-three/drei'
 import {
-  AdditiveBlending,
   CatmullRomCurve3,
   Color,
   MathUtils,
@@ -23,11 +22,12 @@ import { PRESENT, STOPS } from '../data/stops'
 import { useVisit } from '../state'
 import { gallery, regard, surMouvement, trajet, viseur } from '../trajet'
 import { AVANT, DISTANCES, droiteA, LATERAL, LONGUEUR, placeDe, poseA } from '../voie'
-import { INK, layout, PAPER, prng, SCULPT_Y, SIGNAL, SPHERE, textures } from './commun'
+import { INK, layout, PAPER, prng, SCULPT_Y, SIGNAL, SPHERE } from './commun'
 import { Airs, Etoiles, Teinte } from './Ciel'
 import Decors from './Decor'
 import Exhibit from './Exhibit'
 import { Mobilier, Voie } from './Mobilier'
+import Porte from './Porte'
 import Portiques from './Portiques'
 
 // Bloom et vignette : un chunk à part, chargé seulement en qualité haute.
@@ -197,8 +197,11 @@ function Wagon({ modele }: { modele: Object3D | null }) {
     const arrive = 1 - MathUtils.smoothstep(Math.abs(focus - station), 0, 0.22)
     const devantPiece = STOPS[station].kind === 'piece' ? arrive : 0
     const versPiece = layout.wide ? ANGLE_PIECE - 0.42 : ANGLE_PIECE
-    let yaw = -versPiece * devantPiece
-    let pitch = layout.wide ? -0.03 : -0.24 * devantPiece - 0.04
+    // Devant la porte du présent, elle se tourne un peu : la porte se range à droite du texte (ou sous lui, sur un
+    // écran étroit). Pour la traversée, elle revient dans l'axe.
+    const devantPorte = STOPS[station].kind === 'sortie' && !trajet.franchit ? arrive : 0
+    let yaw = -versPiece * devantPiece + (layout.wide ? 0.3 : 0.09) * devantPorte
+    let pitch = layout.wide ? -0.03 : -0.24 * devantPiece - 0.04 + 0.14 * devantPorte
     // Regard libre : la souris ou le doigt font tourner la tête.
     if (!useQuality.getState().paused) {
       // Sur écran étroit le champ est petit : on tourne moins, pour ne pas perdre la pièce de vue.
@@ -403,48 +406,3 @@ function Plaque() {
   )
 }
 
-// La sortie : une porte de lumière au bout de la voie. Elle ne prend pas le brouillard,
-// on l'aperçoit de loin, et elle s'intensifie quand on approche.
-function Porte() {
-  const { radial, vertical } = textures()
-  const place = useMemo(() => {
-    const position = new Vector3()
-    const direction = new Vector3()
-    poseA(DISTANCES[DISTANCES.length - 1], position, direction)
-    direction.setY(0).normalize()
-    return {
-      position: position.clone().addScaledVector(direction, 7),
-      // La porte fait face à l'embarcation qui arrive.
-      rotationY: Math.atan2(-direction.x, -direction.z),
-    }
-  }, [])
-  const m = useMemo(
-    () => ({
-      porte: new MeshBasicMaterial({ color: PAPER, transparent: true, toneMapped: false, fog: false }),
-      lueur: new MeshBasicMaterial({ map: radial, color: '#ffe9d2', transparent: true, blending: AdditiveBlending, depthWrite: false, fog: false }),
-      sol: new MeshBasicMaterial({ map: vertical, color: PAPER, transparent: true, blending: AdditiveBlending, depthWrite: false }),
-    }),
-    [radial, vertical],
-  )
-  useEffect(() => () => Object.values(m).forEach((material) => material.dispose()), [m])
-  useFrame(() => {
-    // 0 de loin, 1 dans les dernières stations.
-    const force = 1 - MathUtils.smoothstep(LONGUEUR - trajet.d, 25, 80)
-    m.porte.opacity = force * force
-    m.lueur.opacity = 0.05 + 0.23 * force
-    m.sol.opacity = 0.3 * force
-  })
-  return (
-    <group position={[place.position.x, place.position.y - 0.4, place.position.z]} rotation-y={place.rotationY}>
-      <mesh position={[0, 2.05, 0]} material={m.porte}>
-        <planeGeometry args={[2.5, 4.1]} />
-      </mesh>
-      <mesh position={[0, 2.05, -0.05]} material={m.lueur}>
-        <planeGeometry args={[10, 10]} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 3.6]} material={m.sol}>
-        <planeGeometry args={[2.5, 7.2]} />
-      </mesh>
-    </group>
-  )
-}

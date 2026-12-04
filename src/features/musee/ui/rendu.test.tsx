@@ -89,11 +89,33 @@ describe('le présent et la sortie', () => {
     expect(html).toMatch(/aria-pressed="false"[^>]*>\s*Visiter sans chrono/)
   })
 
-  it('liste à la sortie chaque souvenir du futur avec son état', async () => {
+  it('arrête d’abord devant la porte du présent : le bilan, un jeton par souvenir, et le bouton pour la franchir', async () => {
     const { SOUVENIRS } = await charger()
     const { default: Sortie } = await import('./Sortie')
     const html = renderToStaticMarkup(<Sortie />)
     const lu = texte(html)
+    expect(lu).toContain('La porte du présent')
+    expect(lu).toContain("Vous n'avez encore ancré aucun souvenir")
+    expect(lu).toContain('Franchir la porte')
+    expect(lu).toContain("Ancrer d'abord ce qui manque")
+    // Un jeton par souvenir du futur, lisible aussi par un lecteur d'écran.
+    const jetons = html.slice(html.indexOf('class="sortie-jetons"'), html.indexOf('</ul>'))
+    expect(compter(jetons, /<li /g)).toBe(SOUVENIRS.length)
+    expect(compter(jetons, /data-etat="fragile"/g)).toBe(SOUVENIRS.length)
+    expect(compter(jetons, /encore fragile/g)).toBe(SOUVENIRS.length)
+    // La feuille de route n'est pas encore là, et le fond du texte reste léger pour laisser briller la porte.
+    expect(lu).not.toContain('Imprimer ma feuille de route')
+    expect(html).toContain('class="voile voile-porte')
+    expect(html).not.toContain('class="sortie present')
+  })
+
+  it('liste dans le présent chaque souvenir du futur avec son état', async () => {
+    const { SOUVENIRS } = await charger()
+    const { default: Sortie } = await import('./Sortie')
+    const html = renderToStaticMarkup(<Sortie directe />)
+    const lu = texte(html)
+    expect(html).toContain('class="sortie present')
+    expect(lu).toContain('Le présent · 2026')
     expect(lu).toContain('Ce que vous rapportez')
     expect(lu).toContain("Vous n'avez encore ancré aucun souvenir")
     expect(compter(html, /encore fragile/g)).toBe(SOUVENIRS.length)
