@@ -79,6 +79,25 @@ if (!opt.changed || files.length === 0) for (const p of opt.paths) walk(p, files
 // raw : tester la ligne brute (chaînes comprises), sinon la ligne nettoyée (chaînes vidées, commentaires ôtés).
 // ref : fichier de références/ à charger.
 const R = (id, langs, sev, res, ctx, re, msg, ref, extra = {}) => ({ id, langs, sev, res, ctx, re, msg, ref, ...extra });
+
+// Python : faux positifs relevés sur un projet open source (testhunch, section 9 du rapport) et écartés ici, sans IA.
+// - « if x in conteneur » n'est pas une recherche lente quand le conteneur est un dictionnaire ou un ensemble
+//   (table de hachage) : on regarde comment ce nom est défini ou annoté dans le fichier ;
+// - « tampon += b'…' » n'est pas une concaténation coûteuse quand le tampon est un bytearray (il grandit sur place).
+const PY_HASH_VALUE = String.raw`(?:\{|(?:set|dict|frozenset|defaultdict|Counter|OrderedDict)\s*\()`;
+const PY_HASH_TYPE = String.raw`(?:dict|set|frozenset|Dict|Set|FrozenSet|Mapping|MutableMapping|AbstractSet|defaultdict|Counter)\b`;
+function pyConstantLookup(code, i) {
+  const m = /\bin\s+([a-z_]\w*)\s*:/.exec(code[i]);
+  if (!m) return false;
+  const assigned = new RegExp(String.raw`\b${m[1]}\s*(?::[^=]*)?=\s*${PY_HASH_VALUE}`);
+  const annotated = new RegExp(String.raw`\b${m[1]}\s*:\s*${PY_HASH_TYPE}`);
+  return code.some((line) => assigned.test(line) || annotated.test(line));
+}
+function pyBytearrayAppend(code, i) {
+  const m = /\b([a-z_]\w*)\s*\+=/.exec(code[i]);
+  return !!m && code.some((line) => new RegExp(String.raw`\b${m[1]}\s*(?::[^=]*)?=\s*bytearray\s*\(`).test(line));
+}
+
 const RULES = [
   // --- JavaScript / TypeScript ---
   // await de lecture de flux, d'attente ou d'itérateur : séquentiel par nature, pas un N+1.
@@ -110,9 +129,10 @@ const RULES = [
   R('py-open-loop', ['py'], 'medium', 'E-S', 'hot', /\bopen\s*\(/, 'fichier ouvert et fermé à chaque tour', 'python'),
   R('py-pandas-loop', ['py'], 'high', 'CPU/Mémoire', 'hot', /\bpd\.concat\s*\(|\.append\s*\(\s*\{|\bdf\w*\.append\s*\(|\.loc\[[^\]]+\]\s*=/, 'DataFrame agrandi dans une boucle : copie complète à chaque tour', 'python'),
   R('py-iterrows', ['py'], 'medium', 'CPU', 'any', /\.(iterrows|itertuples)\s*\(|\.apply\s*\(\s*lambda/, 'itération ligne à ligne sur un DataFrame : vectoriser', 'python'),
-  R('py-str-concat-loop', ['py'], 'medium', 'CPU/Mémoire', 'loop', /\w\s*\+=\s*[fbrFBR]*['"]|\b(\w+)\s*=\s*\1\s*\+\s*[fbrFBR]*['"]/, 'concaténation de chaînes en boucle : utiliser une liste puis "".join()', 'python'),
-  R('py-lookup-loop', ['py'], 'medium', 'CPU', 'nested', /\bif\b.*\bin\s+[a-z_]\w*\s*:|\.index\s*\(|\.count\s*\(/, 'test d\'appartenance ou recherche dans une boucle : O(n²) si c\'est une liste', 'python'),
-  R('py-regex-loop', ['py'], 'low', 'CPU', 'hot', /\bre\.(compile|match|search|sub|findall|fullmatch|split|finditer)\s*\(/, 'regex dans une boucle : précompiler hors de la boucle', 'python'),
+  R('py-str-concat-loop', ['py'], 'medium', 'CPU/Mémoire', 'loop', /\w\s*\+=\s*[fbrFBR]*['"]|\b(\w+)\s*=\s*\1\s*\+\s*[fbrFBR]*['"]/, 'concaténation de chaînes en boucle : utiliser une liste puis "".join()', 'python', { skipIf: pyBytearrayAppend }),
+  R('py-lookup-loop', ['py'], 'medium', 'CPU', 'nested', /\bif\b.*\bin\s+[a-z_]\w*\s*:|\.index\s*\(|\.count\s*\(/, 'test d\'appartenance ou recherche dans une boucle : O(n²) si c\'est une liste', 'python', { skipIf: pyConstantLookup }),
+  // « for x in re.findall(…) » : l'appel est fait une seule fois, c'est son résultat qu'on parcourt.
+  R('py-regex-loop', ['py'], 'low', 'CPU', 'hot', /\bre\.(compile|match|search|sub|findall|fullmatch|split|finditer)\s*\(/, 'regex dans une boucle : précompiler hors de la boucle', 'python', { unlessCode: /\bin\s+re\.\w+\s*\(/ }),
   R('py-read-all', ['py'], 'low', 'Mémoire', 'any', /\.(readlines|read)\s*\(\s*\)|\.fetchall\s*\(\s*\)/, 'tout charger en mémoire : itérer ou paginer si le volume est grand', 'python'),
   R('py-sleep-poll', ['py'], 'low', 'CPU/Réseau', 'loop', /\btime\.sleep\s*\(|\basyncio\.sleep\s*\(/, 'attente active en boucle (polling)', 'python'),
   R('py-deepcopy-loop', ['py'], 'medium', 'CPU/Mémoire', 'hot', /\bcopy\.deepcopy\s*\(|\bdeepcopy\s*\(/, 'copie profonde dans une boucle', 'python'),
@@ -338,6 +358,7 @@ for (const f of files) {
       if (rule.unless && rule.unless.test(raw[i])) continue;
       if (rule.unlessCode && rule.unlessCode.test(code[i])) continue;
       if (rule.needsIndent && !/^\s+/.test(raw[i])) continue;
+      if (rule.skipIf && rule.skipIf(code, i)) continue;
       if (rule.inComponent && !inComponentBody(code, i)) continue;
       if (!code[i].trim()) continue;
       findings.push({ sev: rule.sev, id: rule.id, res: rule.res, file: rel, line: i + 1, msg: rule.msg, snippet: raw[i].trim().slice(0, 90) });

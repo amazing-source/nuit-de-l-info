@@ -41,3 +41,28 @@ def dedupe(items):
 
 # Faux positif à NE PAS signaler (hors boucle) :
 data = requests.get("https://api.example.test/once")
+
+
+# Faux positifs à NE PAS signaler, relevés sur un projet open source (testhunch) :
+# une recherche dans un ensemble ou un dictionnaire est en temps constant, un bytearray grandit sur place,
+# et « for x in re.findall(…) » n'appelle la regex qu'une fois.
+def migrate(rows, pending, wanted: set[int]):
+    done = {int(row[0]) for row in rows}
+    found: dict[int, str] = {}
+    applied = []
+    for version in pending:
+        if version in done:
+            continue
+        if version in found:
+            continue
+        if version in wanted:
+            applied.append(version)
+    return applied
+
+
+def multipart(reports, marker):
+    body = bytearray()
+    for report in reports:
+        body += b"Content-Type: application/xml" + marker
+    longest = max((len(run) for run in re.findall(r"`+", str(reports))), default=0)
+    return bytes(body), longest

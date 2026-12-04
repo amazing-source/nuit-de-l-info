@@ -134,6 +134,27 @@ Le musée a beaucoup grandi : 42 fichiers, des décors par époque, du mobilier 
 
 C'est le comportement qu'on attend du skill : une règle de bonne pratique n'est pas une preuve, et c'est la mesure qui tranche.
 
+## 9. Un cas témoin : testhunch (Python, `main` du 22 novembre)
+
+[testhunch](https://github.com/amazing-source/testhunch) est un outil open source (Apache-2.0) qui apprend de l'historique d'une CI quels tests lancer en premier. Il est tenu par un membre de l'équipe : on le dit, parce que c'est ce qui nous a permis de lire le code en sachant ce qu'il fait. C'est un projet soigné (typage strict, 129 fichiers de tests) : le bon endroit pour voir si le skill invente du travail.
+
+Le scan de `src/` (18 fichiers, 3 512 lignes) prend 36 ms et relève **11 alertes**. Lecture des fenêtres signalées :
+
+| Alerte | Décision |
+|---|---|
+| `store/base.py:83, 123, 260` test d'appartenance dans une boucle | **faux positifs** : les conteneurs sont un dictionnaire annoté, un ensemble en compréhension et un dictionnaire littéral. Recherche en temps constant |
+| `upload.py:84-85` `body += …` dans une boucle | **faux positif** : `body` est un `bytearray`, qui grandit sur place |
+| `cli.py:690` regex dans une boucle | **faux positif** : `for run in re.findall(…)` n'appelle la regex qu'une fois |
+| `runners.py:80` `in changed_dirs` dans une boucle | vrai motif (`changed_dirs` est une liste), **non corrigé** : la liste contient les dossiers touchés par un seul changement, quelques éléments. Trop petit pour être mesuré |
+| `store/postgres.py:36`, `store/sqlite.py:20` `fetchall()` | non corrigé : c'est l'utilitaire de lecture du stockage ; le volume dépend de chaque appelant, qui borne déjà ses requêtes |
+| `upload.py:168, 173` `read()` | écartées : la réponse d'une API, quelques centaines d'octets |
+
+**Aucun correctif appliqué.** C'est le résultat attendu sur un code déjà sobre, et le skill doit savoir le dire.
+
+**Ce que ce passage a amélioré, c'est le détecteur.** Les cinq faux positifs sont devenus des cas de test (`tests/fixtures/bad.py`), et `scan.mjs` les écarte maintenant sans IA : il regarde comment le conteneur est défini ou annoté dans le fichier, reconnaît un `bytearray`, et ignore un appel de regex placé après `in`. Avec l'ancien détecteur, ces cas de test lèvent 5 alertes en trop ; avec le nouveau, aucune (`node tests/run.mjs` : 29 attendus, 29 trouvés, 0 en trop). Sur testhunch, le scan passe de **11 alertes à 5**, donc deux fois moins de lignes à faire lire au modèle.
+
+Non mesuré : les tokens de cette lecture (elle a été faite dans une longue session, dont le coût ne se sépare pas).
+
 ## Ce que la démo montre, et ce qu'elle ne montre pas
 
 - **Le gain grandit avec les données** : O(n × m) contre O(n + m). Avec 10 fois plus de posts et de commentaires, l'ancien code fait 100 fois plus de travail, le nouveau 10 fois plus. Le point d'équilibre arrive alors beaucoup plus tôt.

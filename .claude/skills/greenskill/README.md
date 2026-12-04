@@ -2,7 +2,9 @@
 
 Un skill Claude qui **repère et corrige le code qui gaspille des ressources**, puis prouve, chiffres à l'appui, que le jeu en vaut la chandelle : tokens dépensés contre énergie économisée.
 
-**Démonstration chiffrée sur 8 projets open source : [demo/RAPPORT-DEMO.md](demo/RAPPORT-DEMO.md).** Sur json-server, −98 % de CPU par requête `?_embed=`, résultat identique, remboursé après environ 23 000 requêtes (scénario médian).
+**Démonstration chiffrée sur 8 projets open source : [demo/RAPPORT-DEMO.md](demo/RAPPORT-DEMO.md).** Sur json-server, −98 % de CPU par requête `?_embed=`, résultat identique, remboursé après environ 23 000 requêtes (scénario médian). Un neuvième projet, testhunch, sert de cas témoin : rien à corriger, et cinq faux positifs du détecteur éliminés.
+
+Les deux exemples du défi (concaténation de chaînes en boucle en C#, appel de service en boucle) sont couverts ; la référence C# cite les règles Creedengo correspondantes (GCI75, GCI72), sources : [creedengo-rules-specifications](https://github.com/green-code-initiative/creedengo-rules-specifications).
 
 ## L'utiliser
 

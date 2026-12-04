@@ -4,6 +4,8 @@
 
 `string` est immuable : `s += x` dans une boucle recopie toute la chaîne à chaque tour, O(n²) en temps et en mémoire. C'est l'exemple cité par le défi.
 
+Règle équivalente chez Creedengo (ex-ecoCode, Green Code Initiative) pour C# : **GCI75**, « Don't concatenate strings in loops ». Elle précise quand l'ignorer : cinq concaténations ou moins, le surcoût est nul ou marginal. Même seuil ici : ne pas corriger une boucle dont on sait qu'elle fait quelques tours.
+
 ```csharp
 // avant
 string result = "";
@@ -23,6 +25,8 @@ Java : `StringBuilder` de la même façon, ou `String.join` / `Collectors.joinin
 `new HttpClient()` à chaque appel : chaque instance ouvre ses sockets, qui restent en TIME_WAIT après `Dispose` (épuisement des ports sous charge). Correctif : une instance `static readonly` partagée (avec `SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(2) }` pour suivre les changements DNS), ou `IHttpClientFactory` en ASP.NET Core. Piège : les en-têtes par défaut (`DefaultRequestHeaders`) deviennent partagés ; passer les en-têtes par requête (`HttpRequestMessage`).
 
 ## cs-net-db-loop / java-net-db-loop
+
+Règle équivalente chez Creedengo pour C# : **GCI72**, « Don't execute SQL queries in loops » (une seule requête groupée à la place). Creedengo n'a pas de règle C# pour l'appel d'un service web dans une boucle, l'autre exemple du défi : ce skill le couvre avec la même règle.
 
 N+1 : une requête par élément. Correctifs : EF Core `Include` / `Where(x => ids.Contains(x.Id))` en une requête, `SaveChanges` **une fois** après la boucle ; JDBC `addBatch()`/`executeBatch()` ; JPA `JOIN FETCH` ou `@EntityGraph`, `findAllById(ids)`. Appels HTTP : endpoint groupé, sinon `Task.WhenAll` / `CompletableFuture.allOf` borné. Pièges : `SaveChanges` unique = une seule transaction (une erreur annule tout) ; ordre des résultats.
 

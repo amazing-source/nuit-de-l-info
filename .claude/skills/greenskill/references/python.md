@@ -28,6 +28,8 @@ Fichier ouvert et fermé à chaque tour. Ouvrir une fois autour de la boucle. Pi
 
 `if x in liste` ou `liste.index(x)` dans une boucle : O(n²). Correctif : un `set` (ou `dict`) construit une fois. Pour dédoublonner en gardant l'ordre : `list(dict.fromkeys(items))`. Pièges : les éléments doivent être hashables (pas de listes ni de dicts) ; `1 == 1.0 == True` dans un set.
 
+Avant de corriger, vérifier le type du conteneur : dans un `dict`, un `set` ou un `frozenset`, `in` est déjà en temps constant, il n'y a rien à faire. Le script écarte ce cas quand le nom est défini ou annoté ainsi dans le fichier ; s'il vient d'ailleurs (un argument, un import), c'est à vérifier à la lecture. De même, `tampon += b"…"` sur un `bytearray` grandit sur place : ce n'est pas la concaténation coûteuse des `str` et des `bytes`.
+
 ## py-regex-loop
 
 `re.match(motif, …)` dans une boucle : Python met en cache les motifs récents, le gain de `re.compile` est faible mais réel sur des boucles chaudes (recherche dans le cache à chaque appel). Précompiler au niveau du module.
