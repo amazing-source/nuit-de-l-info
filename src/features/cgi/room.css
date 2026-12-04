@@ -1,0 +1,1070 @@
+/* La salle des jeux : la seule salle éclairée du musée. Chargée à la première entrée.
+   Direction artistique de CGI : violet, rouge, lavande, beaucoup de blanc ; des coins à 4 px ou des pilules. */
+
+.cgi-salle {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--cgi-brume);
+  color: var(--cgi-noir);
+  color-scheme: light;
+  font-family: var(--cgi-police);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  scrollbar-color: var(--cgi-violet) var(--cgi-lavande);
+}
+.cgi-salle::backdrop {
+  background: var(--cgi-nuit);
+}
+/* On entre : la porte s'ouvre par le milieu, la lumière gagne l'écran. */
+.cgi-salle[open] {
+  animation: cgi-ouverture 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes cgi-ouverture {
+  from {
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Le focus du clavier : deux anneaux, un clair et un sombre. L'un des deux se voit toujours,
+   sur le blanc, sur la lavande comme sur le violet nuit. */
+.cgi-salle :focus-visible,
+.cgi-bandeau :focus-visible {
+  outline: 3px solid var(--cgi-nuit);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* La salle prend le focus à l'ouverture : elle occupe tout l'écran, un anneau n'y montrerait rien. */
+.cgi-salle:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.cgi-colonne {
+  width: min(100% - 3rem, 76rem);
+  margin-inline: auto;
+}
+
+.cgi-evitement {
+  position: absolute;
+  top: -5rem;
+  left: 1rem;
+  z-index: 5;
+  padding: 0.7rem 1.2rem;
+  border-radius: 30px;
+  background: var(--cgi-nuit);
+  color: #fff;
+  font-weight: 600;
+}
+.cgi-evitement:focus {
+  top: 1rem;
+}
+
+/* ---------- L'en-tête ---------- */
+
+.cgi-tete {
+  padding-top: 1.5rem;
+  background: #fff;
+}
+.cgi-tete-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+/* L'enseigne reprend l'étiquette du musée : même bâtiment, autre salle. */
+.cgi-enseigne,
+.cgi-ticket-tete {
+  font-family: var(--cgi-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cgi-violet);
+}
+.cgi-pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cgi-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 30px;
+  background: var(--cgi-lavande);
+  color: var(--cgi-nuit);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+.cgi-pastille .cgi-jeton {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.cgi-salle[data-jackpot]:not([data-calme]) .cgi-pastille:first-child {
+  animation: cgi-jackpot 0.9s ease-in-out 3;
+}
+@keyframes cgi-jackpot {
+  50% {
+    background: var(--cgi-violet);
+    color: #fff;
+    transform: scale(1.08);
+  }
+}
+
+.cgi-salle h1 {
+  margin-top: clamp(1.75rem, 5vw, 3.5rem);
+  color: var(--cgi-nuit);
+  font-size: clamp(2.4rem, 1.3rem + 4.2vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+/* Le trait rouge : la seule touche de rouge d'un titre. */
+.cgi-salle h1::before,
+.cgi-bande h2::before {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 5px;
+  margin-bottom: 1.25rem;
+  background: var(--cgi-rouge);
+}
+.cgi-chapeau {
+  max-width: 46rem;
+  margin-top: 1.1rem;
+  color: #333;
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.cgi-requete {
+  margin-top: 1.1rem;
+  color: var(--cgi-prune);
+  font-family: var(--cgi-mono);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.cgi-invite {
+  color: var(--cgi-magenta);
+  font-family: var(--cgi-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.cgi-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  padding-bottom: 1.5rem;
+}
+.cgi-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  border: 2px solid var(--cgi-violet);
+  border-radius: 30px;
+  background: #fff;
+  color: var(--cgi-violet);
+  font-weight: 600;
+}
+.cgi-nav a:hover {
+  background: var(--cgi-violet);
+  color: #fff;
+}
+
+/* ---------- Les bandes : une par partie de la salle ---------- */
+
+.cgi-bande {
+  padding: clamp(2.5rem, 6vw, 4.75rem) 0;
+  background: #fff;
+}
+.cgi-bande-lavande {
+  background: var(--cgi-lavande);
+}
+.cgi-bande-nuit {
+  overflow: clip;
+  background: var(--cgi-nuit);
+  color: #fff;
+}
+.cgi-bande h2 {
+  color: var(--cgi-nuit);
+  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.cgi-bande h2::before {
+  width: 2.5rem;
+  height: 4px;
+  margin-bottom: 1rem;
+}
+.cgi-bande-nuit h2 {
+  color: #fff;
+}
+.cgi-bande h3 {
+  margin-top: 1.75rem;
+  color: var(--cgi-nuit);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.cgi-deux > div > h3:first-child {
+  margin-top: 0;
+}
+.cgi-texte {
+  max-width: 46rem;
+  margin-top: 0.9rem;
+}
+.cgi-note {
+  margin-top: 0.5rem;
+  color: #4a4a4a;
+  font-size: 0.95rem;
+}
+.cgi-deux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(1.75rem, 4vw, 4.5rem);
+  margin-top: 2rem;
+}
+
+/* ---------- Les boutons : des pilules, 44 px au moins ---------- */
+
+.cgi-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.4rem;
+  border: 2px solid var(--cgi-violet);
+  border-radius: 30px;
+  background: var(--cgi-violet);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.cgi-bouton:hover {
+  border-color: var(--cgi-nuit);
+  background: var(--cgi-nuit);
+}
+.cgi-bouton-clair {
+  background: #fff;
+  color: var(--cgi-violet);
+}
+.cgi-bouton-clair:hover {
+  border-color: var(--cgi-violet);
+  background: var(--cgi-lavande);
+  color: var(--cgi-nuit);
+}
+.cgi-bouton-bluff {
+  border-color: var(--cgi-rouge);
+  background: #fff;
+  color: var(--cgi-rouge-texte);
+}
+.cgi-bouton-bluff:hover {
+  border-color: var(--cgi-rouge-texte);
+  background: var(--cgi-rouge-texte);
+  color: #fff;
+}
+/* Sur la bande violet nuit. */
+.cgi-bouton-blanc {
+  border-color: #fff;
+  background: #fff;
+  color: var(--cgi-nuit);
+}
+.cgi-bouton-blanc:hover {
+  border-color: var(--cgi-lavande);
+  background: var(--cgi-lavande);
+}
+.cgi-bouton-contour {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+.cgi-bouton-contour:hover {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.14);
+}
+.cgi-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* ---------- Obscura ---------- */
+
+.cgi-obscura {
+  max-width: 54rem;
+  margin-top: 1.75rem;
+  padding: 1.1rem 1.5rem 1.25rem;
+  border-left: 5px solid var(--cgi-violet);
+  border-radius: 0 4px 4px 0;
+  background: var(--cgi-brume);
+}
+.cgi-obscura-nom {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--cgi-violet);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* Le sténopé : le logo d'Obscura dans l'intro du musée, un petit trou dans une chambre noire. */
+.cgi-stenope {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--cgi-violet);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cgi-noir) 0 30%, transparent 34%);
+}
+.cgi-obscura-ligne {
+  margin-top: 0.45rem;
+  color: var(--cgi-nuit);
+  font-size: 1.3rem;
+  line-height: 1.45;
+}
+
+/* ---------- La main : de vraies cartes ---------- */
+
+/* Le tapis : lavande au lieu de vert, sa devise imprimée en haut. */
+.cgi-tapis {
+  margin-top: 2rem;
+  padding: 1.1rem 1.5rem 1.6rem;
+  border-radius: 4px;
+  background: var(--cgi-lavande);
+}
+.cgi-tapis-devise {
+  color: var(--cgi-violet);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.cgi-main {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.1rem;
+}
+.cgi-main > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  animation: cgi-donne 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 110ms);
+}
+@keyframes cgi-donne {
+  from {
+    opacity: 0;
+    transform: translateY(1.75rem) rotate(-2.5deg);
+  }
+}
+.cgi-carte {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 3.4rem 1.6rem 4rem;
+  border: 1px solid var(--cgi-gris);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(32 10 88 / 0.08),
+    0 16px 36px -16px rgb(32 10 88 / 0.3);
+  text-align: center;
+}
+/* Le filet intérieur d'une carte à jouer. */
+.cgi-carte::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid var(--cgi-lavande);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.cgi-carte-coin {
+  position: absolute;
+  top: 0.95rem;
+  left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--cgi-nuit);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.cgi-carte-coin span {
+  margin-top: 0.15rem;
+  font-size: 1.15rem;
+}
+.cgi-carte-coin-bas {
+  top: auto;
+  right: 1.1rem;
+  bottom: 0.95rem;
+  left: auto;
+  transform: rotate(180deg);
+}
+/* Carreau et cœur en rouge, comme dans un vrai jeu. La famille est aussi écrite en toutes lettres. */
+.cgi-carte:is([data-famille="vue"], [data-famille="navigation"]) .cgi-carte-coin,
+.cgi-cotes-couleur:is([data-famille="vue"], [data-famille="navigation"]) {
+  color: var(--cgi-rouge);
+}
+.cgi-picto {
+  width: 5.25rem;
+  height: 5.25rem;
+  padding: 1.15rem;
+  border-radius: 50%;
+  background: var(--cgi-lavande);
+  fill: none;
+  stroke: var(--cgi-violet);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cgi-picto-plein {
+  fill: var(--cgi-violet);
+  stroke: none;
+}
+.cgi-carte-famille {
+  margin-top: 1rem;
+  color: var(--cgi-prune);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cgi-carte-nom {
+  margin-top: 0.25rem !important;
+  color: var(--cgi-nuit);
+  font-size: 1.55rem !important;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cgi-carte-effet {
+  margin-top: 0.5rem;
+  color: #333;
+}
+.cgi-cote {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 1.1rem;
+  font-size: 0.92rem;
+  text-align: left;
+}
+.cgi-cote b {
+  color: var(--cgi-violet);
+  font-size: 1.15rem;
+}
+.cgi-jauge {
+  display: block;
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--cgi-lavande);
+}
+.cgi-jauge span {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 30px;
+  background: var(--cgi-violet);
+}
+.cgi-raison {
+  width: 100%;
+  margin-top: 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--cgi-violet);
+  border-radius: 4px;
+  background: var(--cgi-brume);
+  font-size: 0.95rem;
+  text-align: left;
+}
+/* Face cachée : le dos d'une carte. */
+.cgi-raison-cachee {
+  border: 1px dashed var(--cgi-violet);
+  background: repeating-linear-gradient(135deg, var(--cgi-lavande) 0 6px, #fff 6px 12px);
+  color: var(--cgi-nuit);
+  font-style: italic;
+}
+.cgi-raison[data-bluff] {
+  border: 2px solid var(--cgi-rouge);
+  background: #fff;
+}
+.cgi-tampon {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0 0.45rem;
+  border: 2px solid var(--cgi-rouge);
+  border-radius: 4px;
+  color: var(--cgi-rouge-texte);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+.cgi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.cgi-actions .cgi-bouton {
+  flex: 1 1 auto;
+  padding-inline: 1rem;
+}
+.cgi-vide {
+  max-width: 40rem;
+  margin: 1.1rem auto 0;
+  background: #fff;
+  padding: 1.5rem;
+  border: 2px dashed var(--cgi-violet);
+  border-radius: 4px;
+  color: var(--cgi-nuit);
+}
+
+/* ---------- Votre jeu : les cartes gardées, en petit ---------- */
+
+.cgi-combo {
+  display: inline-block;
+  margin-top: 1.1rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--cgi-violet);
+  border-radius: 30px;
+  background: #fff;
+  color: var(--cgi-nuit);
+}
+.cgi-jeu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.cgi-jeu > li {
+  display: flex;
+}
+.cgi-carte[data-petite] {
+  align-items: flex-start;
+  padding: 1rem 1.1rem 1.1rem 3.6rem;
+  text-align: left;
+}
+.cgi-carte[data-petite]::before,
+.cgi-carte[data-petite] .cgi-picto,
+.cgi-carte[data-petite] .cgi-carte-coin-bas {
+  display: none;
+}
+.cgi-carte[data-petite] .cgi-carte-famille {
+  margin-top: 0;
+}
+.cgi-carte[data-petite] .cgi-carte-nom {
+  font-size: 1.2rem !important;
+}
+.cgi-carte[data-petite] .cgi-carte-effet {
+  font-size: 0.95rem;
+}
+.cgi-carte[data-petite] .cgi-bouton {
+  margin-top: auto;
+  transform: translateY(0.2rem);
+}
+.cgi-carte[data-petite] .cgi-carte-effet {
+  margin-bottom: 0.8rem;
+}
+
+/* ---------- La roulette de l'empathie ---------- */
+
+.cgi-roulette {
+  display: grid;
+  grid-template-columns: minmax(15rem, 26rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 5rem);
+}
+.cgi-roue {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.4));
+}
+.cgi-roue-bord {
+  fill: #fff;
+}
+.cgi-roue-disque {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 2.6s cubic-bezier(0.12, 0.62, 0.16, 1);
+}
+.cgi-roue-disque[data-calme] {
+  transition: none;
+}
+.cgi-case {
+  stroke: var(--cgi-nuit);
+  stroke-width: 0.6;
+}
+.cgi-case[data-case="violet"] {
+  fill: var(--cgi-violet);
+}
+.cgi-case[data-case="rouge"] {
+  fill: var(--cgi-rouge);
+}
+.cgi-case[data-case="zero"] {
+  fill: #fff;
+}
+.cgi-case-annee {
+  fill: #fff;
+  font-family: var(--cgi-police);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.cgi-case[data-case="zero"] + .cgi-case-annee {
+  fill: var(--cgi-nuit);
+}
+.cgi-roue-coeur {
+  fill: #fff;
+  stroke: var(--cgi-nuit);
+  stroke-width: 0.6;
+}
+.cgi-roue-iris {
+  fill: none;
+  stroke: var(--cgi-violet);
+  stroke-width: 3;
+}
+.cgi-roue-pupille {
+  fill: var(--cgi-noir);
+}
+.cgi-repere {
+  fill: var(--cgi-rouge);
+}
+.cgi-bille {
+  fill: #fff;
+  stroke: var(--cgi-noir);
+  stroke-width: 1;
+}
+.cgi-tirage-attente {
+  margin-top: 1.5rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+.cgi-tirage {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.cgi-tirage > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.08);
+}
+.cgi-tirage dt {
+  padding-top: 0.3rem;
+  color: #d9d2f5;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cgi-tirage-annee {
+  margin-right: 0.35rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.cgi-tirage-vecu {
+  display: block;
+  margin-top: 0.3rem;
+  color: #ece9f6;
+}
+.cgi-de {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: 0.3rem;
+  vertical-align: -0.4rem;
+}
+.cgi-de rect {
+  fill: #fff;
+}
+.cgi-de circle {
+  fill: var(--cgi-nuit);
+}
+.cgi-question {
+  margin-top: 1.5rem;
+}
+.cgi-question legend {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.cgi-question ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+.cgi-question .cgi-bouton {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+.cgi-reponse {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 5px solid #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+.cgi-reponse-verdict {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.cgi-reponse .cgi-rail {
+  margin-top: 1rem;
+}
+.cgi-source {
+  margin-top: 2rem;
+  color: #ece9f6;
+  font-size: 0.95rem;
+}
+.cgi-source a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Cartes sur table ---------- */
+
+.cgi-tableau {
+  width: 100%;
+  margin-top: 0.8rem;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+}
+.cgi-tableau caption {
+  padding-bottom: 0.5rem;
+  color: #4a4a4a;
+  font-size: 0.95rem;
+  text-align: left;
+}
+.cgi-tableau :is(th, td) {
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--cgi-gris);
+  text-align: left;
+  vertical-align: top;
+}
+.cgi-tableau thead th {
+  border-bottom: 2px solid var(--cgi-violet);
+  color: var(--cgi-prune);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cgi-tableau tbody th {
+  font-weight: 600;
+}
+.cgi-cotes td:last-child {
+  width: 6rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cgi-cotes .cgi-jauge {
+  margin-top: 0.3rem;
+}
+.cgi-etapes {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.8rem 0 1.25rem;
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+.cgi-etapes li::marker {
+  color: var(--cgi-violet);
+  font-weight: 700;
+}
+
+/* ---------- La caisse ---------- */
+
+.cgi-ticket {
+  position: relative;
+  max-width: 25rem;
+  padding: 1.5rem 1.6rem 1.75rem;
+  border-top: 6px solid var(--cgi-violet);
+  border-radius: 4px 4px 0 0;
+  background: #fff;
+  box-shadow: 0 16px 36px -16px rgb(32 10 88 / 0.4);
+}
+/* Le bas du ticket, dentelé comme un papier qu'on vient de déchirer. */
+.cgi-ticket::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -7px;
+  left: 0;
+  height: 8px;
+  background: radial-gradient(circle at 6px 0, #fff 5.5px, transparent 6px) 0 0 / 12px 8px repeat-x;
+}
+.cgi-ticket h3 {
+  margin-top: 0.25rem;
+}
+.cgi-ticket dl {
+  margin-top: 1rem;
+  border-top: 1px dashed #8a8a8a;
+}
+.cgi-ticket dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed #8a8a8a;
+}
+.cgi-ticket dt {
+  flex: none;
+  color: #4a4a4a;
+}
+.cgi-ticket dd {
+  font-weight: 600;
+  text-align: right;
+}
+.cgi-ticket-code {
+  margin-top: 1.1rem;
+  color: var(--cgi-nuit);
+  font-family: var(--cgi-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.cgi-barres {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  height: 2.6rem;
+  margin: 0.4rem 0 1.25rem;
+}
+.cgi-barres span {
+  background: var(--cgi-noir);
+}
+.cgi-guichet label {
+  display: block;
+  margin-top: 0.9rem;
+  font-weight: 700;
+}
+.cgi-guichet input {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  min-height: 3rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid #6b6b6b;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--cgi-noir);
+  font-family: var(--cgi-mono);
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* Un champ en erreur : un cadre plus épais, et surtout un message écrit, relié au champ. */
+.cgi-guichet input[aria-invalid="true"] {
+  border: 3px solid var(--cgi-rouge-texte);
+}
+.cgi-avis {
+  min-height: 1.6rem;
+  margin: 0.5rem 0 0.6rem;
+  color: var(--cgi-nuit);
+  font-weight: 600;
+}
+.cgi-avis[data-erreur] {
+  color: var(--cgi-rouge-texte);
+}
+.cgi-releve {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.7rem;
+}
+.cgi-releve b {
+  display: inline-block;
+  min-width: 3rem;
+  color: var(--cgi-violet);
+}
+
+/* ---------- Le pied ---------- */
+
+.cgi-pied {
+  padding: 2.5rem 0 3rem;
+  background: var(--cgi-noir);
+  color: #fff;
+  font-size: 0.95rem;
+}
+.cgi-pied p {
+  max-width: 52rem;
+}
+.cgi-pied p + p {
+  margin-top: 0.5rem;
+}
+.cgi-pied .cgi-bouton {
+  margin-top: 1.5rem;
+  border-color: #fff;
+}
+
+/* ---------- Pendant les vingt secondes de la roulette ---------- */
+
+/* Le voile agit sur ce qu'il y a derrière lui, sans toucher à la page du musée. Le bandeau, devant, reste net. */
+.cgi-voile {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+}
+.cgi-voile[data-regard="flou"] {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.cgi-voile[data-regard="gris"] {
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+}
+.cgi-voile[data-regard="tunnel"] {
+  background: radial-gradient(circle at 50% 50%, transparent 11vmin, rgb(0 0 0 / 0.97) 27vmin);
+}
+.cgi-voile[data-regard="cataracte"] {
+  background: rgb(255 246 222 / 0.14);
+  -webkit-backdrop-filter: blur(1.6px) contrast(0.5) brightness(1.25) sepia(0.35);
+  backdrop-filter: blur(1.6px) contrast(0.5) brightness(1.25) sepia(0.35);
+}
+.cgi-bandeau {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 46;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.7rem 0.8rem 0.7rem 1.3rem;
+  border-radius: 30px;
+  background: #fff;
+  color: var(--cgi-noir);
+  font-family: var(--cgi-police);
+  font-size: 1.05rem;
+  line-height: 1.35;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.5);
+  translate: -50% 0;
+}
+.cgi-bandeau-temps {
+  min-width: 2.8rem;
+  color: var(--cgi-violet);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* ---------- Les cartes gardées s'appliquent aussi à la salle ---------- */
+
+html[data-cgi-contraste] .cgi-salle {
+  --cgi-violet: #3a2291;
+  --cgi-prune: #4d1a61;
+  --cgi-gris: #5c5c5c;
+  --cgi-lavande: #e0d9f7;
+  color: #000;
+}
+html[data-cgi-contraste] .cgi-salle :is(.cgi-note, .cgi-chapeau, .cgi-carte-effet, caption, .cgi-ticket dt) {
+  color: #000;
+}
+
+/* ---------- Écrans étroits ---------- */
+
+@media (max-width: 860px) {
+  .cgi-colonne {
+    width: min(100% - 2rem, 76rem);
+  }
+  .cgi-main,
+  .cgi-deux,
+  .cgi-roulette {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cgi-roue {
+    max-width: 19rem;
+    margin-inline: auto;
+  }
+  .cgi-carte {
+    padding: 2.6rem 1.25rem 3.6rem;
+  }
+  .cgi-tapis {
+    padding: 1rem 0.75rem 1.1rem;
+  }
+  .cgi-picto {
+    width: 4.25rem;
+    height: 4.25rem;
+    padding: 0.9rem;
+  }
+  .cgi-question ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cgi-tirage > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+  .cgi-bandeau {
+    border-radius: 16px;
+  }
+  .cgi-chapeau {
+    font-size: 1.15rem;
+  }
+  .cgi-obscura-ligne {
+    font-size: 1.15rem;
+  }
+}
+
+/* ---------- Moins d'animations : la pause du musée, ou le réglage de l'appareil ---------- */
+
+.cgi-salle[data-calme][open],
+.cgi-salle[data-calme] .cgi-main > li {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cgi-salle[open],
+  .cgi-main > li,
+  .cgi-salle[data-jackpot] .cgi-pastille:first-child {
+    animation: none !important;
+  }
+  .cgi-roue-disque,
+  .cgi-bouton {
+    transition: none;
+  }
+}
