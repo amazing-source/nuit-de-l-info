@@ -2,7 +2,9 @@
 
 Défi Capgemini « Casse-site ». Équipe « 1 of 1's » (MIAGE de Nanterre), Nuit de l'Info 2026.
 
-Deux expériences, deux façons de casser : **« Casser cette page »**, où la page du musée devient les briques, et **ANOMALIE 2046**, le jeu de Marie repris aux couleurs de Capgemini, où l'on casse la corruption pour rendre leurs mots aux cartels.
+Notre réponse au défi est **« Casser cette page »** : un casse-briques immersif, qui se joue pendant la visite, à n'importe quelle station. La page que l'on regarde devient les briques, avec le musée en 3D derrière ; quand elle s'effondre, le musée se reconstruit et la visite reprend là où on l'avait laissée.
+
+En bonus, **ANOMALIE 2046** : le jeu de Marie, de notre équipe, repris aux couleurs de Capgemini, où l'on casse la corruption pour rendre leurs mots aux cartels.
 
 - **Casser cette page, en lien direct** : https://nuit-de-l-info-tau.vercel.app/?sansintro#casse-site
 - **ANOMALIE 2046, en lien direct** : https://nuit-de-l-info-tau.vercel.app/?sansintro#anomalie-2046
@@ -10,7 +12,7 @@ Deux expériences, deux façons de casser : **« Casser cette page »**, où la 
 - **Le site** : https://nuit-de-l-info-tau.vercel.app (aussi https://souvenirsdufutur.vercel.app)
 - **Le code** : https://github.com/amazing-source/nuit-de-l-info, dossiers `src/features/casse-site/` et `src/features/anomalie/`
 
-## Première expérience : Casser cette page
+## Casser cette page : notre casse-briques immersif
 
 ### L'idée
 
@@ -59,7 +61,7 @@ On peut jouer devant n'importe quelle station du musée : les briques sont toujo
 
 Le record reste dans le navigateur. Les sons sont synthétisés dans le navigateur et suivent le réglage « Son » du musée.
 
-## Seconde expérience : ANOMALIE 2046
+## En bonus : ANOMALIE 2046
 
 ### L'idée
 
