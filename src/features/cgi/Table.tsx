@@ -73,8 +73,9 @@ export function Table() {
                       Se coucher
                     </button>
                     {canCall && (
-                      <button type="button" className="cgi-bouton cgi-bouton-bluff" onClick={() => call(dealt.id)} aria-label={typo(`Bluff ! Obscura n’a aucun indice pour ${card.name}`)}>
-                        {typo('Bluff !')}
+                      // Une accusation, pas un constat : seule l'une des cartes est un bluff, à deviner.
+                      <button type="button" className="cgi-bouton cgi-bouton-bluff" onClick={() => call(dealt.id)} aria-label={`Accuser Obscura de bluffer sur ${card.name}`}>
+                        {typo('Bluff ?')}
                       </button>
                     )}
                   </div>
