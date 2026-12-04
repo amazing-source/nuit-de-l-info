@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { create } from 'zustand'
 import type { CardId } from './ids'
 import { still, useWheel } from './roulette'
@@ -30,6 +31,7 @@ export function sync(dialog: Dialog | null, open: boolean, page: Finder = docume
   }
   if (!open && dialog.open) {
     dialog.close()
+    useDrawer.setState({ open: null })
     // La roulette de l'empathie vient de fermer la salle : le focus va au bouton qui l'arrête.
     page.querySelector('.cgi-bandeau button')?.focus()
   }
@@ -45,12 +47,45 @@ export const SECTIONS: [string, string][] = [
 ]
 
 type Section = { scrollIntoView: (options: ScrollIntoViewOptions) => void; querySelector: (selector: string) => { focus: (options?: FocusOptions) => void } | null }
+type Page = { getElementById: (id: string) => Section | null; querySelector: (selector: string) => { focus: () => void } | null }
+
+// Deux parties s'ouvrent en tiroir par-dessus la table : Cartes sur table et La caisse.
+export const DRAWERS = ['cgi-table', 'cgi-caisse'] as const
+export type Drawer = (typeof DRAWERS)[number]
+const isDrawer = (id: string): id is Drawer => (DRAWERS as readonly string[]).includes(id)
+
+export const useDrawer = create<{ open: Drawer | null }>(() => ({ open: null }))
 
 // Un lien d'accès rapide mène à sa partie ET y porte le focus : la touche Tab repart de là.
-export function goTo(id: string, page: { getElementById: (id: string) => Section | null } = document) {
+// Un tiroir s'ouvre d'abord (tout de suite, pour que son titre puisse recevoir le focus) ; aller ailleurs le referme.
+export function goTo(id: string, page: Page = document) {
+  flushSync(() => useDrawer.setState({ open: isDrawer(id) ? id : null }))
   const section = page.getElementById(id)
   section?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' })
   section?.querySelector('h2')?.focus({ preventScroll: true })
+}
+
+// Refermer un tiroir rend le focus au lien qui l'avait ouvert.
+export function closeDrawer(page: Page = document) {
+  const open = useDrawer.getState().open
+  if (!open) return
+  flushSync(() => useDrawer.setState({ open: null }))
+  page.querySelector(`.cgi-nav a[href="#${open}"]`)?.focus()
+}
+
+// Échap referme d'abord le tiroir ouvert ; sans tiroir, il ferme la salle, comme toute boîte de dialogue.
+// On le prend dès l'appui sur la touche : Chrome ne laisse pas toujours retenir la fermeture (événement « cancel »)
+// quand la page n'a pas reçu de geste du visiteur depuis l'ouverture.
+export function escape(event: { key: string; preventDefault: () => void }) {
+  if (event.key !== 'Escape' || !useDrawer.getState().open) return
+  event.preventDefault()
+  closeDrawer()
+}
+
+export function cancel(event: { preventDefault: () => void }) {
+  if (!useDrawer.getState().open) return
+  event.preventDefault()
+  closeDrawer()
 }
 
 export const jump = (id: string) => (event: { preventDefault: () => void }) => {
