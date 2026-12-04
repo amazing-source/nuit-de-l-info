@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
+import { Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3, type Object3D } from 'three'
 import { fauxDocument, fauxDrei, monter } from '../../../test/fibre'
 import { fauxNavigateur } from '../../../test/navigateur'
 
@@ -15,6 +15,32 @@ async function charger() {
   const charges = fauxDrei(() => modele)
   const { default: Maquette } = await import('./Maquette')
   return { Maquette, modele, matiere, charges }
+}
+
+// Une maquette sur un large socle, comme les dioramas de Blender : une dalle de 3 m de côté, et un mât de 2 m posé dessus.
+async function chargerSocle() {
+  fauxNavigateur()
+  fauxDocument()
+  const modele = new Group()
+  const dalle = new Mesh(new BoxGeometry(3, 0.2, 3), new MeshStandardMaterial())
+  const mat = new Mesh(new BoxGeometry(0.3, 2, 0.3), new MeshStandardMaterial())
+  mat.position.y = 1.1
+  modele.add(dalle, mat)
+  fauxDrei(() => modele)
+  const { default: Maquette } = await import('./Maquette')
+  return { Maquette }
+}
+
+// Les sommets de la scène, là où ils sont dessinés.
+function sommetsDessines(scene: Object3D) {
+  scene.updateMatrixWorld(true)
+  const points: Vector3[] = []
+  scene.traverse((objet) => {
+    const positions = (objet as Mesh).geometry?.getAttribute('position')
+    if (!positions) return
+    for (let i = 0; i < positions.count; i++) points.push(new Vector3().fromBufferAttribute(positions, i).applyMatrix4(objet.matrixWorld))
+  })
+  return points
 }
 
 afterEach(() => {
@@ -70,6 +96,31 @@ describe('une maquette dans sa sphère', () => {
     body.opacity = 0.31
     await images(1)
     expect(matiere.opacity).toBeCloseTo(0.5, 6)
+    await demonter()
+  })
+
+  it('penchée vers le visiteur, reste au centre de la sphère : le bord avant du socle ne la fait pas descendre', async () => {
+    const { Maquette } = await chargerSocle()
+    const { scene, demonter } = await monter(<Maquette url="/models/diorama.glb" incline={0.34} />)
+    const vu = new Box3().setFromPoints(sommetsDessines(scene)).getCenter(new Vector3())
+    expect(vu.x).toBeCloseTo(0, 6)
+    expect(vu.y).toBeCloseTo(0, 6)
+    expect(vu.z).toBeCloseTo(0, 6)
+    await demonter()
+  })
+
+  it('ne touche jamais le verre, sous aucun des angles où elle pivote', async () => {
+    const { Maquette } = await chargerSocle()
+    const live = { current: true }
+    const { scene, images, demonter } = await monter(<Maquette url="/models/diorama.glb" incline={0.34} tourne={0.5} live={live} />)
+    let auPlusLoin = 0
+    for (let tour = 0; tour < 14; tour++) {
+      await images(30)
+      for (const point of sommetsDessines(scene)) auPlusLoin = Math.max(auPlusLoin, point.length())
+    }
+    expect(auPlusLoin).toBeLessThanOrEqual(1.22 + 1e-9)
+    // Et elle remplit bien la sphère : son point le plus éloigné touche presque le rayon permis.
+    expect(auPlusLoin).toBeGreaterThan(1.1)
     await demonter()
   })
 
