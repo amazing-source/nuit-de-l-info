@@ -12,9 +12,9 @@ import Barre from './ui/Barre'
 import Cartel from './ui/Cartel'
 import Plan from './ui/Plan'
 import Examen, { Viseur } from './ui/Examen'
-import Intro from './ui/Intro'
+import Intro, { IntroSautee } from './ui/Intro'
 import Chargement from './ui/Chargement'
-import { CLE_INTRO, introVoulue } from './intro'
+import { introVoulue } from './intro'
 import Present from './ui/Present'
 import Seuil from './ui/Seuil'
 import Sortie from './ui/Sortie'
@@ -82,19 +82,12 @@ function Trajet() {
     () => typeof document !== 'undefined' && !new URLSearchParams(window.location.search).has('sanschargement'),
   )
   const finChargement = useCallback(() => setChargement(false), [])
-  // Puis l'intro : on tape une requête à Obscura, qui nous projette à l'entrée du musée. Une fois par onglet.
-  const [intro, setIntro] = useState(() =>
-    introVoulue(window.location.search, typeof sessionStorage === 'undefined' ? undefined : sessionStorage),
-  )
+  // Puis l'intro : une requête s'écrit toute seule à Obscura, qui nous projette à l'entrée du musée. À chaque chargement.
+  const [intro, setIntro] = useState(() => introVoulue(window.location.search, typeof document !== 'undefined'))
   const introOuverte = useRef(intro)
   introOuverte.current = intro || chargement
   const finIntro = useCallback((saisie: string | null) => {
     if (saisie !== null) useVisit.getState().entrer(saisie)
-    try {
-      sessionStorage.setItem(CLE_INTRO, 'vue')
-    } catch {
-      // Pas de stockage : l'intro se rejouera au prochain chargement, rien de grave.
-    }
     setIntro(false)
   }, [])
 
@@ -251,7 +244,10 @@ function Trajet() {
       {chargement ? (
         <Chargement onFin={finChargement} />
       ) : intro ? (
-        <Intro onFin={finIntro} />
+        // Si l'intro plantait, le visiteur arriverait quand même dans le musée, jamais devant une page vide.
+        <ErrorBoundary fallback={<IntroSautee onFin={finIntro} />} raison="Intro passée après une erreur :">
+          <Intro onFin={finIntro} />
+        </ErrorBoundary>
       ) : (
         <>
           <Barre />

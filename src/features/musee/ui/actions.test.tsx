@@ -81,27 +81,12 @@ afterEach(() => {
 const texte = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ')
 
 describe('l’entrée', () => {
-  // Le navigateur lit les champs du formulaire : ici, une requête toute faite.
-  const formulaire = (saisie: string) => {
-    vi.stubGlobal(
-      'FormData',
-      class {
-        get(nom: string) {
-          return nom === 'saisie' ? saisie : null
-        }
-      },
-    )
-    return { preventDefault: vi.fn(), currentTarget: {} }
-  }
-
-  it('donne un billet à la requête et, sans animation, emmène tout de suite à la première station', async () => {
+  it('sans rien écrire : « Partir » donne un billet à une demande de l’intro et, sans animation, emmène à la première station', async () => {
     const { rendre, elements, useVisit, trajet } = await charger({ reducedMotion: true })
-    const { default: Seuil } = await import('./Seuil')
+    const [{ default: Seuil }, { DEMANDES }] = await Promise.all([import('./Seuil'), import('../intro')])
     rendre(<Seuil />)
-    const envoi = formulaire('  un poème sur les chats  ')
-    ;(trouver(elements, 'form').onSubmit as (e: unknown) => void)(envoi)
-    expect(envoi.preventDefault).toHaveBeenCalled()
-    expect(useVisit.getState().saisie).toBe('un poème sur les chats')
+    cliquer(elements, 'Partir')
+    expect(DEMANDES).toContain(useVisit.getState().saisie)
     expect(useVisit.getState().billet).toMatch(/^2046-[0-9A-Z]{5}$/)
     expect(trajet.cible).toBe(1)
   })
@@ -110,9 +95,8 @@ describe('l’entrée', () => {
     const { rendre, elements, useVisit, trajet } = await charger()
     const { default: Seuil } = await import('./Seuil')
     rendre(<Seuil />)
-    ;(trouver(elements, 'form').onSubmit as (e: unknown) => void)(formulaire('x'.repeat(200)))
-    // La requête est coupée à 80 caractères, comme le champ.
-    expect(useVisit.getState().saisie).toHaveLength(80)
+    cliquer(elements, 'Partir')
+    expect(useVisit.getState().billet).not.toBeNull()
     expect(trajet.cible).toBe(0)
   })
 

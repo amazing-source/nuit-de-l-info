@@ -1,13 +1,15 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import SplitTitle from '../../../components/SplitTitle'
 import { prefersReducedMotion } from '../../../lib/quality'
+import { demandeDe } from '../intro'
 import { allerA } from '../trajet'
 import { useVisit } from '../state'
 
 // L'entrée du musée. Le sujet le dit : « en saisissant n'importe quoi dans le prompt d'une obscure IA,
 // vous vous êtes retrouvé projeté vingt ans dans le futur ». Le visiteur refait le voyage.
+// Il n'a rien à écrire (décision de Dilan, 4 décembre) : « Partir » envoie à Obscura une des demandes de l'intro.
 export default function Seuil() {
   const entrer = useVisit((s) => s.entrer)
   // Après l'intro, la requête est déjà faite : on monte directement à bord.
@@ -19,11 +21,8 @@ export default function Seuil() {
   // Le départ : l'embarcation quitte le quai pour la première station.
   const arriver = () => allerA(1)
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const saisie = String(new FormData(event.currentTarget).get('saisie') ?? '')
-      .trim()
-      .slice(0, 80)
+  const partir = () => {
+    const saisie = demandeDe(new Date().getMinutes())
     entrer(saisie)
     // Sans animation : on entre directement.
     if (prefersReducedMotion) arriver()
@@ -66,29 +65,14 @@ export default function Seuil() {
           </div>
         ) : (
           <>
-            <form
-              onSubmit={onSubmit}
-              className="mt-8 flex max-w-xl items-center gap-3 border-b border-paper/40 pb-2 transition-colors focus-within:border-signal"
-            >
-              <label htmlFor="saisie" className="sr-only">
-                Votre requête à l'IA Obscura : saisissez n'importe quoi
-              </label>
-              <span aria-hidden className="font-mono text-sm whitespace-nowrap text-signal">
-                obscura ›
-              </span>
-              <input
-                id="saisie"
-                name="saisie"
-                type="text"
-                autoComplete="off"
-                maxLength={80}
-                placeholder="n'importe quoi…"
-                className="min-w-0 flex-1 bg-transparent py-2 font-mono text-base placeholder:text-paper/45 focus:outline-none"
-              />
-              <button type="submit" className="bouton-ancrer shrink-0">
+            <div className="mt-8 flex max-w-xl flex-wrap items-center gap-x-5 gap-y-3">
+              <button type="button" onClick={partir} className="bouton-ancrer">
                 Partir <span aria-hidden>→</span>
               </button>
-            </form>
+              <p aria-hidden className="font-mono text-sm text-paper/70">
+                <span className="text-signal">obscura ›</span> n'importe quoi…
+              </p>
+            </div>
             <p className="mt-3 text-sm text-paper/65">
               Une obscure IA vous projettera vingt ans plus loin.{' '}
               <a
