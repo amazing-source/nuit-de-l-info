@@ -458,7 +458,7 @@ describe('demander à Obscura', () => {
   })
 
   it('nettoie la requête : caractères invisibles retirés, quatre-vingts caractères au plus, rien qui casse le lien', async () => {
-    const { result } = await (await ancienne('tools/call', outil('demander_a_obscura', { requete: `a\u0000b‮&c=1#d ${'x'.repeat(150)}` }))).json()
+    const { result } = await (await ancienne('tools/call', outil('demander_a_obscura', { requete: `a\u0000b\u202e&c=1#d ${'x'.repeat(150)}` }))).json()
     const lien = new URL(result.structuredContent.lien)
     expect(lien.origin).toBe(SITE)
     expect([...lien.searchParams.keys()]).toEqual(['intro', 'requete'])

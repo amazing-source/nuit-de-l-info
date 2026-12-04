@@ -79,9 +79,9 @@ describe('le limiteur de débit', () => {
 describe('les textes libres', () => {
   it('sont nettoyés : rien d’invisible, des blancs simples, une longueur bornée', () => {
     expect(nettoyerTexte('  bonjour \t\n le   musée  ', 80)).toBe('bonjour le musée')
-    expect(nettoyerTexte('a\u0000b​c‮d﻿e', 80)).toBe('a b c d e')
+    expect(nettoyerTexte('a\u0000b\u200bc\u202ed\ufeffe', 80)).toBe('a b c d e')
     expect(nettoyerTexte('x'.repeat(200), 80)).toHaveLength(80)
-    expect(nettoyerTexte('\u0007​', 80)).toBe('')
+    expect(nettoyerTexte('\u0007\u200b', 80)).toBe('')
   })
 
   it('une vraie question passe ; un ordre donné au modèle est repéré, avec ou sans accents', () => {
