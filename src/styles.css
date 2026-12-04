@@ -1319,11 +1319,6 @@ body:has(.examen) .aide-conduite {
   font-style: italic;
   line-height: 1.1;
 }
-.intro-consigne {
-  margin-top: 0.6rem;
-  font-size: clamp(0.85rem, 1.3vw, 1rem);
-  color: rgb(242 239 233 / 0.6);
-}
 .intro-bulle {
   align-self: flex-end;
   max-width: 80%;
@@ -1404,9 +1399,6 @@ body:has(.examen) .aide-conduite {
   background: var(--color-signal);
   font-weight: 700;
   color: var(--color-ink);
-}
-.intro-envoyer:disabled {
-  opacity: 0.5;
 }
 /* Le clavier, vu d'en haut et coupé par le bas de l'écran. */
 .intro-clavier {

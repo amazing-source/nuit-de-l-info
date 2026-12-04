@@ -15,9 +15,11 @@ export const DEMANDES = [
 ]
 
 // Une demande différente selon la minute : deux visites de suite n'ont pas la même.
+// Une minute impossible (NaN, infinie) donne la première demande : la main a toujours quelque chose à taper.
 export function demandeDe(minute: number) {
   const n = DEMANDES.length
-  return DEMANDES[((Math.trunc(minute) % n) + n) % n]
+  const m = Number.isFinite(minute) ? Math.trunc(minute) : 0
+  return DEMANDES[((m % n) + n) % n]
 }
 
 // Ce que répond Obscura, et la forme d'une requête : définis à part (obscura.ts), le serveur MCP les reprend tels quels.
@@ -63,20 +65,14 @@ export function requeteDe(recherche: string): string | null {
   return requete === '' ? null : requete
 }
 
-// L'intro se joue une fois par onglet. /?intro la rejoue, /?sansintro la saute, et une requête dans l'adresse la lance.
-// Sans stockage (rendu côté serveur, tests), elle ne se joue que si on la demande.
-export function introVoulue(recherche: string, stockage: Pick<Storage, 'getItem'> | undefined) {
+// L'intro se joue à chaque chargement : c'est le premier abord du site, et elle s'écrit toute seule.
+// /?sansintro la saute (liens directs, démonstrations), comme la version texte. Sans navigateur (rendu côté serveur,
+// tests), elle ne se joue que si l'adresse la demande : /?intro, ou une requête venue du serveur MCP.
+export function introVoulue(recherche: string, dansUnNavigateur: boolean) {
   const parametres = new URLSearchParams(recherche)
   if (parametres.has('sansintro') || parametres.has('texte')) return false
-  if (parametres.has('intro') || requeteDe(recherche) !== null) return true
-  if (!stockage) return false
-  try {
-    return stockage.getItem(CLE_INTRO) !== 'vue'
-  } catch {
-    return true
-  }
+  return dansUnNavigateur || parametres.has('intro') || requeteDe(recherche) !== null
 }
-export const CLE_INTRO = 'souvenirs-du-futur-intro'
 
 // Le défilé des souvenirs, après la plongée dans l'écran : la durée de chaque image, en millisecondes.
 // Ça commence lentement et ça accélère, comme une vie qui défile devant les yeux.

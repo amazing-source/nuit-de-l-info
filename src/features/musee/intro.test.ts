@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { cadenceDefile, CLE_INTRO, DEMANDES, demandeDe, introVoulue, nettoyer, RANGEES, REPONSE, requeteDe, rythme, toucheDe } from './intro'
-
-const stockage = (valeur: string | null) => ({ getItem: (cle: string) => (cle === CLE_INTRO ? valeur : null) })
+import { cadenceDefile, DEMANDES, demandeDe, introVoulue, nettoyer, RANGEES, REPONSE, requeteDe, rythme, toucheDe } from './intro'
 
 describe('la demande tapée pour le visiteur', () => {
   it('change avec la minute et reste toujours une des demandes prévues', () => {
     for (const minute of [0, 1, 7, 59, -3, 12.6]) expect(DEMANDES).toContain(demandeDe(minute))
+    // Une minute impossible ne laisse jamais la main sans rien à taper.
+    for (const minute of [Number.NaN, Infinity, -Infinity]) expect(demandeDe(minute)).toBe(DEMANDES[0])
     expect(demandeDe(0)).not.toBe(demandeDe(1))
     expect(demandeDe(DEMANDES.length)).toBe(demandeDe(0))
   })
@@ -88,36 +88,32 @@ describe('une requête venue de l’adresse (le lien que donne le serveur MCP)',
     expect(requeteDe('?requete=%20%20')).toBeNull()
   })
 
-  it('lance l’intro même si elle a déjà été vue, sauf si on demande à la sauter', () => {
-    expect(introVoulue('?requete=bonjour', stockage('vue'))).toBe(true)
-    expect(introVoulue('?requete=bonjour', undefined)).toBe(true)
-    expect(introVoulue('?requete=', stockage('vue'))).toBe(false)
-    expect(introVoulue('?sansintro&requete=bonjour', stockage(null))).toBe(false)
+  it('lance l’intro, même sans navigateur, sauf si on demande à la sauter', () => {
+    expect(introVoulue('?requete=bonjour', true)).toBe(true)
+    expect(introVoulue('?requete=bonjour', false)).toBe(true)
+    expect(introVoulue('?requete=', false)).toBe(false)
+    expect(introVoulue('?sansintro&requete=bonjour', true)).toBe(false)
   })
 })
 
 describe('quand jouer l’intro', () => {
-  it('une fois par onglet', () => {
-    expect(introVoulue('', stockage(null))).toBe(true)
-    expect(introVoulue('', stockage('vue'))).toBe(false)
+  it('à chaque chargement dans un navigateur : c’est le premier abord du site, même au deuxième passage', () => {
+    expect(introVoulue('', true)).toBe(true)
+    expect(introVoulue('?station=webb', true)).toBe(true)
+    expect(introVoulue('?salle', true)).toBe(true)
   })
 
-  it('se rejoue avec ?intro et se saute avec ?sansintro, ou dans la version texte', () => {
-    expect(introVoulue('?intro', stockage('vue'))).toBe(true)
-    expect(introVoulue('?sansintro', stockage(null))).toBe(false)
-    expect(introVoulue('?texte', stockage(null))).toBe(false)
-    expect(introVoulue('?intro&sansintro', stockage(null))).toBe(false)
+  it('se saute avec ?sansintro (liens directs) ou dans la version texte, et ?intro la force', () => {
+    expect(introVoulue('?sansintro', true)).toBe(false)
+    expect(introVoulue('?sansintro&station=webb', true)).toBe(false)
+    expect(introVoulue('?texte', true)).toBe(false)
+    expect(introVoulue('?intro&sansintro', true)).toBe(false)
+    expect(introVoulue('?intro', true)).toBe(true)
   })
 
-  it('sans stockage, ne se joue que si on la demande ; avec un stockage qui refuse, se joue', () => {
-    expect(introVoulue('', undefined)).toBe(false)
-    expect(introVoulue('?intro', undefined)).toBe(true)
-    const refuse = {
-      getItem: () => {
-        throw new Error('stockage interdit')
-      },
-    }
-    expect(introVoulue('', refuse)).toBe(true)
+  it('sans navigateur (rendu côté serveur, tests), ne se joue que si l’adresse la demande', () => {
+    expect(introVoulue('', false)).toBe(false)
+    expect(introVoulue('?intro', false)).toBe(true)
   })
 
   it('nettoie la requête : sans espaces autour, 80 caractères au plus', () => {

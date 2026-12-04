@@ -43,7 +43,7 @@ npm run dev       # http://localhost:5173
 ```
 
 Paramètres d'URL utiles : `?debug` (curseurs Leva + compteur FPS/GPU), `?tier=low|medium|high` (force un niveau de qualité).
-Pour le musée : `?sanschrono` (rien ne s'efface, pratique pour une démonstration), `?chrono=10` (le temps passe dix fois plus vite), `?texte` (la version texte, sans 3D), `?planche` (toutes les pièces sur une planche).
+Pour le musée : `?sansintro` (passe l'intro, qui se joue sinon à chaque chargement et s'écrit toute seule), `?sanschrono` (rien ne s'efface, pratique pour une démonstration), `?chrono=10` (le temps passe dix fois plus vite), `?texte` (la version texte, sans 3D), `?planche` (toutes les pièces sur une planche).
 
 | Commande | Rôle |
 |---|---|

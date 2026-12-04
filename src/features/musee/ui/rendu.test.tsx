@@ -173,10 +173,8 @@ describe('l’intro', () => {
     const html = renderToStaticMarkup(<Intro onFin={() => {}} />)
     expect(html).toContain('role="dialog"')
     expect(html).toContain('Que voulez-vous voir')
-    expect(html).toContain('Écrivez n’importe quoi.')
-    expect(html).toMatch(/<label for="intro-champ"[^>]*>Votre requête à l’IA Obscura/)
+    expect(html).toMatch(/<label for="intro-champ"[^>]*>La requête tapée à l’IA Obscura/)
     expect(html).toContain('id="intro-champ"')
-    expect(html).toContain('maxLength="80"')
     expect(html).toContain('Passer l’intro')
     // Le clavier est dessiné en AZERTY, caché aux lecteurs d'écran.
     expect(html).toMatch(/aria-hidden="true" class="intro-clavier"/)
@@ -340,17 +338,33 @@ describe('le plan du musée', () => {
 })
 
 describe('l’entrée', () => {
-  it('reprend le sujet : un prompt, une obscure IA, et un moyen d’entrer sans rien saisir', async () => {
+  it('reprend le sujet, une obscure IA, sans rien à écrire : un bouton pour partir, un lien pour entrer', async () => {
     await charger()
     const { default: Seuil } = await import('./Seuil')
     const html = renderToStaticMarkup(<Seuil />)
     const lu = texte(html)
     expect(lu).toContain("Le musée des réussites de l'Humanité")
     expect(lu).toContain('obscure IA')
-    expect(html).toContain('<form')
-    expect(html).toContain('<input')
-    expect(lu).toContain('Partir')
+    // Aucun champ à remplir à la main (décision de Dilan) : rien ne peut rester en attente d'une saisie.
+    expect(html).not.toContain('<input')
+    expect(html).not.toContain('<form')
+    expect(html).toMatch(/<button type="button" class="bouton-ancrer">Partir/)
     expect(lu).toContain('entrez directement')
+  })
+})
+
+describe('l’intro, sans saisie', () => {
+  it('écrit la requête toute seule : un champ en lecture seule, hors du clavier, sans consigne à suivre', async () => {
+    await charger('?intro')
+    const { default: Intro } = await import('./Intro')
+    const html = renderToStaticMarkup(<Intro onFin={() => {}} />)
+    const lu = texte(html)
+    expect(html).toMatch(/<input[^>]*id="intro-champ"[^>]*readOnly=""[^>]*tabindex="-1"/i)
+    expect(lu).not.toMatch(/Écrivez/)
+    expect(html).not.toContain('type="submit"')
+    // La sortie de secours reste toujours là.
+    expect(lu).toContain('Passer l’intro')
+    expect(lu).toContain('Que voulez-vous voir')
   })
 })
 
